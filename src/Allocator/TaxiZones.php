@@ -7,9 +7,11 @@ namespace Atfm\Allocator;
 /**
  * Taxi time lookup from apron-zone × runway configuration.
  *
- * Data sourced from the vIFF CDM configuration (CZQM-vACC/CDM/taxizones.txt),
- * originally built from OpenStreetMap Overpass API apron polygons. Each zone
- * is a bounding box (4 corners defining a rectangle) around an apron area.
+ * Data is a copy of the CDM plugin's file (CZQM-vACC/CDM/taxizones.txt),
+ * rebuilt 2026-11-28 from OpenStreetMap apron and runway geometry. Each zone
+ * is a 4-vertex polygon (usually a rotated rectangle) around an apron. Zones
+ * are listed smallest first and, like the plugin, the FIRST zone containing
+ * the aircraft wins, so our taxi time matches what the plugin computes.
  * The taxi time (in minutes) varies by which zone the aircraft is parked in
  * and which runway is active.
  *
@@ -50,29 +52,30 @@ final class TaxiZones
             return null;
         }
 
-        // Find all zones this position falls inside.
-        $matches = [];
+        // Per runway, the first zone containing the position wins (plugin
+        // semantics; the file lists zones smallest first so an apron beats
+        // its surroundings).
+        $firstByRunway = [];
         foreach (self::$zones[$icao] as $z) {
-            if ($runway !== null && strtoupper($z['runway']) !== strtoupper($runway)) {
+            $rwy = strtoupper($z['runway']);
+            if (isset($firstByRunway[$rwy])) {
                 continue;
             }
-            if (self::pointInBox($lat, $lon, $z)) {
-                $matches[] = $z['taxi_min'];
+            if (self::pointInPolygon($lat, $lon, $z)) {
+                $firstByRunway[$rwy] = $z['taxi_min'];
             }
         }
-
-        if (empty($matches)) {
-            // No runway specified or no match — try all runways for this
-            // position to at least give a zone-based default.
-            if ($runway !== null) {
-                return self::lookup($icao, $lat, $lon, null);
-            }
+        if ($firstByRunway === []) {
             return null;
         }
+        if ($runway !== null && isset($firstByRunway[strtoupper($runway)])) {
+            return $firstByRunway[strtoupper($runway)];
+        }
 
-        // If multiple zones match (overlapping polygons), take the median.
-        sort($matches);
-        return $matches[(int) (count($matches) / 2)];
+        // No runway given (or none matched for it): median across runways.
+        $times = array_values($firstByRunway);
+        sort($times);
+        return $times[intdiv(count($times), 2)];
     }
 
     /**
@@ -96,19 +99,28 @@ final class TaxiZones
     }
 
     /**
-     * Simple axis-aligned bounding-box point-in-rect test. The zones
-     * from taxizones.txt are rectangles defined by four corners; we just
-     * need min/max lat and min/max lon.
+     * Ray-casting point-in-polygon over the zone's four vertices, in file
+     * order (BL, TL, TR, BR). Works for rotated rectangles, which an
+     * axis-aligned bounding box would over-include.
      */
-    private static function pointInBox(float $lat, float $lon, array $z): bool
+    private static function pointInPolygon(float $lat, float $lon, array $z): bool
     {
-        $lats = [$z['bl_lat'], $z['tl_lat'], $z['tr_lat'], $z['br_lat']];
-        $lons = [$z['bl_lon'], $z['tl_lon'], $z['tr_lon'], $z['br_lon']];
-        $minLat = min($lats);
-        $maxLat = max($lats);
-        $minLon = min($lons);
-        $maxLon = max($lons);
-        return $lat >= $minLat && $lat <= $maxLat && $lon >= $minLon && $lon <= $maxLon;
+        $v = [
+            [$z['bl_lat'], $z['bl_lon']],
+            [$z['tl_lat'], $z['tl_lon']],
+            [$z['tr_lat'], $z['tr_lon']],
+            [$z['br_lat'], $z['br_lon']],
+        ];
+        $inside = false;
+        for ($i = 0, $j = 3; $i < 4; $j = $i++) {
+            [$yi, $xi] = $v[$i];
+            [$yj, $xj] = $v[$j];
+            if ((($yi > $lat) !== ($yj > $lat))
+                && ($lon < ($xj - $xi) * ($lat - $yi) / ($yj - $yi) + $xi)) {
+                $inside = ! $inside;
+            }
+        }
+        return $inside;
     }
 
     private static function ensureLoaded(): void
