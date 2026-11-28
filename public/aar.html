@@ -33,7 +33,7 @@
         button.refresh:hover { background: var(--accent); color: var(--bg); }
         .last-update { font-size: 0.75rem; color: var(--text-dim); }
 
-        .airport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 1rem; align-items: start; }
+        .airport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 1rem; align-items: stretch; }
         @media (max-width: 640px) { .airport-grid { grid-template-columns: 1fr; } main { padding: 0.5rem; } }
         @media (min-width: 1400px) { .airport-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
