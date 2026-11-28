@@ -614,6 +614,21 @@ function cycleSep(icao) {
     refreshCard(icao);
 }
 
+function showSepBtn(btn, sep, adIdents) {
+    if (!btn) return;
+    if (!adIdents.length) { btn.style.display = 'none'; return; }
+    const rw = adIdents.join('/');
+    btn.style.display = '';
+    btn.textContent = sep.mode === 'AUTO' ? 'SEP: 2 NM' : (sep.forced ? 'SEP: RWY→2 NM (IMC)' : 'SEP: RWY (TWR)');
+    btn.className = 'sep-btn' + (sep.mode === 'AUTO' ? '' : ' ovr');
+    btn.disabled = sep.mode === 'AUTO' && !sep.vmc;
+    btn.title = `Separation on mixed runway ${rw}. ` + (sep.mode === 'AUTO'
+        ? (sep.vmc ? 'Default: IMC spacing — departure rolling before the arrival is 2 NM final. Click to let the tower apply runway separation (one aircraft on the runway), VMC only.'
+                   : 'IMC spacing — departure rolling before the arrival is 2 NM final. Tower runway separation is only accepted in VMC.')
+        : (sep.forced ? 'Tower runway separation is set, but the field is IMC, so 2 NM spacing applies until VMC returns. Click to go back to 2 NM.'
+                      : 'Tower runway separation — one aircraft on the runway (VMC only). Click to go back to 2 NM spacing.'));
+}
+
 function saveUiState() {
     try {
         localStorage.setItem(UI_STATE_KEY, JSON.stringify({
@@ -777,6 +792,13 @@ async function computeRates(icao) {
 
     let achievableArr = 0, calmArr = 0, details = [];
     const arrRateByRwy = {};
+    // Mixed runways (A/D) in a multi-runway config: the SEP switch scales
+    // each A/D runway's share by its cycle ratio (2 NM vs tower runway sep).
+    // adGain = movements/hr gained by the A/D runways under the TWR rule,
+    // added to the declared figures, which are taken as the 2 NM figures.
+    const sep = effectiveSepRule(icao);
+    const adIdents = arrRwys.filter(([, r]) => r.role === 'A/D').map(([id]) => id);
+    let adGain = 0;
     for (const [ident, r] of arrRwys) {
         try {
             // Fetch wind-adjusted and calm (zero headwind) rates in parallel
@@ -789,8 +811,14 @@ async function computeRates(icao) {
             // Interleaved A/D single-runway loses ~40% of slots to deps (FAA
             // Ch.10 §7: mixed ops reduce arrival capacity to give dep windows).
             const adFactor = r.role === 'A/D' ? 0.6 : 1;
-            const rate = Math.round(d.aar * adFactor);
-            const calmRate = Math.round(dCal.aar * adFactor);
+            let sepRatio = 1;
+            if (r.role === 'A/D') {
+                const p = cycleParams(icao, ident);
+                sepRatio = cycleSeconds(p, 'IFR') / cycleSeconds(p, sep.rule);
+            }
+            const rate = Math.round(d.aar * adFactor * sepRatio);
+            const calmRate = Math.round(dCal.aar * adFactor * sepRatio);
+            adGain += calmRate - Math.round(dCal.aar * adFactor);
             achievableArr += rate; calmArr += calmRate;
             arrRateByRwy[ident] = rate;
             details.push(`${ident}:${rate}A`);
@@ -823,12 +851,12 @@ async function computeRates(icao) {
     // it by the cycle ratio. With no declared rate, the model rate is used.
     // Wind still reduces it in proportion (achievable vs calm above).
     const sepBtn = document.getElementById(`sep-${icao}`);
+    showSepBtn(sepBtn, sep, adIdents);
     const singleAD = arrRwys.length === 1 && depRwys.length === 1
                      && arrRwys[0][0] === depRwys[0][0] && arrRwys[0][1].role === 'A/D';
     if (singleAD) {
         const rwyId = arrRwys[0][0];
         const p = cycleParams(icao, rwyId);
-        const sep = effectiveSepRule(icao);
         const tRule = cycleSeconds(p, sep.rule), tIfr = cycleSeconds(p, 'IFR');
         const modelRate = Math.floor(3600 / tRule);
         const windFactor = calmArr > 0 ? Math.min(1, achievableArr / calmArr) : 1;
@@ -836,17 +864,6 @@ async function computeRates(icao) {
         const depBase = declaredDep !== null ? declaredDep * tIfr / tRule : modelRate;
         const arr1 = Math.round(arrBase * windFactor);
         const dep1 = Math.round(depBase * windFactor);
-        if (sepBtn) {
-            sepBtn.style.display = '';
-            sepBtn.textContent = sep.mode === 'AUTO' ? 'SEP: 2 NM' : (sep.forced ? 'SEP: RWY→2 NM (IMC)' : 'SEP: RWY (TWR)');
-            sepBtn.className = 'sep-btn' + (sep.mode === 'AUTO' ? '' : ' ovr');
-            sepBtn.disabled = sep.mode === 'AUTO' && !sep.vmc;
-            sepBtn.title = sep.mode === 'AUTO'
-                ? (sep.vmc ? 'Default: IMC spacing — departure rolling before the arrival is 2 NM final. Click to let the tower apply runway separation (one aircraft on the runway), VMC only.'
-                           : 'IMC spacing — departure rolling before the arrival is 2 NM final. Tower runway separation is only accepted in VMC.')
-                : (sep.forced ? 'Tower runway separation is set, but the field is IMC, so 2 NM spacing applies until VMC returns. Click to go back to 2 NM.'
-                              : 'Tower runway separation — one aircraft on the runway (VMC only). Click to go back to 2 NM spacing.');
-        }
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
         details.push(`${sep.rule === 'IFR' ? 'IFR (dep rolling by 2 NM)' : 'TWR rwy sep (one on rwy)'}${sep.forced ? ' — OVR set but IMC: IFR applies' : ''}`);
@@ -873,7 +890,9 @@ async function computeRates(icao) {
         }).catch(() => {});
         return;
     }
-    if (sepBtn) sepBtn.style.display = 'none';
+    if (adIdents.length) {
+        details.push(`${adIdents.join(',')} mixed: ${sep.rule === 'IFR' ? '2 NM' : 'TWR rwy sep'}${sep.forced ? ' (IMC)' : ''}${adGain ? ` +${adGain}` : ''}`);
+    }
 
     // ADR: the declared rate whenever a configuration is selected (auto or
     // a manual selection that matches one). Declared single-runway configs
@@ -888,7 +907,7 @@ async function computeRates(icao) {
     // and it overrode declared single-runway configs, giving e.g. 22/12.)
     let totalDep = 0;
     if (declaredDep !== null) {
-        totalDep = declaredDep;
+        totalDep = declaredDep + adGain;   // A/D alternates: one dep per arrival gained
         for (const [ident, r] of depRwys) details.push(`${ident}:${r.role === 'A/D' ? 'mixed' : 'D'}`);
     } else {
         for (const [ident, r] of depRwys) {
@@ -907,8 +926,9 @@ async function computeRates(icao) {
     // publish above their declared rate even if wx supports more.
     // Cap calm rate by declared — physics doesn't know about ROT/exit geometry,
     // so wake-sep calm can exceed what the runway actually supports.
-    const calmCapped = (declaredArr !== null) ? Math.min(declaredArr, calmArr) : calmArr;
-    const opArr = (declaredArr !== null) ? Math.min(declaredArr, achievableArr) : achievableArr;
+    const declaredArrSep = declaredArr !== null ? declaredArr + adGain : null;
+    const calmCapped = (declaredArrSep !== null) ? Math.min(declaredArrSep, calmArr) : calmArr;
+    const opArr = (declaredArrSep !== null) ? Math.min(declaredArrSep, achievableArr) : achievableArr;
     const aarCell = document.getElementById(`aar-${icao}`);
     if (aarCell) {
         aarCell.textContent = `${opArr}/hr`;
@@ -934,7 +954,7 @@ async function computeRates(icao) {
     fetch('/api/v1/active-config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ airport: icao, config: cfg?.label || null, arr_rate: opArr, dep_rate: totalDep }),
+        body: JSON.stringify({ airport: icao, config: adIdents.length ? (cfg?.label || 'Manual') + ` [${sep.rule}]` : (cfg?.label || null), arr_rate: opArr, dep_rate: totalDep }),
     }).catch(() => {});
 }
 
