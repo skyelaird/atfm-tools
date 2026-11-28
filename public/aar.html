@@ -838,13 +838,14 @@ async function computeRates(icao) {
         const dep1 = Math.round(depBase * windFactor);
         if (sepBtn) {
             sepBtn.style.display = '';
-            sepBtn.textContent = sep.mode === 'AUTO' ? 'SEP AUTO·IFR' : (sep.forced ? 'SEP OVR·IMC→IFR' : 'SEP OVR·TWR');
+            sepBtn.textContent = sep.mode === 'AUTO' ? 'SEP: 2 NM' : (sep.forced ? 'SEP: RWY→2 NM (IMC)' : 'SEP: RWY (TWR)');
             sepBtn.className = 'sep-btn' + (sep.mode === 'AUTO' ? '' : ' ovr');
             sepBtn.disabled = sep.mode === 'AUTO' && !sep.vmc;
             sepBtn.title = sep.mode === 'AUTO'
-                ? (sep.vmc ? 'IFR runway separation (departure rolling before the arrival is 2 NM out). Click: OVR — tower runway separation, VMC only.'
-                           : 'IFR runway separation. OVR (tower runway separation) is only accepted in VMC.')
-                : 'OVR: tower runway separation, one aircraft on the runway (VMC only). Click to return to AUTO.';
+                ? (sep.vmc ? 'Default: IMC spacing — departure rolling before the arrival is 2 NM final. Click to let the tower apply runway separation (one aircraft on the runway), VMC only.'
+                           : 'IMC spacing — departure rolling before the arrival is 2 NM final. Tower runway separation is only accepted in VMC.')
+                : (sep.forced ? 'Tower runway separation is set, but the field is IMC, so 2 NM spacing applies until VMC returns. Click to go back to 2 NM.'
+                              : 'Tower runway separation — one aircraft on the runway (VMC only). Click to go back to 2 NM spacing.');
         }
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
