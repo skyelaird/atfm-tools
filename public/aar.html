@@ -33,11 +33,11 @@
         button.refresh:hover { background: var(--accent); color: var(--bg); }
         .last-update { font-size: 0.75rem; color: var(--text-dim); }
 
-        .airport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+        .airport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 1rem; align-items: start; }
         @media (max-width: 640px) { .airport-grid { grid-template-columns: 1fr; } main { padding: 0.5rem; } }
-        @media (min-width: 1400px) { .airport-grid { grid-template-columns: repeat(4, 1fr); } }
+        @media (min-width: 1400px) { .airport-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-        .apt-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; }
+        .apt-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; min-width: 0; }
         .apt-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
         .apt-icao { font-size: 1.3rem; font-weight: 700; color: var(--text-bright); font-family: var(--mono); }
         .badge { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; }
@@ -78,10 +78,10 @@
         .role-badge-AD { background: var(--accent-dim); color: var(--accent); }
         .role-badge-off { background: var(--bg-elev-hi); color: var(--text-dim); }
 
-        .rwy-card .wind-comps { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+        .rwy-card .wind-comps { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; }
         .wind-comp {
-            flex: 1; display: flex; align-items: center; gap: 0.2rem;
-            padding: 0.25rem 0.4rem; border-radius: 4px; font-family: var(--mono);
+            flex: 1 1 2.6rem; min-width: 0; display: flex; align-items: center; gap: 0.2rem;
+            padding: 0.25rem 0.35rem; border-radius: 4px; font-family: var(--mono);
             font-size: 0.8rem; font-weight: 600;
         }
         .wind-comp .arrow { font-size: 0.9rem; }
@@ -141,10 +141,11 @@
         .mit-section { margin-top: 0.4rem; border-top: 1px dashed var(--border); padding-top: 0.3rem; }
         .mit-toggle { font-size: 0.7rem; background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 0; font-family: inherit; }
         .mit-toggle:hover { color: var(--accent); }
-        .mit-body { font-size: 0.72rem; margin-top: 0.3rem; }
+        .mit-body { font-size: 0.72rem; margin-top: 0.3rem; overflow-x: auto; }
         .mit-controls { display: flex; gap: 0.3rem; align-items: center; margin-bottom: 0.3rem; font-size: 0.68rem; color: var(--text-dim); }
         .mit-win { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 3px; padding: 0.1rem 0.3rem; font-size: 0.68rem; font-family: var(--mono); }
         .mit-table { width: 100%; border-collapse: collapse; }
+        .mit-table .mit-bar { max-width: 40px; }
         .mit-table th, .mit-table td { padding: 0.2rem 0.3rem; text-align: left; border-bottom: 1px solid var(--border); }
         .mit-table th { font-size: 0.6rem; color: var(--text-dim); font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; }
         .mit-table td { font-family: var(--mono); font-size: 0.72rem; }
