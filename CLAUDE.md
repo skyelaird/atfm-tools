@@ -449,7 +449,8 @@ bin/
                       file: movements, owned load per position, designed-vs-actual
                       split (+ east-arrivals variant), landing spacing vs wake,
                       2 NM release check, 40 NM→threshold, holds, go-arounds,
-                      <3 NM/<800 ft pairs. Output names callsigns: keep internal,
+                      <3 NM/<800 ft pairs, XY plan + XZ profile track plots.
+                      Output names callsigns: keep internal,
                       never commit or publish a report.
   experiments/        wind-shadow.py (GRIB wind-corrected ELDT prototype)
 docs/

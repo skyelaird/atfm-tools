@@ -466,6 +466,7 @@ def proximity(X, step=5, vmin=800):
                     rec = X.prox.get(key)
                     if rec is None or d < rec['nm']:
                         X.prox[key] = dict(pair=key, t=t, nm=d, ft=v, alt=(a[3] + b[3]) // 2,
+                                           lat=(a[1] + b[1]) / 2, lon=(a[2] + b[2]) / 2,
                                            kinds=''.join(sorted(kind(X, c) for c in key)),
                                            owners=tuple(owner(X, c, t) for c in key),
                                            first=rec['first'] if rec else t)
@@ -539,6 +540,100 @@ def svg_lines(X, series_by_name, title):
     o.append('<line x1="%d" x2="%d" y1="%d" y2="%d" class="axis"/><line class="xh" x1="0" x2="0" y1="%d" y2="%d" style="display:none"/></svg>' % (L, W - 96, H - B, H - B, T, H - B))
     return '\n'.join(o)
 
+def track_segments(X, R=45, step=15):
+    """Airborne CYHZ arrival and departure tracks inside R NM during the window."""
+    segs = []
+    for a in X.arr:
+        pts = [q for q in X.tracks[a['cs']] if X.start <= q[0] <= a['t'] and q[4] >= 50 and nm(q[1], q[2], *X.arp) <= R]
+        segs.append(('A', a['cs'], a['rwy'], X.fps[a['cs']]['type'], pts))
+    for d in X.dep:
+        pts = [q for q in X.tracks[d['cs']] if max(X.start, d['roll']) <= q[0] <= min(X.end, d['t'] + timedelta(minutes=30))
+               and q[4] >= 30 and nm(q[1], q[2], *X.arp) <= R]
+        segs.append(('D', d['cs'], d['rwy'], X.fps[d['cs']]['type'], pts))
+    out = []
+    for k, cs, rwy, typ, pts in segs:
+        thin = []
+        for q in pts:
+            if not thin or (q[0] - thin[-1][0]).total_seconds() >= step: thin.append(q)
+        if pts and thin[-1] is not pts[-1]: thin.append(pts[-1])
+        if len(thin) > 1: out.append((k, cs, rwy, typ, thin))
+    return out
+
+def recips(X):
+    seen, pairs = set(), []
+    for r in X.rwys:
+        m = re.match(r'(\d+)([LRC]?)', r)
+        if not m: continue
+        n = int(m.group(1)); o = (n + 18 - 1) % 36 + 1
+        side = {'L': 'R', 'R': 'L'}.get(m.group(2), m.group(2))
+        q = '%02d%s' % (o, side)
+        if q in X.rwys and frozenset((r, q)) not in seen:
+            seen.add(frozenset((r, q))); pairs.append((r, q))
+    return pairs
+
+def svg_xy(X, segs, prox, R=45):
+    W = 600; c = W / 2; k = (W / 2 - 22) / R
+    lat0, lon0 = X.arp; cl = math.cos(math.radians(lat0))
+    P = lambda la, lo: (c + (lo - lon0) * 60 * cl * k, c - (la - lat0) * 60 * k)
+    o = ['<svg viewBox="0 0 %d %d" class="chart trk" role="img" aria-label="Plan view of arrival and departure tracks">' % (W, W)]
+    for r_ in (10, 20, 30, 40):
+        o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" class="ring"/><text x="%.1f" y="%.1f" class="tick">%d NM</text>' % (c, c, r_ * k, c + 3, c - r_ * k - 3, r_))
+    done = set()
+    for sct in X.sectors:
+        key = tuple(sct['poly'][:3])
+        if key in done or not sct['poly']: continue
+        done.add(key)
+        o.append('<path class="sector" d="M%s z"/>' % ' L'.join('%.1f,%.1f' % P(la, lo) for la, lo in sct['poly']))
+    for a_, b_ in recips(X):
+        (x1, y1), (x2, y2) = P(X.rwys[a_]['lat'], X.rwys[a_]['lon']), P(X.rwys[b_]['lat'], X.rwys[b_]['lon'])
+        o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" class="rwy"/>' % (x1, y1, x2, y2))
+    for kd, cs, rwy, typ, pts in segs:
+        d = 'M' + ' L'.join('%.1f,%.1f' % P(q[1], q[2]) for q in pts)
+        tip = '%s %s · %s %s · %s–%sZ' % (cs, typ, 'arr' if kd == 'A' else 'dep', rwy, pts[0][0].strftime('%H%M'), pts[-1][0].strftime('%H%M'))
+        o.append('<g class="tr %s" data-tip="%s"><path class="hit" d="%s"/><path class="ln %s" d="%s"/></g>' % (
+            'ta' if kd == 'A' else 'td', esc(tip), d, 's1' if kd == 'A' else 's2', d))
+    for i, r in enumerate(prox, 1):
+        x, y = P(r['lat'], r['lon'])
+        o.append('<g data-tip="%s"><circle cx="%.1f" cy="%.1f" r="7" class="px"/><text x="%.1f" y="%.1f" class="pxl">%d</text></g>' % (
+            esc('#%d %s / %s · %.1f NM, %d ft' % (i, r['pair'][0], r['pair'][1], r['nm'], r['ft'])), x, y, x + 9, y - 8, i))
+    o.append('<text x="%.1f" y="16" class="tick" text-anchor="middle">N ↑</text></svg>' % c)
+    return '\n'.join(o)
+
+def svg_xz(X, segs, prox, R=45):
+    W, H, L, B, T, Rm = 640, 316, 46, 44, 12, 14
+    top = max([q[3] for _, _, _, _, pts in segs for q in pts] + [10000])
+    top = int(math.ceil(top / 5000.0) * 5000)
+    x = lambda d: W - Rm - (W - L - Rm) * min(d, R) / R
+    y = lambda a: H - B - (H - B - T) * max(a, 0) / top
+    o = ['<svg viewBox="0 0 %d %d" class="chart trk" role="img" aria-label="Profile view: altitude against distance from the threshold">' % (W, H)]
+    for a in range(0, top + 1, 5000):
+        o.append('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" class="grid"/><text x="%d" y="%.1f" class="tick" text-anchor="end">%s</text>' % (
+            L, W - Rm, y(a), y(a), L - 6, y(a) + 4, '{:,}'.format(a)))
+    for d in range(0, R + 1, 10):
+        o.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x(d), H - B + 16, d))
+    o.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">← NM from the runway threshold</text>' % ((L + W - Rm) / 2, H - 6))
+    gs_end = min(R, (top - X.elev) / 318.0)
+    o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" class="ref"/><text x="%.1f" y="%.1f" class="tick" text-anchor="end">3° glidepath</text>' % (
+        x(0), y(X.elev), x(gs_end), y(X.elev + gs_end * 318), x(gs_end) + 70, y(X.elev + gs_end * 318) - 4))
+    for sct in X.sectors:
+        if sct['ceil'] < top and (sct['arr'] or sct['dep']):
+            o.append('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" class="ref"/><text x="%d" y="%.1f" class="tick">%s ceiling %s ft</text>' % (
+                L, W - Rm, y(sct['ceil']), y(sct['ceil']), L + 4, y(sct['ceil']) - 4, esc(sct['key']), '{:,}'.format(sct['ceil'])))
+    for kd, cs, rwy, typ, pts in segs:
+        thr = X.rwys[rwy]
+        d = 'M' + ' L'.join('%.1f,%.1f' % (x(nm(q[1], q[2], thr['lat'], thr['lon'])), y(q[3])) for q in pts)
+        tip = '%s %s · %s %s · %s–%sZ' % (cs, typ, 'arr' if kd == 'A' else 'dep', rwy, pts[0][0].strftime('%H%M'), pts[-1][0].strftime('%H%M'))
+        o.append('<g class="tr %s" data-tip="%s"><path class="hit" d="%s"/><path class="ln %s" d="%s"/></g>' % (
+            'ta' if kd == 'A' else 'td', esc(tip), d, 's1' if kd == 'A' else 's2', d))
+    main = max({a['rwy'] for a in X.arr} or X.rwys, key=lambda r: sum(1 for a in X.arr if a['rwy'] == r))
+    thr = X.rwys[main]
+    for i, r in enumerate(prox, 1):
+        px, py = x(nm(r['lat'], r['lon'], thr['lat'], thr['lon'])), y(r['alt'])
+        o.append('<g data-tip="%s"><circle cx="%.1f" cy="%.1f" r="7" class="px"/><text x="%.1f" y="%.1f" class="pxl">%d</text></g>' % (
+            esc('#%d %s / %s · %.1f NM, %d ft' % (i, r['pair'][0], r['pair'][1], r['nm'], r['ft'])), px, py, px + 9, py - 8, i))
+    o.append('<line x1="%d" x2="%d" y1="%d" y2="%d" class="axis"/></svg>' % (L, W - Rm, H - B, H - B))
+    return '\n'.join(o)
+
 def legend(names):
     return '<div class="legend">' + ''.join('<span><i class="sw s%d"></i>%s</span>' % (k + 1, esc(n)) for k, n in enumerate(names)) + '</div>'
 
@@ -593,6 +688,11 @@ def render(X):
     o.append(svg_bars(X, (rate_a / 4) if rate_a else None))
     rows = [[hhmm(b), per15a[i], per15d[i], per15a[i] + per15d[i]] for i, b in enumerate(X.bins)]
     o.append('<details><summary>Table</summary>' + table(['Block (Z)', 'Arr', 'Dep', 'Total'], rows, 'num') + '</details></section>')
+
+    # tracks
+    segs = track_segments(X)
+    o.append('<section><h2>Tracks inside 45 NM</h2><p class="note">CYHZ arrivals and departures in the window, airborne, sampled every 15 s. Plan view shows the terminal sector boundary and range rings; the profile plots altitude against distance from the runway threshold. Numbered rings are the close pairs listed at the end. Hover a track for its callsign.</p>')
+    o.append(legend(['Arrivals', 'Departures']) + '<div class="trkgrid"><figure>' + svg_xy(X, segs, prox) + '<figcaption>Plan view (XY)</figcaption></figure><figure>' + svg_xz(X, segs, prox) + '<figcaption>Profile (XZ)</figcaption></figure></div></section>')
 
     # loads
     o.append('<section><h2>What each position owned</h2><p class="note">Aircraft tracked by each terminal position while airborne, from the log\'s track starts, handoffs and drops, sampled every 15 s.</p>')
@@ -678,9 +778,9 @@ def render(X):
     o.append('<section><h2>Airborne pairs inside 3 NM and under 800 ft</h2><p class="note">Sampled every 5 s; both more than 1000 ft above the field and within 45 NM; closest point shown. Under 800 ft allows for the 200 ft Mode C tolerance on a 1000 ft assignment, so these are pairs that were neither 3 NM nor 1000 ft apart. Owners are who had each aircraft at that moment; a pair split across two positions needed coordination.</p>')
     if prox:
         kinds = {'AA': 'arr/arr', 'AD': 'arr/dep', 'DD': 'dep/dep'}
-        rows = [[hhmm(r['t']) + ':%02d' % r['t'].second, '%s / %s' % (esc(r['pair'][0]), esc(r['pair'][1])), kinds.get(r['kinds'], 'other'),
-                 '<b class="flag">%s</b>' % f1(r['nm']), r['ft'], r['alt'], '%s / %s' % (esc(r['owners'][0] or '—'), esc(r['owners'][1] or '—'))] for r in prox]
-        o.append(table(['Closest (Z)', 'Pair', 'Type', 'NM', 'ft apart', 'Alt', 'Owners'], rows, 'num'))
+        rows = [[str(i), hhmm(r['t']) + ':%02d' % r['t'].second, '%s / %s' % (esc(r['pair'][0]), esc(r['pair'][1])), kinds.get(r['kinds'], 'other'),
+                 '<b class="flag">%s</b>' % f1(r['nm']), r['ft'], r['alt'], '%s / %s' % (esc(r['owners'][0] or '—'), esc(r['owners'][1] or '—'))] for i, r in enumerate(prox, 1)]
+        o.append(table(['#', 'Closest (Z)', 'Pair', 'Type', 'NM', 'ft apart', 'Alt', 'Owners'], rows, 'num'))
     else:
         o.append('<p>None.</p>')
     o.append('</section>')
@@ -708,6 +808,14 @@ section{background:var(--surface-1);border:1px solid var(--ring);border-radius:1
 .bar{stroke:var(--surface-1);stroke-width:2;paint-order:stroke}.s1{fill:var(--series-1)}.s2{fill:var(--series-2)}.s3{fill:var(--series-3)}
 .ln{fill:none;stroke-width:2;stroke-linejoin:round}.ln.s1{stroke:var(--series-1)}.ln.s2{stroke:var(--series-2)}.ln.s3{stroke:var(--series-3)}
 .xh{stroke:var(--text-secondary);stroke-width:1}
+.trkgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+@media(max-width:820px){.trkgrid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}figcaption{color:var(--text-secondary);font-size:12px;text-align:center;margin-top:4px}
+.ring{fill:none;stroke:var(--grid);stroke-width:1}.sector{fill:none;stroke:var(--axis);stroke-width:1.2;stroke-dasharray:5 3}
+.rwy{stroke:var(--text-primary);stroke-width:3;stroke-linecap:round}
+.trk .ln{stroke-width:1.5;opacity:.6}.trk .hit{fill:none;stroke:transparent;stroke-width:9;pointer-events:stroke}
+.trk.dim .tr .ln{opacity:.12}.trk.dim .tr.hot .ln{opacity:1;stroke-width:2.5}
+.px{fill:none;stroke:var(--critical);stroke-width:2}.pxl{fill:var(--critical);font-size:11px;font-weight:600}
 .legend{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:0 0 6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .sw.s1{background:var(--series-1)}.sw.s2{background:var(--series-2)}.sw.s3{background:var(--series-3)}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}th,td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:left}
@@ -723,6 +831,11 @@ footer{font-size:12px;margin-top:16px}
   function show(e,nodes){tip.textContent='';nodes.forEach(function(n){tip.appendChild(n)});tip.style.display='block';
     var x=Math.min(e.clientX+12,window.innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+12)+'px';}
   function hide(){tip.style.display='none'}
+  document.querySelectorAll('svg.trk [data-tip]').forEach(function(g){
+    var svg=g.closest('svg');
+    g.addEventListener('pointermove',function(e){var d=document.createElement('div');d.textContent=g.getAttribute('data-tip');show(e,[d]);
+      if(g.classList.contains('tr')){svg.classList.add('dim');g.classList.add('hot');}});
+    g.addEventListener('pointerleave',function(){hide();svg.classList.remove('dim');g.classList.remove('hot');});});
   document.querySelectorAll('.bar').forEach(function(b){
     b.addEventListener('pointermove',function(e){var d=document.createElement('div');d.textContent=b.getAttribute('data-tip');show(e,[d])});
     b.addEventListener('pointerleave',hide);});
