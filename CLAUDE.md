@@ -445,6 +445,12 @@ bin/
   audit-data.php      data quality report (read-only)
   tobt-analysis.php   TOBT proxy research: spawn-to-pushback stats
   import-navdata.php  generate waypoints/airways/procedures JSON from Navigraph + PMDG
+  es-debrief.py       controller-side session debrief from a EuroScope log + sector
+                      file: movements, owned load per position, designed-vs-actual
+                      split (+ east-arrivals variant), landing spacing vs wake,
+                      2 NM release check, 40 NM→threshold, holds, go-arounds,
+                      <3 NM/<800 ft pairs. Output names callsigns: keep internal,
+                      never commit or publish a report.
   experiments/        wind-shadow.py (GRIB wind-corrected ELDT prototype)
 docs/
   ARCHITECTURE.md     full design document
