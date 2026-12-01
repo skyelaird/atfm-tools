@@ -228,7 +228,11 @@ def build(args):
     X.rwys = load_runways(args.sct, X.icao)
     if not X.rwys: sys.exit('no runways for %s in %s' % (X.icao, args.sct))
     X.arp = (statistics.mean(r['lat'] for r in X.rwys.values()), statistics.mean(r['lon'] for r in X.rwys.values()))
-    X.elev = args.elev
+    if args.elev is not None:
+        X.elev = args.elev
+    else:   # field elevation from the log: median altitude of stationary aircraft at the field
+        gnd = [q[3] for tr in X.tracks.values() for q in tr if q[4] < 5 and nm(q[1], q[2], *X.arp) < 2]
+        X.elev = int(statistics.median(gnd)) if len(gnd) > 20 else 0
     X.positions, X.sectors = load_ese(args.ese, [s.strip() for s in args.sectors.split(',') if s.strip()])
     # log position callsign -> ESE position (exact callsign, else frequency)
     X.posmap = {}
@@ -237,7 +241,20 @@ def build(args):
         if cs in X.positions: X.posmap[cs] = cs; continue
         cands = [p for p, d in X.positions.items() if d['freq'] == o['freq'] and p.startswith(X.icao)]
         if len(cands) == 1: X.posmap[cs] = cands[0]
-    X.term = sorted(cs for cs in X.posmap if any(X.positions[X.posmap[cs]]['id'] in s['owner'] for s in X.sectors))
+    # Positions analysed: the airport's own _APP (terminal), _DEP (departure) and
+    # _ARR (arrival) callsigns online during the window, plus any named in --positions.
+    extra = [c.strip() for c in (args.positions or '').split(',') if c.strip()]
+    def overlaps(cs):
+        o = X.online.get(cs); return o and o['first'] <= end and o['last'] >= start
+    X.role = {}
+    for cs in X.online:
+        r = role_of(cs)
+        if (cs.startswith(X.icao + '_') and r) or cs in extra:
+            if overlaps(cs): X.role[cs] = r or 'APP'
+    order = {'APP': 0, 'DEP': 1, 'ARR': 2}
+    X.term = sorted(X.role, key=lambda c: (order[X.role[c]], c))
+    if not X.term:
+        print('note: no %s_APP/_DEP/_ARR position online in the window; use --positions' % X.icao, file=sys.stderr)
     # ownership timelines
     X.tl = {}
     for t, typ, frm, cs in X.ev:
@@ -250,6 +267,11 @@ def build(args):
     X.declared = args.declared
     X.metar = args.metar or []
     return X
+
+def role_of(cs):
+    for r in ('APP', 'DEP', 'ARR'):
+        if cs.endswith('_' + r): return r
+    return None
 
 def owner(X, cs, t):
     o = None
@@ -333,7 +355,7 @@ def design_owner(X, cs, smp, t):
     """Owner under the sector file's design: most specific containing sector,
     first online position in its OWNER list."""
     on_ids = {X.positions[X.posmap[p]]['id']: p for p in X.term
-              if X.online[p]['first'] <= t <= X.online[p]['last']}
+              if p in X.posmap and X.online[p]['first'] <= t <= X.online[p]['last']}
     hits = [s for s in X.sectors if sector_hit(X, s, cs, smp)]
     hits.sort(key=lambda s: (not (s['arr'] or s['dep']), s['ceil'] - s['floor']))
     for s in hits:
@@ -664,7 +686,8 @@ def render(X):
     sp_dt = [s['dt'] for s in X.spacing]; sp_nm = [s['nm'] for s in X.spacing if s['nm'] is not None]
     rel_nm = [r['nm'] for r in X.release if r['nm'] is not None]
     prox = sorted(X.prox.values(), key=lambda r: r['t'])
-    term_pos = ', '.join('%s (%s–%s)' % (p, hhmm(max(X.online[p]['first'], X.start)), hhmm(min(X.online[p]['last'], X.end)))
+    rname = {'APP': 'terminal', 'DEP': 'departure', 'ARR': 'arrival'}
+    term_pos = '; '.join('%s, %s, %s–%s' % (p, rname[X.role[p]], hhmm(max(X.online[p]['first'], X.start)), hhmm(min(X.online[p]['last'], X.end)))
                          for p in X.term if X.online[p]['last'] >= X.start and X.online[p]['first'] <= X.end)
     pos_names = [p for p in X.term]
     tiles = [
@@ -860,7 +883,8 @@ def main():
     ap.add_argument('--start', required=True); ap.add_argument('--end', required=True)
     ap.add_argument('--sct', required=True); ap.add_argument('--ese', required=True)
     ap.add_argument('--sectors', default='', help='ESE sector names to model, comma-separated (e.g. CYHZ_APP,CYHZ_FI_APP)')
-    ap.add_argument('--elev', type=int, default=0, help='field elevation, ft')
+    ap.add_argument('--elev', type=int, default=None, help='field elevation, ft (default: from stationary aircraft in the log)')
+    ap.add_argument('--positions', help='extra controller callsigns to analyse, comma-separated (default: the airport\'s _APP, _DEP, _ARR)')
     ap.add_argument('--declared', help='declared AAR/ADR, e.g. 22/22')
     ap.add_argument('--metar', action='append')
     ap.add_argument('--east-to', help='variant split: log callsign that owns arrivals entering from --east-brg, at all altitudes')
