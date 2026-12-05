@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_utc": "2026-12-05T13:24:00.354131Z",
+  "generated_utc": "2026-12-05T22:41:45.398682Z",
   "bin_minutes": 5,
   "metric": "instantaneous_occupancy_peak_in_bin",
   "cruise_mach": 0.82,
