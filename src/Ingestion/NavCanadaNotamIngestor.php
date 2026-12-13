@@ -247,7 +247,16 @@ final class NavCanadaNotamIngestor
         $t = json_decode((string) ($item['text'] ?? ''), true);
         $raw = is_array($t) ? ($t['raw'] ?? null) : null;
         if (! is_string($raw) || $raw === '') return null;
-        return str_replace(["\r\n", "\r"], "\n", $raw);
+        return self::englishOnly(str_replace(["\r\n", "\r"], "\n", $raw));
+    }
+
+    /**
+     * Drop the French part of a bilingual NOTAM: "\n\nFR:\n..." inside E),
+     * up to the next F)/G) item or the closing bracket (Joel, 2026-12-13).
+     */
+    public static function englishOnly(string $raw): string
+    {
+        return preg_replace('/\n\s*FR:\s*\n.*?(?=\n[FG]\)\s|\)\s*$)/s', '', $raw) ?? $raw;
     }
 
     // ------------------------------------------------------------------ parse

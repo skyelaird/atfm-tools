@@ -750,6 +750,7 @@ Deliberate properties:
 - Area NOTAMs = Q-code subject R?/W?, condition CA or LW, and an area ID
   (`CYR/CYD/CYA nnn`) in the English E). Condition CD (deactivated) is only
   reported: AUP cannot switch an area off.
+- Bilingual NOTAMs are published English-only: the `FR:` part of E) is dropped.
 - Generated files are gitignored, so `deploy.sh` never sees them.
 - vATIS cannot merge fetched text into a template (its external-generator URL
   replaces the whole ATIS), so each RSC `.json` carries a `vatis` field with
