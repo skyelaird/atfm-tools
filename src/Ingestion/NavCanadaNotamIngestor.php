@@ -535,6 +535,12 @@ final class NavCanadaNotamIngestor
             $crfi = array_values(array_filter($crfi, fn ($x) => ! preg_match('/^CRFI \S+ NR\/NR\/NR\.?$/', $x)));
             $rmk  = array_map(fn ($x) => preg_replace('/\s+\./', '.', $x), $rmk);
 
+            // vATIS drops free text after a colon or a double space, so neither may
+            // reach the output: "RMK: TWY ..." becomes "RMK TWY ...".
+            $clean = fn (string $x): string => trim(preg_replace('/\s+/', ' ', str_replace(':', ' ', $x)));
+            $runways = array_map($clean, $runways);
+            $crfi    = array_map($clean, $crfi);
+            $rmk     = array_map($clean, $rmk);
             $lines = array_merge($runways, $crfi, $rmk);
             $out[$icao] = [
                 'airport'  => $icao,
