@@ -362,11 +362,24 @@ final class NavCanadaNotamIngestor
                 'deactivations' => $deact, 'fallbacks' => $fallbacks];
     }
 
-    /** CYR606, CYD744, CYA731(M) ... from the English E) text. */
-    private function areaIds(string $e): array
+    /**
+     * CYR606, CYD744, CYA731(M) ... from the English E) text.
+     * "CYR727 (AREA 2)" becomes CYR727/2, the TopSky name for a stacked tier;
+     * AREA 1 is the base name. TopSky lists CYA731(M),CYA731 in its
+     * ACTIVE:AUP line, so a NOTAM written with or without (M) both match.
+     */
+    public function areaIds(string $e): array
     {
-        if (! preg_match_all('/\b(CY[RDA]\d{3}(?:\(M\))?)/', $e, $m)) return [];
-        return array_values(array_unique($m[1]));
+        if (! preg_match_all('/\b(CY[RDA]\d{3})(\(M\))?(?:\s*\(?\s*AREA\s+(\d)\s*\)?)?/', $e, $m, PREG_SET_ORDER)) {
+            return [];
+        }
+        $ids = [];
+        foreach ($m as $x) {
+            $id = $x[1] . ($x[2] ?? '');
+            $tier = (int) ($x[3] ?? 0);
+            $ids[] = $tier > 1 ? "$id/$tier" : $id;
+        }
+        return array_values(array_unique($ids));
     }
 
     /**
