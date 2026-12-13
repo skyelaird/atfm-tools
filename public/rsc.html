@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>atfm-tools — RSC for vATIS</title>
+    <style>
+        :root {
+            --bg: #0f1419; --bg-elev: #1a2028; --bg-elev-hi: #242c38;
+            --border: #2a3340;
+            --text: #d7dee8; --text-dim: #8a94a3; --text-bright: #f0f4fa;
+            --accent: #5eead4; --accent-dim: #2a6b5f;
+            --warn: #facc15; --ok: #4ade80;
+            --mono: "SF Mono", Consolas, Monaco, monospace;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+        .mono { font-family: var(--mono); }
+        header { background: var(--bg-elev); border-bottom: 1px solid var(--border); padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+        header h1 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text-bright); }
+        .dim { color: var(--text-dim); font-size: 0.82rem; }
+        main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+        .airports { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
+        .airports button { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 0.35rem 0.6rem; font-family: var(--mono); cursor: pointer; }
+        .airports button.on { background: var(--accent-dim); color: var(--text-bright); border-color: var(--accent); }
+        .airports button.none { color: var(--text-dim); }
+        details { margin: 0.5rem 0 1rem; }
+        summary { cursor: pointer; color: var(--text-dim); font-size: 0.85rem; }
+        .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; padding: 0.8rem 1rem; margin-top: 0.8rem; }
+        .row { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.3rem 0; border-top: 1px solid var(--border); }
+        .row:first-of-type { border-top: 0; }
+        .row input { margin-top: 0.2rem; }
+        .row .txt { font-family: var(--mono); font-size: 0.85rem; white-space: pre-wrap; }
+        .tag { font-size: 0.7rem; color: var(--text-dim); min-width: 3.5rem; padding-top: 0.15rem; }
+        textarea { width: 100%; min-height: 6rem; background: var(--bg); color: var(--text-bright); border: 1px solid var(--border); border-radius: 4px; padding: 0.6rem; font-family: var(--mono); font-size: 0.85rem; resize: vertical; }
+        .actions { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.5rem; }
+        .actions button { background: var(--accent-dim); color: var(--text-bright); border: 1px solid var(--accent); border-radius: 4px; padding: 0.45rem 1rem; cursor: pointer; font-size: 0.9rem; }
+        .copied { color: var(--ok); font-size: 0.85rem; }
+        .warn { color: var(--warn); }
+    </style>
+</head>
+<body>
+<header>
+    <h1>RSC for vATIS</h1>
+    <span class="dim">Runway Surface Condition from NAV CANADA NOTAMs (CFPS), refreshed every 30 min. Pick the runways in use, copy, paste into the vATIS NOTAMs field.</span>
+</header>
+<main>
+    <div class="airports" id="primary"></div>
+    <details><summary>All aerodromes with a current RSC</summary><div class="airports" id="others"></div></details>
+    <div id="detail"></div>
+    <p class="dim" id="gen"></p>
+</main>
+<script>
+// CZQM vATIS stations first; everything else with an RSC under "All aerodromes".
+const PRIMARY = ['CYHZ', 'CYZX', 'CYQM', 'CYFC', 'CYYT', 'CYQX', 'CYYR'];
+const $ = (id) => document.getElementById(id);
+let index = {};
+
+async function getJson(url) {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error(url + ' ' + r.status);
+    return r.json();
+}
+
+function button(icao, has) {
+    const b = document.createElement('button');
+    b.textContent = icao;
+    b.className = has ? '' : 'none';
+    b.title = has ? (index[icao].notam + ' valid to ' + index[icao].valid_to) : 'No current RSC';
+    b.onclick = () => show(icao);
+    b.dataset.icao = icao;
+    return b;
+}
+
+async function load() {
+    try {
+        const d = await getJson('rsc/index.json');
+        index = d.airports || {};
+        $('gen').textContent = 'Generated ' + d.generated + ' from NAV CANADA CFPS. Unofficial; for VATSIM use only.';
+    } catch (e) {
+        $('gen').innerHTML = '<span class="warn">Could not load rsc/index.json (' + e.message + ').</span>';
+    }
+    PRIMARY.forEach(i => $('primary').appendChild(button(i, !!index[i])));
+    Object.keys(index).filter(i => !PRIMARY.includes(i)).sort().forEach(i => $('others').appendChild(button(i, true)));
+    const want = (location.hash || '').slice(1).toUpperCase();
+    if (want) show(want);
+}
+
+// "RSC 05 6/6/6 ..." -> "05"; "RSC 10/28 DRY." -> "10/28"
+const rwyOf = (line) => (line.match(/^RSC\s+(\S+)/) || [, ''])[1];
+
+async function show(icao) {
+    document.querySelectorAll('.airports button').forEach(b => b.classList.toggle('on', b.dataset.icao === icao));
+    history.replaceState(null, '', '#' + icao);
+    const box = $('detail');
+    if (!index[icao]) { box.innerHTML = '<div class="card dim">' + icao + ': no current RSC NOTAM.</div>'; return; }
+    let r;
+    try { r = await getJson('rsc/' + icao + '.json'); }
+    catch (e) { box.innerHTML = '<div class="card warn">' + e.message + '</div>'; return; }
+
+    const items = [
+        ...r.runways.map(t => ({ tag: 'RWY ' + rwyOf(t), t, on: true })),
+        ...r.crfi.map(t => ({ tag: 'CRFI', t, on: false })),
+        ...r.remarks.map(t => ({ tag: 'RMK', t, on: false })),
+    ];
+    box.innerHTML = '';
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = '<div class="dim mono">' + icao + ' &middot; ' + r.notam + ' &middot; B) ' + r.issued + ' C) ' + r.valid_to + '</div>';
+    items.forEach((it, k) => {
+        const row = document.createElement('label'); row.className = 'row';
+        row.innerHTML = '<input type="checkbox" ' + (it.on ? 'checked' : '') + ' data-k="' + k + '"><span class="tag">' + it.tag + '</span><span class="txt"></span>';
+        row.querySelector('.txt').textContent = it.t;
+        row.querySelector('input').onchange = build;
+        card.appendChild(row);
+    });
+    const ta = document.createElement('textarea'); ta.id = 'out'; ta.spellcheck = false;
+    const act = document.createElement('div'); act.className = 'actions';
+    act.innerHTML = '<button id="copy">Copy for vATIS</button><span id="msg"></span>';
+    card.appendChild(ta); card.appendChild(act); box.appendChild(card);
+
+    function build() {
+        // vATIS ignores line breaks in free text and drops everything after a
+        // colon or a double space, so the output is one clean line.
+        const sel = items.filter((_, k) => card.querySelector('input[data-k="' + k + '"]').checked).map(it => it.t);
+        ta.value = sel.join(' ').replace(/:/g, ' ').replace(/\s+/g, ' ').trim();
+        $('msg').textContent = '';
+    }
+    build();
+    $('copy').onclick = async () => {
+        try { await navigator.clipboard.writeText(ta.value); }
+        catch (e) { ta.select(); document.execCommand('copy'); }
+        $('msg').className = 'copied'; $('msg').textContent = 'Copied.';
+    };
+}
+load();
+</script>
+</body>
+</html>

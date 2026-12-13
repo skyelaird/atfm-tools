@@ -731,6 +731,8 @@ files for controller tools:
 |---|---|---|
 | `public/topsky/aup.txt` | TopSky `HTTP_AUP_URL` + `ACTIVE:AUP:<id>` | Area activation periods worked out from B) C) D) |
 | `public/topsky/notam/<FIR>.txt` | TopSky custom NOTAM source | Raw NOTAMs with real line breaks, wrapped in `<NOTAM>…</NOTAM>` |
+| `public/topsky/notamj/<FIR>.txt` | TopSky custom NOTAM source (CFPS prefix/suffix) | Same NOTAMs in CFPS's `{\"raw\" : \"…\", \"english\"` shape, real line breaks |
+| `public/rsc.html` | controllers | Pick runways in use, copy a clean one-line RSC for the vATIS NOTAMs field |
 | `public/rsc/<ICAO>.txt` / `.json`, `index.json` | vATIS / anyone | Latest RSC per aerodrome, English part |
 | `public/topsky/status.json` | humans | Fetch status, areas, deactivations, D) fallbacks |
 

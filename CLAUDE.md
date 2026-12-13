@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.95 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.96 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -418,6 +418,7 @@ public/
   portal.html     pilot self-serve: look up callsign, read CTOT, set TOBT
   nonevent.html   non-event CTOT portal (+ nonevent-guide.html)
   ctot.html       CDM plugin test page
+  rsc.html        RSC paste helper for vATIS (reads public/rsc/*.json, ARCHITECTURE §6.8)
   26e-*.html      Westbound 2026E analyses (see 26e-index.html)
   map.html        live map (disabled — no operational use yet, shows FIR boundaries only)
 data/

@@ -46,4 +46,5 @@ data/cache/
 /public/topsky/aup.txt
 /public/topsky/status.json
 /public/topsky/notam/
+/public/topsky/notamj/
 /public/rsc/
