@@ -1,0 +1,62 @@
+// Reference harness: runs vATIS's own AtisBuilder headless on a profile + METARs.
+// Usage: Harness <profile.json> <ICAO> <presetName> <letter> <metars.txt>
+using System.Text.Json;
+using Vatsim.Vatis;
+using Vatsim.Vatis.Atis;
+using Vatsim.Vatis.NavData;
+using Vatsim.Vatis.Weather;
+using Vatsim.Vatis.Weather.Decoder;
+using Vatsim.Vatis.Weather.Decoder.Entity;
+
+var profile = JsonSerializer.Deserialize(File.ReadAllText(args[0]), SourceGenerationContext.NewDefault.Profile)!;
+var station = profile.Stations!.First(s => s.Identifier == args[1]);
+var preset = station.Presets.First(p => p.Name == args[2]);
+var ext = Environment.GetEnvironmentVariable("EXT_BASE");
+if (ext != null)
+{
+    var q = "?preset=" + Uri.EscapeDataString(preset.Name ?? "") + "&online=&rsc=0&metar=$metar&letter=$atiscode";
+    preset.ExternalGenerator = new Vatsim.Vatis.Profiles.Models.ExternalGenerator
+    {
+        Enabled = true,
+        TextUrl = ext + "/api/v1/atis/" + args[1] + "/text" + q,
+        VoiceUrl = ext + "/api/v1/atis/" + args[1] + "/voice" + q,
+    };
+}
+var builder = new AtisBuilder(new HttpDownloader(), new FakeNavData(), null!, new FakeMetarRepository(), null!, null!);
+foreach (var raw in File.ReadAllLines(args[4]).Where(l => l.Trim().Length > 0))
+{
+    var metar = new MetarDecoder().ParseNotStrict(raw.Trim());
+    var text = await builder.BuildTextAtis(station, preset, args[3][0], metar, CancellationToken.None);
+    string? voice;
+    try { voice = await builder.BuildVoiceScript(station, preset, args[3][0], metar, CancellationToken.None); }
+    catch (Exception e) { voice = "ERR " + e.Message; }
+    Console.WriteLine(JsonSerializer.Serialize(new Dictionary<string, string?> { ["metar"] = raw.Trim(), ["text"] = text, ["voice"] = voice },
+        SourceGenerationContext.NewDefault.DictionaryStringString));
+}
+
+sealed class FakeNavData : INavDataRepository
+{
+    public Task Initialize() => Task.CompletedTask;
+    public Task CheckForUpdates() => Task.CompletedTask;
+    public Airport? GetAirport(string id) => new() { Id = id, Name = id };
+    public Navaid? GetNavaid(string id) => null;
+}
+sealed class FakeMetarRepository : IMetarRepository
+{
+    public Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true, string? customUrl = null) => Task.FromResult<DecodedMetar?>(null);
+    public void RemoveMetar(string station) { }
+}
+
+sealed class HttpDownloader : Vatsim.Vatis.Io.IDownloader
+{
+    static readonly HttpClient Http = new();
+    public Task<HttpResponseMessage> GetAsync(string url, string? jwtToken = null) => Http.GetAsync(url);
+    public Task<string> DownloadStringAsync(string url) => Http.GetStringAsync(url);
+    public Task DownloadFileAsync(string url, string path, IProgress<int> progress) => throw new NotImplementedException();
+    public Task<byte[]> DownloadBytesAsync(string url, IProgress<int> progress) => throw new NotImplementedException();
+    public Task<HttpResponseMessage> PostJsonResponse(string url, string jsonContent, string? jwtToken = null, CancellationToken? cancellationToken = null) => throw new NotImplementedException();
+    public Task PostJson(string url, string jsonContent, string? jwtToken = null, CancellationToken? cancellationToken = null) => throw new NotImplementedException();
+    public Task Delete(string url, string? jwtToken = null, CancellationToken? cancellationToken = null) => throw new NotImplementedException();
+    public Task<HttpResponseMessage> PutJson(string url, string jsonContent, string? jwtToken = null, CancellationToken? cancellationToken = null) => throw new NotImplementedException();
+    public Task<Stream> PostJsonDownloadAsync(string url, string jsonContent, CancellationToken? cancellationToken = null) => throw new NotImplementedException();
+}

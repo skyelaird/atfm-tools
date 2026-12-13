@@ -60,6 +60,7 @@ final class Kernel
         self::registerAuthEndpoints($app);
         self::registerNoneventCtotEndpoints($app);
         self::registerViffCtotView($app);
+        self::registerAtisGenerator($app);
 
         return $app;
     }
@@ -71,6 +72,39 @@ final class Kernel
     //
     //  GET /api/v1/viff/ctots?view=destination|origin&airport=CYHZ|ALL
     // ------------------------------------------------------------------
+
+    // ------------------------------------------------------------------
+    //  ATIS for vATIS's external generator (docs/ATIS-GENERATOR.md)
+    //
+    //  GET /api/v1/atis/{icao}/text?preset=RWY%2023&metar=$metar&letter=$atiscode
+    //  GET /api/v1/atis/{icao}/voice?...   same parameters
+    //  GET /api/v1/atis/{icao}?...         JSON: text, voice, RSC used, online list
+    //  Optional: arr=$arrrwy dep=$deprwy (runways for RSC), rsc=0, online=A,B
+    // ------------------------------------------------------------------
+
+    private static function registerAtisGenerator(App $app): void
+    {
+        $handler = function (string $kind) {
+            return function ($req, $res, array $args) use ($kind) {
+                $q = $req->getQueryParams();
+                try {
+                    $out = (new \Atfm\Atis\AtisService())->build((string) $args['icao'], $q);
+                } catch (\InvalidArgumentException $e) {
+                    $res->getBody()->write($e->getMessage());
+                    return $res->withStatus(400)->withHeader('Content-Type', 'text/plain; charset=utf-8');
+                }
+                if ($kind === 'json') {
+                    return self::json($res->withHeader('Cache-Control', 'no-store'), $out);
+                }
+                $body = $kind === 'text' ? \Atfm\Atis\AtisService::forVatisText($out['text']) : $out['voice'];
+                $res->getBody()->write($body);
+                return $res->withHeader('Content-Type', 'text/plain; charset=utf-8')->withHeader('Cache-Control', 'no-store');
+            };
+        };
+        $app->get('/api/v1/atis/{icao:[A-Za-z]{4}}/text', $handler('text'));
+        $app->get('/api/v1/atis/{icao:[A-Za-z]{4}}/voice', $handler('voice'));
+        $app->get('/api/v1/atis/{icao:[A-Za-z]{4}}', $handler('json'));
+    }
 
     private static function registerViffCtotView(App $app): void
     {

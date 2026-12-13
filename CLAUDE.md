@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.100 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.101 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -42,6 +42,7 @@ anything touching `src/` is shadow mode or a QA side-column, not a branch.
 - v0.7.55 portal showed a refiling pilot their DISCONNECTED flight
 - v0.7.56 pilot TOBT adopted from the VDGS (off by default)
 - v0.7.93 NAV CANADA NOTAM ingest (`bin/ingest-navcanada-notams.php`, 30 min) — TopSky AUP area activation, clean NOTAM feed, per-aerodrome RSC files under `public/topsky/` and `public/rsc/` (ARCHITECTURE §6.8)
+- v0.7.101 ATIS generator for vATIS's external generator (`/api/v1/atis/{ICAO}/text|voice`), vATIS-identical output from `data/vatis/*.json` plus RSC for runways in use and live online conditions (docs/ATIS-GENERATOR.md)
 - v0.7.78 **vIFF is the CTOT authority** — allocator forced to shadow, `public/viff-ctot.html` shows vIFF's CTOTs (see below)
 
 **Open / next:**
@@ -397,6 +398,7 @@ src/
   Allocator/      CtotAllocator, NoneventCtotAllocator, EtaEstimator, WindEta,
                   AircraftTas, TaxiZones, MeteringFix, FirMap, Geo,
                   AirportCoords, Phase, FlightKey
+  Atis/           VatisAtis (vATIS port), AtisService, conditions, Metar/ decoder
   Api/            Kernel.php (Slim routes — single file, all endpoints),
                   FlowClient
   Auth/           Gate (permissive until AUTH_STRICT=true), VatsimOAuth
