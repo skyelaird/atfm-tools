@@ -713,6 +713,46 @@ a cycle. Skipped once `atot` is set — a TOBT after takeoff is meaningless.
 **Disabled unless `VIFF_PILOT_TOBT_ENABLED=true`**: it moves TTOT and therefore
 any CTOT.
 
+### 6.8 NAV CANADA NOTAMs (CFPS) — `bin/ingest-navcanada-notams.php`
+
+One request per FIR (`NAVCAN_NOTAM_SITES`, default `CZQM,CZQX,CZUL`) every
+30 min to NAV CANADA's CFPS:
+
+```
+GET https://plan.navcanada.ca/weather/api/alpha/?alpha=notam&site=CZQM   (public, no auth)
+```
+
+`site=<FIR>` returns every NOTAM located in the FIR, aerodromes included. CFPS
+accepts one site per `site=` parameter. Each item's `text` is itself JSON with
+the ICAO NOTAM under `raw`. Not used by the allocator — the outputs are static
+files for controller tools:
+
+| File | Consumer | Content |
+|---|---|---|
+| `public/topsky/aup.txt` | TopSky `HTTP_AUP_URL` + `ACTIVE:AUP:<id>` | Area activation periods worked out from B) C) D) |
+| `public/topsky/notam/<FIR>.txt` | TopSky custom NOTAM source | Raw NOTAMs with real line breaks, wrapped in `<NOTAM>…</NOTAM>` |
+| `public/rsc/<ICAO>.txt` / `.json`, `index.json` | vATIS / anyone | Latest RSC per aerodrome, English part |
+| `public/topsky/status.json` | humans | Fetch status, areas, deactivations, D) fallbacks |
+
+Why: TopSky reading CFPS directly matches the area name but sets no times,
+because it receives the JSON `\n` escapes instead of line breaks (seen
+2026-12-13 in TopSky's `notamLogD.txt`).
+
+Deliberate properties:
+
+- **A failed fetch empties nothing.** Last good response per FIR is cached in
+  `tmp/navcan-notams/` and the outputs are rebuilt from it.
+- **Atomic writes** (temp + rename) — TopSky never reads a half-written file.
+- **Unparseable D) falls back to the whole B)–C) window** and is listed in
+  `status.json`. Active-too-long is the safe direction.
+- Area NOTAMs = Q-code subject R?/W?, condition CA or LW, and an area ID
+  (`CYR/CYD/CYA nnn`) in the English E). Condition CD (deactivated) is only
+  reported: AUP cannot switch an area off.
+- Generated files are gitignored, so `deploy.sh` never sees them.
+- vATIS cannot merge fetched text into a template (its external-generator URL
+  replaces the whole ATIS), so each RSC `.json` carries a `vatis` field with
+  `<br>` line breaks, ready for a generator.
+
 ## 7. Flight lifecycle state machine
 
 ```
@@ -1289,6 +1329,9 @@ SSH key auth via `~/.ssh/atfm_whc` (set up in v0.2 setup). No password prompts.
 # Mirror vIFF's published ARR constraints (no-op unless VIFF_RESTRICTIONS_ENABLED=true)
 */2 * * * *   cd ~/atfm-tools && php bin/ingest-viff-restrictions.php >> logs/viff.log 2>&1
 */2 * * * *   cd ~/atfm-tools && php bin/ingest-viff-tobt.php >> logs/viff-tobt.log 2>&1
+
+# NAV CANADA NOTAMs -> TopSky AUP / NOTAM feed + RSC files (one CFPS call per FIR)
+7,37 * * * *  cd ~/atfm-tools && php bin/ingest-navcanada-notams.php >> logs/navcan-notams.log 2>&1
 
 # Computation — runs after each ingest cycle
 */2 * * * *   cd ~/atfm-tools && php bin/compute-ctots.php >> logs/ctots.log 2>&1
