@@ -2659,7 +2659,7 @@
         {
           "text": "XPGUARD LIGHTS / BARS IN USE [XPGUARD.NET FOR INFO]",
           "ordinal": 4,
-          "enabled": true
+          "enabled": false
         },
         {
           "text": "LOW VISIBILITY PROCEDURES IN EFFECT",
@@ -2676,7 +2676,7 @@
         {
           "text": "AIR TRAFFIC FLOW MANAGEMENT TOOL BEING TESTED - UPDATE YOUR TOBT ON URL VATS.IM/VDGS",
           "ordinal": 8,
-          "enabled": true
+          "enabled": false
         }
       ],
       "notamDefinitions": [],
@@ -12953,7 +12953,7 @@
         {
           "text": "XPGUARD LIGHTS / BARS IN OPERATION",
           "ordinal": 3,
-          "enabled": true
+          "enabled": false
         },
         {
           "text": "LOW VISIBILITY OPERATIONS IN EFFECT",

@@ -29,6 +29,10 @@ Optional: `rsc=0` (no RSC), `online=CZQM_CTR,CYHZ_TWR` (override the feed,
 for previews and tests). The profile is read from `data/vatis/*.json`
 (first station match). Update that file when the profile changes.
 
+The server copy differs from the distributed profile on purpose: the
+XPGUARD lines (CYHZ, CYYT) and the ATFM test line (CYHZ) are disabled,
+since most controllers don't run those tools.
+
 ## vATIS setup
 
 In a preset (e.g. "RWY 23 AUTO"), enable External generator:
