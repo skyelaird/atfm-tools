@@ -257,11 +257,10 @@ final class NavCanadaNotamIngestor
     public static function englishOnly(string $raw): string
     {
         $raw = preg_replace('/\n\s*FR:\s*\n.*?(?=\n[FG]\)\s|\)\s*$)/s', '', $raw) ?? $raw;
-        // RSC NOTAMs: drop the "ADDN NON-GRF/TALPA INFO:" heading (Joel, 2026-12-13).
-        // The CRFI/RMK lines under it stay.
-        // Remove only the heading line so the paragraph break before CRFI/RMK stays,
-        // then tidy blank runs and any blank line left before the closing bracket.
-        $raw = preg_replace('/ADDN NON-GRF\/TALPA INFO:[ \t]*\n?/', '', $raw) ?? $raw;
+        // RSC NOTAMs: drop everything from "ADDN NON-GRF/TALPA INFO:" to the end of
+        // E) - the CRFI and taxiway/apron remarks (Joel, 2026-12-13).
+        // Then tidy blank runs and any blank line left before the closing bracket.
+        $raw = preg_replace('/\n\s*ADDN NON-GRF\/TALPA INFO:.*?(?=\n[FG]\)\s|\)\s*$)/s', '', $raw) ?? $raw;
         $raw = preg_replace('/\n{3,}/', "\n\n", $raw) ?? $raw;
         return preg_replace('/\s+\)\s*$/', ')', $raw) ?? $raw;
     }

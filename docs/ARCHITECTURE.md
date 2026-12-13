@@ -751,7 +751,8 @@ Deliberate properties:
   (`CYR/CYD/CYA nnn`) in the English E). Condition CD (deactivated) is only
   reported: AUP cannot switch an area off.
 - Bilingual NOTAMs are published English-only: the `FR:` part of E) is dropped, as is the
-  `ADDN NON-GRF/TALPA INFO:` heading in RSC NOTAMs (the CRFI/RMK lines stay).
+  RSC NOTAMs end before `ADDN NON-GRF/TALPA INFO:` (that section, CRFI and taxiway/apron
+  remarks, is discarded).
 - Generated files are gitignored, so `deploy.sh` never sees them.
 - vATIS cannot merge fetched text into a template (its external-generator URL
   replaces the whole ATIS), so each RSC `.json` carries a `vatis` field with
