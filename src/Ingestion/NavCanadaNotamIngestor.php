@@ -256,7 +256,14 @@ final class NavCanadaNotamIngestor
      */
     public static function englishOnly(string $raw): string
     {
-        return preg_replace('/\n\s*FR:\s*\n.*?(?=\n[FG]\)\s|\)\s*$)/s', '', $raw) ?? $raw;
+        $raw = preg_replace('/\n\s*FR:\s*\n.*?(?=\n[FG]\)\s|\)\s*$)/s', '', $raw) ?? $raw;
+        // RSC NOTAMs: drop the "ADDN NON-GRF/TALPA INFO:" heading (Joel, 2026-12-13).
+        // The CRFI/RMK lines under it stay.
+        // Remove only the heading line so the paragraph break before CRFI/RMK stays,
+        // then tidy blank runs and any blank line left before the closing bracket.
+        $raw = preg_replace('/ADDN NON-GRF\/TALPA INFO:[ \t]*\n?/', '', $raw) ?? $raw;
+        $raw = preg_replace('/\n{3,}/', "\n\n", $raw) ?? $raw;
+        return preg_replace('/\s+\)\s*$/', ')', $raw) ?? $raw;
     }
 
     // ------------------------------------------------------------------ parse
@@ -535,7 +542,14 @@ final class NavCanadaNotamIngestor
             $runways = []; $crfi = []; $rmk = [];
             foreach ($paras as $para) {
                 if (str_starts_with($para, 'RSC ')) {
-                    $runways[] = $para;
+                    // Only a per-runway CRFI line ("CRFI 10 ...") or a remark is split
+                    // off; an inline "CRFI N/R." inside the runway text stays put.
+                    $parts = preg_split('/(?=CRFI \d{2}[LCR]?(?:\/\d{2}[LCR]?)? )|(?=RMK: )/', $para);
+                    $runways[] = trim(array_shift($parts));
+                    foreach ($parts as $x) {
+                        $x = trim($x);
+                        if (str_starts_with($x, 'CRFI ')) $crfi[] = $x; elseif ($x !== '') $rmk[] = $x;
+                    }
                 } elseif (str_starts_with($para, 'ADDN NON-GRF/TALPA INFO:')) {
                     $rest = trim(substr($para, strlen('ADDN NON-GRF/TALPA INFO:')));
                     foreach (preg_split('/(?=CRFI )|(?=RMK: )/', $rest) as $x) {
