@@ -116,6 +116,13 @@ final class AtisService
             : $this->online();
 
         $opt = ['notams' => implode(' ', $rsc), 'online' => $online];
+        // vATIS fills $arptcond / $notams with the controller's airport conditions
+        // and NOTAMs where it supports them; an older vATIS leaves the literal.
+        foreach (['arptcond' => 'composedAirportConditions', 'notams' => 'composedNotams'] as $param => $key) {
+            if (array_key_exists($param, $q) && ! str_starts_with((string) $q[$param], '$')) {
+                $opt[$key] = (string) $q[$param];
+            }
+        }
         return [
             'text'    => $gen->text($metar, $preset, $letter, $opt),
             'voice'   => $gen->voice($metar, $preset, $letter, $opt),

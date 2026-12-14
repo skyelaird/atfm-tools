@@ -58,7 +58,7 @@ final class VatisAtis
     }
 
     /**
-     * @param array{notams?:string,airportConditions?:string,online?:string[]|null} $opt
+     * @param array{notams?:string,airportConditions?:string,composedAirportConditions?:string,composedNotams?:string,online?:string[]|null} $opt
      *        notams: free text appended to the preset's NOTAMs (e.g. RSC);
      *        airportConditions: replaces the preset's free text if given;
      *        online: callsigns online, for onlineCondition (null = none known)
@@ -159,6 +159,11 @@ final class VatisAtis
         } else {
             $ac = self::finish('', false);
         }
+        // A vATIS that sends the conditions it composed itself ($arptcond): the
+        // controller's selection wins over our copy of the profile.
+        if (array_key_exists('composedAirportConditions', $opt)) {
+            $ac = trim((string) $opt['composedAirportConditions']);
+        }
         // RSC we add goes in the NOTAMs, straight after the conditions; vATIS
         // leaves the last condition unterminated, so close it first.
         if (trim((string) ($opt['notams'] ?? '')) !== '' && trim($ac) !== '' && ! preg_match('/[.!?]\s*$/', $ac)) {
@@ -177,6 +182,14 @@ final class VatisAtis
             $before = (bool) ($this->st['notamsBeforeFreeText'] ?? false);
             $ns = self::join($defs, $sep, false, ! $before || trim($nf) === '');
             $notams = trim(self::finish(self::combine($nf, $ns, $before, $sep), $custom));
+            if ($notams !== '') $notams .= ' ';
+        }
+        // Likewise the NOTAMs ($notams); RSC we add goes after them.
+        if (array_key_exists('composedNotams', $opt)) {
+            $own = trim((string) $opt['composedNotams']);
+            $extra = trim((string) ($opt['notams'] ?? ''));
+            if ($own !== '' && $extra !== '' && ! preg_match('/[.!?]$/', $own)) $own .= '.';
+            $notams = trim($own . ' ' . $extra);
             if ($notams !== '') $notams .= ' ';
         }
         $notamsText = '';
