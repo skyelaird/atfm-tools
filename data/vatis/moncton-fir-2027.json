@@ -19,7 +19,7 @@
           ],
           "template": {
             "text": "{time}Z",
-            "voice": "{time} ZULU {special}"
+            "voice": ", {time} ZULU {special}"
           }
         },
         "surfaceWind": {
@@ -2813,7 +2813,7 @@
           ],
           "template": {
             "text": "{time}Z",
-            "voice": "{time} ZULU {special}"
+            "voice": ", {time} ZULU {special}"
           }
         },
         "surfaceWind": {
@@ -5424,7 +5424,7 @@
           ],
           "template": {
             "text": "{time}Z",
-            "voice": "{time} ZULU {special}"
+            "voice": ", {time} ZULU {special}"
           }
         },
         "surfaceWind": {
@@ -8116,7 +8116,7 @@
           ],
           "template": {
             "text": "{time}Z",
-            "voice": "{time} ZULU {special}"
+            "voice": ", {time} ZULU {special}"
           }
         },
         "surfaceWind": {
@@ -10774,7 +10774,7 @@
           ],
           "template": {
             "text": "{time}Z",
-            "voice": "{time} ZULU {special}"
+            "voice": ", {time} ZULU {special}"
           }
         },
         "surfaceWind": {
@@ -13522,7 +13522,7 @@
           ],
           "template": {
             "text": "{time}Z",
-            "voice": "{time} ZULU {special}"
+            "voice": ", {time} ZULU {special}"
           }
         },
         "surfaceWind": {
@@ -16163,7 +16163,7 @@
           ],
           "template": {
             "text": "{time}Z",
-            "voice": "{time} ZULU {special}"
+            "voice": ", {time} ZULU {special}"
           }
         },
         "surfaceWind": {
