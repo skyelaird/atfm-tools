@@ -18,10 +18,6 @@ use GuzzleHttp\Client;
  *                                  periods worked out from B) C) D), so TopSky
  *                                  never has to parse the NOTAM itself.
  *                                  Use with ACTIVE:AUP:<area id>.
- *   public/topsky/notamj/<FIR>.txt Same NOTAMs in CFPS's {\"raw\" : \"..\" shape, real line breaks.
- *   public/topsky/notam/<FIR>.txt  The raw NOTAMs with real line breaks, each
- *                                  wrapped in <NOTAM>...</NOTAM>, for TopSky's
- *                                  custom NOTAM source (HTTP_NOTAM_Source=0).
  *   public/rsc/<ICAO>.txt|.json    Latest Runway Surface Condition per
  *                                  aerodrome, English part only.
  *   public/topsky/status.json      What was built, from which fetch, and any
@@ -153,29 +149,21 @@ final class NavCanadaNotamIngestor
         $stats['fallbacks'] = count($areaOut['fallbacks']);
 
         $pub = $this->rootDir . '/public';
-        $this->ensureDir("$pub/topsky/notam");
-        $this->ensureDir("$pub/topsky/notamj");
+        $this->ensureDir("$pub/topsky");
         $this->ensureDir("$pub/rsc");
 
         $aup = 'REFRESH_INTERVAL:' . self::AUP_REFRESH . "\n" . implode("\n", $areaOut['lines']) . "\n";
         $this->atomicWrite("$pub/topsky/aup.txt", $aup);
 
-        foreach ($bySite as $site => $items) {
-            $txt = '';
-            foreach ($notams as $p) {
-                if ($p['site'] === $site) $txt .= "<NOTAM>\n" . $p['raw'] . "\n</NOTAM>\n";
-            }
-            $this->atomicWrite("$pub/topsky/notam/$site.txt", $txt);
-
-            // Same NOTAMs in the shape TopSky already parsed from CFPS
-            // ({\"raw\" : \"...\", \"english\"), but with real line breaks.
-            // Lets the CFPS prefix/suffix settings be reused unchanged, so the
-            // only difference from CFPS is the line breaks.
-            $j = '';
-            foreach ($notams as $p) {
-                if ($p['site'] === $site) $j .= '{\\"raw\\" : \\"' . $p['raw'] . '\\", \\"english\\"' . "\n";
-            }
-            $this->atomicWrite("$pub/topsky/notamj/$site.txt", $j);
+        // The full FIR NOTAM feeds (topsky/notam, topsky/notamj) were withdrawn
+        // in v0.7.104: nothing consumed them (TopSky reads its NOTAM list from
+        // CFPS directly) and they republished NAV CANADA's text in bulk. Remove
+        // any copies left on disk by earlier runs.
+        foreach (['notam', 'notamj'] as $old) {
+            $dir = "$pub/topsky/$old";
+            if (!is_dir($dir)) continue;
+            foreach (glob("$dir/*") ?: [] as $f) { if (is_file($f)) @unlink($f); }
+            @rmdir($dir);
         }
 
         $rsc = $this->buildRsc($notams);

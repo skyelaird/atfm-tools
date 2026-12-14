@@ -725,13 +725,13 @@ GET https://plan.navcanada.ca/weather/api/alpha/?alpha=notam&site=CZQM   (public
 `site=<FIR>` returns every NOTAM located in the FIR, aerodromes included. CFPS
 accepts one site per `site=` parameter. Each item's `text` is itself JSON with
 the ICAO NOTAM under `raw`. Not used by the allocator — the outputs are static
-files for controller tools:
+files for controller tools. The full FIR NOTAM feeds (`topsky/notam/`,
+`topsky/notamj/`) were withdrawn in v0.7.104: unused, and a bulk
+republication of NAV CANADA text.
 
 | File | Consumer | Content |
 |---|---|---|
 | `public/topsky/aup.txt` | TopSky `HTTP_AUP_URL` + `ACTIVE:AUP:<id>` | Area activation periods worked out from B) C) D) |
-| `public/topsky/notam/<FIR>.txt` | TopSky custom NOTAM source | Raw NOTAMs with real line breaks, wrapped in `<NOTAM>…</NOTAM>` |
-| `public/topsky/notamj/<FIR>.txt` | TopSky custom NOTAM source (CFPS prefix/suffix) | Same NOTAMs in CFPS's `{\"raw\" : \"…\", \"english\"` shape, real line breaks |
 | `public/rsc.html` | controllers | Pick runways in use, copy a clean one-line RSC for the vATIS NOTAMs field |
 | `public/rsc/<ICAO>.txt` / `.json`, `index.json` | vATIS / anyone | Latest RSC per aerodrome, English part |
 | `public/topsky/status.json` | humans | Fetch status, areas, deactivations, D) fallbacks |

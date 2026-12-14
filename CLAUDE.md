@@ -41,7 +41,7 @@ anything touching `src/` is shadow mode or a QA side-column, not a branch.
 - v0.7.49 vIFF constraint mirror (off by default)
 - v0.7.55 portal showed a refiling pilot their DISCONNECTED flight
 - v0.7.56 pilot TOBT adopted from the VDGS (off by default)
-- v0.7.93 NAV CANADA NOTAM ingest (`bin/ingest-navcanada-notams.php`, 30 min) — TopSky AUP area activation, clean NOTAM feed, per-aerodrome RSC files under `public/topsky/` and `public/rsc/` (ARCHITECTURE §6.8)
+- v0.7.93 NAV CANADA NOTAM ingest (`bin/ingest-navcanada-notams.php`, 30 min) — TopSky AUP area activation, per-aerodrome RSC files (full FIR NOTAM feeds withdrawn v0.7.104) under `public/topsky/` and `public/rsc/` (ARCHITECTURE §6.8)
 - v0.7.101 ATIS generator for vATIS's external generator (`/api/v1/atis/{ICAO}/text|voice`), vATIS-identical output from `data/vatis/*.json` plus RSC for runways in use and live online conditions (docs/ATIS-GENERATOR.md)
 - v0.7.78 **vIFF is the CTOT authority** — allocator forced to shadow, `public/viff-ctot.html` shows vIFF's CTOTs (see below)
 
@@ -440,7 +440,7 @@ bin/
                       into our restriction table (every 2 min). No-op unless
                       VIFF_RESTRICTIONS_ENABLED=true
   ingest-navcanada-notams.php  cron: NAV CANADA CFPS NOTAMs -> TopSky AUP file,
-                      clean NOTAM feed and RSC text (every 30 min). §6.8
+                      and RSC text (every 30 min). §6.8
   compute-wind-eldt.php  cron: GRIB wind-corrected ELDT (every 5 min)
   compute-demand-history.php  cron: daily metering-fix demand rollup to data/cache/demand-history.json (trailing 30d)
   cleanup.php         cron: daily position_scratch purge + WITHDRAWN timeout

@@ -3,8 +3,7 @@
 declare(strict_types=1);
 
 // Cron entry-point: pull NAV CANADA NOTAMs (CFPS) for the configured FIRs and
-// publish TopSky area activations (AUP file), a clean NOTAM feed for TopSky,
-// and per-aerodrome RSC text for vATIS. Runs every 30 min, off :00/:30 per repo convention.
+// publish TopSky area activations (AUP file) and per-aerodrome RSC text for vATIS. Runs every 30 min, off :00/:30 per repo convention.
 //
 //   7,37 * * * *  cd ~/atfm-tools && php bin/ingest-navcanada-notams.php >> logs/navcan-notams.log 2>&1
 //
