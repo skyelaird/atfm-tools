@@ -2690,7 +2690,7 @@
         {
           "pattern": "VALID ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4}) - ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4})",
           "text": "$0",
-          "voice": "VALID $1 $2 at $3 until $4 $5 at $6."
+          "voice": ""
         }
       ],
       "airportConditionDefinitions": [
@@ -5286,7 +5286,7 @@
         {
           "pattern": "VALID ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4}) - ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4})",
           "text": "$0",
-          "voice": "VALID $1 $2 at $3 until $4 $5 at $6."
+          "voice": ""
         }
       ],
       "airportConditionDefinitions": [],
@@ -7912,7 +7912,7 @@
         {
           "pattern": "VALID ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4}) - ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4})",
           "text": "$0",
-          "voice": "VALID $1 $2 at $3 until $4 $5 at $6."
+          "voice": ""
         }
       ],
       "airportConditionDefinitions": [
@@ -10526,7 +10526,7 @@
         {
           "pattern": "VALID ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4}) - ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4})",
           "text": "$0",
-          "voice": "VALID $1 $2 at $3 until $4 $5 at $6."
+          "voice": ""
         }
       ],
       "airportConditionDefinitions": [],
@@ -13189,7 +13189,7 @@
         {
           "pattern": "VALID ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4}) - ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4})",
           "text": "$0",
-          "voice": "VALID $1 $2 at $3 until $4 $5 at $6."
+          "voice": ""
         }
       ],
       "airportConditionDefinitions": [
@@ -15805,7 +15805,7 @@
         {
           "pattern": "VALID ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4}) - ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4})",
           "text": "$0",
-          "voice": "VALID $1 $2 at $3 until $4 $5 at $6."
+          "voice": ""
         }
       ],
       "airportConditionDefinitions": [],
@@ -18396,7 +18396,7 @@
         {
           "pattern": "VALID ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4}) - ([A-Za-z]{3}) ([0-9]{1,2}) ([0-9]{4})",
           "text": "$0",
-          "voice": "VALID $1 $2 at $3 until $4 $5 at $6."
+          "voice": ""
         }
       ],
       "airportConditionDefinitions": [
