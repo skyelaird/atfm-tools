@@ -68,7 +68,7 @@ final class AtisService
         $out = [];
         foreach ($runways as $rwy) {
             foreach ($r['runways'] ?? [] as $line) {
-                if (preg_match('/^RSC ' . preg_quote($rwy, '/') . '\s/', $line)) $out[] = rtrim($line, '. ') . '.';
+                if (preg_match('/^RSC ' . preg_quote($rwy, '/') . '\s/', $line)) $out[] = RscBrief::line($line);
             }
         }
         return array_values(array_unique($out));
