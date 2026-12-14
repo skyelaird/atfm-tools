@@ -2618,6 +2618,21 @@
       ],
       "patterns": [
         {
+          "pattern": "DATALINK PDC/DCL AVAIL FRM CZQM",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM MONCTON CENTRE"
+        },
+        {
+          "pattern": "DATALINK PDC/DCL AVAIL FRM CYHZ",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM HALIFAX TOWER"
+        },
+        {
+          "pattern": "NO OPS DUE RVR < 600",
+          "text": "$0",
+          "voice": "NO OPERATIONS DUE RVR LESS THAN {600}."
+        },
+        {
           "pattern": "\\b1/8IN\\b",
           "text": "$0",
           "voice": "ONE EIGHTH INCH"
@@ -7939,6 +7954,11 @@
         }
       ],
       "patterns": [
+        {
+          "pattern": "DCL / PDC AVAIL FROM CZQM",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM MONCTON CENTRE"
+        },
         {
           "pattern": "\\b1/8IN\\b",
           "text": "$0",
@@ -13317,6 +13337,16 @@
       ],
       "patterns": [
         {
+          "pattern": "DATALINK PDC AVAIL FRM CZQM",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM MONCTON CENTRE"
+        },
+        {
+          "pattern": "DATALINK PDC AVAIL FRM CZQX",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM GANDER CENTRE"
+        },
+        {
           "pattern": "\\b1/8IN\\b",
           "text": "$0",
           "voice": "ONE EIGHTH INCH"
@@ -18623,6 +18653,11 @@
         }
       ],
       "patterns": [
+        {
+          "pattern": "PDC/DCL AVAIL FRM CZQM",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM MONCTON CENTRE"
+        },
         {
           "pattern": "\\b1/8IN\\b",
           "text": "$0",
