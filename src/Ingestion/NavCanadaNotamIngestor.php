@@ -560,7 +560,9 @@ final class NavCanadaNotamIngestor
             // vATIS drops free text after a colon or a double space, so neither may
             // reach the output: "RMK: TWY ..." becomes "RMK TWY ...".
             $clean = fn (string $x): string => trim(preg_replace('/\s+/', ' ', str_replace(':', ' ', $x)));
-            $runways = array_map($clean, $runways);
+            // Runway lines cut to codes, contaminant and validity (\Atfm\Atis\RscBrief),
+            // the same form the ATIS uses.
+            $runways = array_map(fn (string $x): string => \Atfm\Atis\RscBrief::line($clean($x)), $runways);
             $crfi    = array_map($clean, $crfi);
             $rmk     = array_map($clean, $rmk);
             $lines = array_merge($runways, $crfi, $rmk);
