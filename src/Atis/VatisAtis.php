@@ -58,7 +58,7 @@ final class VatisAtis
     }
 
     /**
-     * @param array{notams?:string,airportConditions?:string,composedAirportConditions?:string,composedNotams?:string,online?:string[]|null} $opt
+     * @param array{notams?:string,airportConditions?:string,composedAirportConditions?:string,composedNotams?:string,online?:string[]|null,plain?:bool} $opt
      *        notams: free text appended to the preset's NOTAMs (e.g. RSC);
      *        airportConditions: replaces the preset's free text if given;
      *        online: callsigns online, for onlineCondition (null = none known)
@@ -144,11 +144,14 @@ final class VatisAtis
             (string) ($this->fmt['observationTime']['template']['text'] ?? '{time}Z'));
         $time = str_ireplace(['{special}', '{type}'], [$this->isSpecial($m) ? 'SPECIAL' : '', $this->isSpecial($m) ? 'SPECI' : 'METAR'], $time);
 
-        // Airport conditions: preset free text + active definitions.
+        // Airport conditions: preset free text + active definitions. Plain: the
+        // preset's own text only - no definitions, ticked or weather/online-activated.
+        $plain = ! empty($opt['plain']);
+        $acDefsAll = $plain ? [] : ($this->st['airportConditionDefinitions'] ?? []);
         $free = array_key_exists('airportConditions', $opt) ? (string) $opt['airportConditions'] : (string) ($preset['airportConditions'] ?? '');
         $ac = '';
-        if ($free !== '' || $this->anyEnabled($this->st['airportConditionDefinitions'] ?? [])) {
-            $defs = $this->activeDefinitions($this->st['airportConditionDefinitions'] ?? [], $m, $opt['online'] ?? null);
+        if ($free !== '' || $this->anyEnabled($acDefsAll)) {
+            $defs = $this->activeDefinitions($acDefsAll, $m, $opt['online'] ?? null);
             $sep = $this->st['airportConditionsSeparator'] ?? null;
             $custom = self::hasCustomSeparators($defs, $sep);
             $acFree = $custom ? self::cleanUp($free) : $free;
@@ -173,9 +176,10 @@ final class VatisAtis
 
         // NOTAMs: preset free text (+ caller's text, e.g. RSC) + active definitions.
         $nFree = trim(trim((string) ($preset['notams'] ?? '')) . ' ' . trim((string) ($opt['notams'] ?? '')));
+        $nDefsAll = $plain ? [] : ($this->st['notamDefinitions'] ?? []);
         $notams = '';
-        if ($nFree !== '' || $this->anyEnabled($this->st['notamDefinitions'] ?? [])) {
-            $defs = $this->activeDefinitions($this->st['notamDefinitions'] ?? [], $m, $opt['online'] ?? null);
+        if ($nFree !== '' || $this->anyEnabled($nDefsAll)) {
+            $defs = $this->activeDefinitions($nDefsAll, $m, $opt['online'] ?? null);
             $sep = $this->st['notamsSeparator'] ?? null;
             $custom = self::hasCustomSeparators($defs, $sep);
             $nf = $custom ? self::cleanUp($nFree) : $nFree;

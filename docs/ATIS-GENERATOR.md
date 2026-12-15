@@ -26,7 +26,9 @@ GET /api/v1/atis/{ICAO}?<same>            JSON: text, voice, rsc, runways, onlin
 ```
 
 Optional: `rsc=0` (no RSC), `online=CZQM_CTR,CYHZ_TWR` (override the feed,
-for previews and tests). The profile is read from `data/vatis/*.json`
+for previews and tests), `plain=1` (no airport condition or NOTAM definitions:
+the preset's own text, the weather and the RSC only - nothing the controller
+did not see in the vATIS window; used by the "auto" vATIS profile). The profile is read from `data/vatis/*.json`
 (first station match). Update that file when the profile changes.
 
 The server copy differs from the distributed profile on purpose: the
