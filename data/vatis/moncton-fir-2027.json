@@ -1,6 +1,8 @@
 {
   "name": "Moncton FIR 2027",
   "id": "991b99b5-81f0-45c8-bb88-704e155a43fd",
+  "updateUrl": "https://raw.githubusercontent.com/skyelaird/CZQM-vACC/main/vATIS/vATIS_Profile_-_Moncton_FIR_2027.json",
+  "updateSerial": 2026121701,
   "stations": [
     {
       "id": "29050d91-3e64-4ef9-88ef-efc22e254940",
@@ -24,7 +26,7 @@
         },
         "surfaceWind": {
           "speakLeadingZero": false,
-          "speakWindSpeedGroupFormat": false,
+          "speakWindSpeedGroupFormat": true,
           "magneticVariation": {
             "enabled": true,
             "magneticDegrees": 20
@@ -38,7 +40,7 @@
           "standardGust": {
             "template": {
               "text": "{wind_dir}{wind_spd}G{wind_gust}KT",
-              "voice": "WIND {wind_dir} AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND {wind_dir} AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variable": {
@@ -50,13 +52,13 @@
           "variableGust": {
             "template": {
               "text": "VRB{wind_spd}G{wind_gust}KT",
-              "voice": "WIND VARIABLE AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND VARIABLE AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variableDirection": {
             "template": {
               "text": "{wind_vmin}V{wind_vmax}",
-              "voice": "WIND VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
+              "voice": "VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
             }
           },
           "calm": {
@@ -158,27 +160,27 @@
           "cavokVoice": "CAVOK",
           "cavokText": "CAVOK",
           "fractionVoice": {
-            "M1/4SM": "less than one quarter.",
-            "1 1/8SM": "one and one eighth.",
-            "1 1/4SM": "one and one quarter.",
-            "1 3/8SM": "one and three eighths.",
-            "1 1/2SM": "one and one half.",
-            "1 5/8SM": "one and five eighths.",
-            "1 3/4SM": "one and three quarters.",
-            "1 7/8SM": "one and seven eighths.",
-            "2 1/4SM": "two and one quarter.",
-            "2 1/2SM": "two and one half.",
-            "2 3/4SM": "two and three quarters.",
-            "1/16SM": "one sixteenth.",
-            "1/8SM": "one eighth.",
-            "3/16SM": "three sixteenths.",
-            "1/4SM": "one quarter.",
-            "5/16SM": "five sixteenths.",
-            "3/8SM": "three eighths.",
-            "1/2SM": "one half.",
-            "5/8SM": "five eighths.",
-            "3/4SM": "three quarters.",
-            "7/8SM": "seven eighths."
+            "M1/4SM": "less than one quarter",
+            "1 1/8SM": "one and one eighth",
+            "1 1/4SM": "one and one quarter",
+            "1 3/8SM": "one and three eighths",
+            "1 1/2SM": "one and one half",
+            "1 5/8SM": "one and five eighths",
+            "1 3/4SM": "one and three quarters",
+            "1 7/8SM": "one and seven eighths",
+            "2 1/4SM": "two and one quarter",
+            "2 1/2SM": "two and one half",
+            "2 3/4SM": "two and three quarters",
+            "1/16SM": "one sixteenth",
+            "1/8SM": "one eighth",
+            "3/16SM": "three sixteenths",
+            "1/4SM": "one quarter",
+            "5/16SM": "five sixteenths",
+            "3/8SM": "three eighths",
+            "1/2SM": "one half",
+            "5/8SM": "five eighths",
+            "3/4SM": "three quarters",
+            "7/8SM": "seven eighths"
           },
           "template": {
             "text": "{visibility}",
@@ -1972,7 +1974,7 @@
           "types": {
             "FEW": {
               "text": "FEW{altitude}",
-              "voice": "few clouds at {altitude}"
+              "voice": "{altitude} few"
             },
             "SCT": {
               "text": "SCT{altitude}{convective}",
@@ -1988,7 +1990,7 @@
             },
             "VV": {
               "text": "VV{altitude}",
-              "voice": "indefinite ceiling {altitude}"
+              "voice": "vertical visibility {altitude}"
             },
             "NSC": {
               "text": "NSC",
@@ -2067,7 +2069,7 @@
           },
           "template": {
             "text": "{dewpoint}",
-            "voice": "DEWPOINT {dewpoint}"
+            "voice": "DEW POINT {dewpoint}"
           }
         },
         "altimeter": {
@@ -2260,8 +2262,8 @@
         "closingStatement": {
           "autoIncludeClosingStatement": true,
           "template": {
-            "text": "INFORM CYHZ ATC INFO {letter}",
-            "voice": " INFORM ATC YOU HAVE INFORMATION {letter|word}"
+            "text": "INFORM ATC INFO {letter}",
+            "voice": " INFORM A T C THAT YOU HAVE INFORMATION {letter|word}."
           }
         }
       },
@@ -2276,7 +2278,7 @@
         "useTextToSpeech": true,
         "useWavPack": false,
         "voice": "UK Female",
-        "speechRate": 180
+        "speechRate": 120
       },
       "presets": [
         {
@@ -2284,26 +2286,30 @@
           "ordinal": 1,
           "name": "RWY 05",
           "airportConditions": "APCH RNAV Z OR Y OR LOC RWY 05, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 05.",
-          "template": "CYHZ ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYHZ ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/text?preset=RWY%2005&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/voice?preset=RWY%2005&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
             "remarks": ""
-          }
+          },
+          "notams": ""
         },
         {
           "id": "c2f19b62-a646-4ec0-876a-e5a9c2235f76",
           "ordinal": 2,
           "name": "RWY 14",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 14, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 14.",
-          "template": "CYHZ ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYHZ ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/text?preset=RWY%2014&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/voice?preset=RWY%2014&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "50626681-8e51-4e75-ba82-f7f2e576173b",
@@ -2311,11 +2317,11 @@
           "name": "RWY 23",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 23, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 23.",
           "notams": "",
-          "template": "CYHZ ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYHZ ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/text?preset=RWY%2023&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/voice?preset=RWY%2023&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
@@ -2325,22 +2331,28 @@
         {
           "id": "e567db30-d1e8-42d9-9def-a1fd1c459362",
           "ordinal": 3,
-          "name": "RWY 23 (CAT II)",
+          "name": "RWY 23 CAT II",
           "airportConditions": "APCH ILS CAT 2 RWY 23. LDG AND DEP RWY 23.",
-          "template": "CYHZ ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYHZ ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/text?preset=RWY%2023%20CAT%20II&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/voice?preset=RWY%2023%20CAT%20II&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "59a6e8b9-fac5-4a35-80a9-cea22803f35c",
           "ordinal": 5,
           "name": "RWY 32",
           "airportConditions": "APCH RNAV Z OR Y RWY 32, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 32.",
-          "template": "CYHZ ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYHZ ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/text?preset=RWY%2032&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/voice?preset=RWY%2032&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "ef7486b4-33d2-4f26-b151-c062f7608a99",
@@ -2348,11 +2360,11 @@
           "name": "RWY 05 / 32",
           "airportConditions": "APCH RNAV Z OR Y OR LOC RWY 05, RNAV Z OR Y RWY 32. INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 05 AND 32.",
           "notams": "",
-          "template": "CYHZ ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYHZ ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/text?preset=RWY%2005%20%2F%2032&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/voice?preset=RWY%2005%20%2F%2032&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
@@ -2365,11 +2377,11 @@
           "name": "RWY 05 / 14",
           "airportConditions": "APCH RNAV Z OR Y OR LOC RWY 05, RNAV Z OR Y OR ILS RWY 14. INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 05 AND 14.",
           "notams": "",
-          "template": "CYHZ ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYHZ ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/text?preset=RWY%2005%20%2F%2014&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/voice?preset=RWY%2005%20%2F%2014&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
@@ -2379,46 +2391,43 @@
         {
           "id": "bd0c583a-6f4d-4522-a3f2-83b498941dcd",
           "ordinal": 8,
-          "name": "RWY 23/14",
+          "name": "RWY 23 / 14",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 23, RNAV Z OR Y OR ILS RWY 14. INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 23 AND 14.",
-          "template": "CYHZ ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYHZ ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/text?preset=RWY%2023%20%2F%2014&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/voice?preset=RWY%2023%20%2F%2014&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
             "remarks": ""
-          }
+          },
+          "notams": ""
         },
         {
           "id": "9ef06e9d-86c0-443f-bf12-c3c9de4cfb64",
           "ordinal": 9,
           "name": "RWY 23 / 32",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 23, RNAV Z OR Y RWY 32. INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 23 AND 32.",
-          "template": "CYHZ ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYHZ ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/text?preset=RWY%2023%20%2F%2032&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYHZ/voice?preset=RWY%2023%20%2F%2032&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
             "remarks": ""
-          }
+          },
+          "notams": ""
         }
       ],
       "contractions": [
         {
-          "variableName": "INFORM_ATC_INFO",
-          "text": "INFORM ATC INFO",
-          "voice": "INFORM ATC YOU HAVE INFORMATION"
-        },
-        {
           "variableName": "CYHZ",
           "text": "CYHZ",
-          "voice": "HALIFAX"
+          "voice": "HALIFAX INTERNATIONAL"
         },
         {
           "variableName": "ATIS",
@@ -2426,69 +2435,34 @@
           "voice": "INFORMATION"
         },
         {
-          "variableName": "Z_WIND",
-          "text": "Z WIND",
-          "voice": "ZULU. WIND"
+          "variableName": "CYZX",
+          "text": "CYZX",
+          "voice": "GREENWOOD"
         },
         {
-          "variableName": "DEGREES",
-          "text": "DEGREES",
-          "voice": "AT"
+          "variableName": "CYQM",
+          "text": "CYQM",
+          "voice": "MONCTON"
         },
         {
-          "variableName": "KNOTS",
-          "text": "KNOTS",
-          "voice": " "
+          "variableName": "CYFC",
+          "text": "CYFC",
+          "voice": "FREDERICTON"
         },
         {
-          "variableName": "PLUS",
-          "text": "PLUS",
-          "voice": " "
+          "variableName": "CYYT",
+          "text": "CYYT",
+          "voice": "SAINT JOHNS"
         },
         {
-          "variableName": "CLOUDS",
-          "text": "CLOUDS",
-          "voice": " "
+          "variableName": "CYQX",
+          "text": "CYQX",
+          "voice": "GANDER"
         },
         {
-          "variableName": "14SM",
-          "text": "1/4SM",
-          "voice": "ONE QUARTER MILE"
-        },
-        {
-          "variableName": "34SM",
-          "text": "3/4SM",
-          "voice": "THREE QUARTERS MILE"
-        },
-        {
-          "variableName": "18SM",
-          "text": "1/8SM",
-          "voice": "ONE EIGHTH MILE"
-        },
-        {
-          "variableName": "38SM",
-          "text": "3/8SM",
-          "voice": "THREE EIGHTHS MILE"
-        },
-        {
-          "variableName": "58SM",
-          "text": "5/8SM",
-          "voice": "FIVE EIGHTHS MILE"
-        },
-        {
-          "variableName": "12SM",
-          "text": "1/2SM",
-          "voice": "ONE HALF MILE"
-        },
-        {
-          "variableName": "VISL",
-          "text": "VISL",
-          "voice": "VISUAL"
-        },
-        {
-          "variableName": "CNTR",
-          "text": "CNTR",
-          "voice": "CENTRE"
+          "variableName": "CYYR",
+          "text": "CYYR",
+          "voice": "GOOSE BAY"
         },
         {
           "variableName": "ATC",
@@ -2496,9 +2470,14 @@
           "voice": "A T C"
         },
         {
-          "variableName": "PARL",
-          "text": "PARL",
-          "voice": "PARALLEL"
+          "variableName": "APCH",
+          "text": "APCH",
+          "voice": "APPROACH"
+        },
+        {
+          "variableName": "LDG",
+          "text": "LDG",
+          "voice": "LANDING"
         },
         {
           "variableName": "DEP",
@@ -2506,59 +2485,29 @@
           "voice": "DEPARTING"
         },
         {
-          "variableName": "VARYING",
-          "text": "VARYING",
-          "voice": "WIND VARIABLE"
-        },
-        {
-          "variableName": "AT._VISIBILITY",
-          "text": "AT. VISIBILITY",
-          "voice": ". VISIBILITY"
-        },
-        {
-          "variableName": "RSC",
-          "text": "RSC",
-          "voice": "RUNWAY SURFACE CONDITION"
-        },
-        {
-          "variableName": "NM",
-          "text": "NM",
-          "voice": "NAUTICAL MILES"
-        },
-        {
-          "variableName": "PCT",
-          "text": "PCT",
-          "voice": "PERCENT"
-        },
-        {
-          "variableName": "PRI",
-          "text": "PRI",
-          "voice": "PRIMARY"
-        },
-        {
-          "variableName": "SRY",
-          "text": "SRY",
-          "voice": "SECONDARY"
-        },
-        {
-          "variableName": "OPR",
-          "text": "OPR",
-          "voice": "OPERATING"
-        },
-        {
-          "variableName": "GUSTS",
-          "text": "GUSTS",
-          "voice": "GUSTING"
-        },
-        {
-          "variableName": "METERS",
-          "text": "METERS",
-          "voice": "MILES"
-        },
-        {
           "variableName": "RNAV",
           "text": "RNAV",
           "voice": "R NAV"
+        },
+        {
+          "variableName": "ILS",
+          "text": "ILS",
+          "voice": "I L S"
+        },
+        {
+          "variableName": "LOC",
+          "text": "LOC",
+          "voice": "LOCALIZER"
+        },
+        {
+          "variableName": "REQ",
+          "text": "REQ",
+          "voice": "REQUESTED"
+        },
+        {
+          "variableName": "CTC",
+          "text": "CTC",
+          "voice": "CONTACT"
         },
         {
           "variableName": "W",
@@ -2581,24 +2530,54 @@
           "voice": "ZULU"
         },
         {
-          "variableName": "CAT_TWO",
-          "text": "CAT TWO",
-          "voice": "CATEGORY TWO"
-        },
-        {
-          "variableName": "RVR",
-          "text": "RVR",
-          "voice": "R V R"
-        },
-        {
           "variableName": "LAHSO",
           "text": "LAHSO",
           "voice": "LAND AND HOLD SHORT OPERATIONS"
         },
         {
-          "variableName": "REQ",
-          "text": "REQ",
-          "voice": "REQUESTED"
+          "variableName": "RSC",
+          "text": "RSC",
+          "voice": "RUNWAY SURFACE CONDITION"
+        },
+        {
+          "variableName": "CRFI",
+          "text": "CRFI",
+          "voice": "FRICTION INDEX"
+        },
+        {
+          "variableName": "PCT",
+          "text": "PCT",
+          "voice": "PERCENT"
+        },
+        {
+          "variableName": "AVBL",
+          "text": "AVBL",
+          "voice": "AVAILABLE"
+        },
+        {
+          "variableName": "AUTH",
+          "text": "AUTH",
+          "voice": "AUTHORIZED"
+        },
+        {
+          "variableName": "OPS",
+          "text": "OPS",
+          "voice": "OPERATIONS"
+        },
+        {
+          "variableName": "NM",
+          "text": "NM",
+          "voice": "NAUTICAL MILES"
+        },
+        {
+          "variableName": "PRLL",
+          "text": "PRLL",
+          "voice": "PARALLEL"
+        },
+        {
+          "variableName": "CNTR",
+          "text": "CNTR",
+          "voice": "CENTRE"
         },
         {
           "variableName": "FRM",
@@ -2606,31 +2585,51 @@
           "voice": "FROM"
         },
         {
-          "variableName": "PDC",
-          "text": "PDC",
-          "voice": "DATALINKED PRE DEPARTURE CLEARANCE"
-        },
-        {
-          "variableName": "CZQM",
-          "text": "CZQM",
-          "voice": "C Z Q M"
+          "variableName": "VISL",
+          "text": "VISL",
+          "voice": "VISUAL"
         }
       ],
       "patterns": [
         {
-          "pattern": "DATALINK PDC/DCL AVAIL FRM CZQM",
+          "pattern": "DATALINK PDC AVBL FRM CYHZ\\.",
           "text": "$0",
-          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM MONCTON CENTRE"
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM HALIFAX."
         },
         {
-          "pattern": "DATALINK PDC/DCL AVAIL FRM CYHZ",
+          "pattern": "DATALINK PDC AVBL FRM CZQM\\.",
           "text": "$0",
-          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM HALIFAX TOWER"
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM MONCTON CENTRE."
         },
         {
-          "pattern": "NO OPS DUE RVR < 600",
+          "pattern": "XPGUARD STOP BARS IN USE, SEE XPGUARD\\.NET\\.",
           "text": "$0",
-          "voice": "NO OPERATIONS DUE RVR LESS THAN {600}."
+          "voice": "STOP BARS IN USE."
+        },
+        {
+          "pattern": "ATFM IN USE, UPDATE YOUR TOBT AT VATS\\.IM/VDGS\\.",
+          "text": "$0",
+          "voice": "AIR TRAFFIC FLOW MANAGEMENT IN USE, UPDATE YOUR TARGET OFF BLOCK TIME, SEE VATS DOT I M SLASH V D G S."
+        },
+        {
+          "pattern": "ARR AND DEP NOT AUTH\\.",
+          "text": "$0",
+          "voice": "ARRIVALS AND DEPARTURES NOT AUTHORIZED."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6]) ([^,.]+)\\.",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4, ALL THIRDS REPORTED AS $5."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4,"
+        },
+        {
+          "pattern": "\\bSN\\b",
+          "text": "$0",
+          "voice": "SNOW"
         },
         {
           "pattern": "\\b1/8IN\\b",
@@ -2688,9 +2687,14 @@
           "voice": "RUNWAY"
         },
         {
-          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "pattern": "\\bCAT 2\\b",
           "text": "$0",
-          "voice": "RSC $runway($1). $2. $3. $4."
+          "voice": "CATEGORY TWO"
+        },
+        {
+          "pattern": "\\bCAT 3\\b",
+          "text": "$0",
+          "voice": "CATEGORY THREE"
         },
         {
           "pattern": "CY([ADR])([0-9]+)",
@@ -2762,44 +2766,46 @@
         {
           "text": "LAHSO IN EFFECT, INFORM ATC ON INITIAL CTC IF UNABLE.",
           "ordinal": 1,
-          "enabled": false
+          "enabled": false,
+          "weatherCondition": "ceiling >= 1000ft AND visibility >= 3sm AND weather EXCLUDES RA,DZ,SN,SG,PL,GR,GS,IC,UP,TS"
         },
         {
-          "text": "DATALINK PDC/DCL AVAIL FRM CZQM",
+          "text": "DATALINK PDC AVBL FRM CYHZ.",
           "ordinal": 2,
-          "onlineCondition": "CZQM_CTR",
-          "enabled": true
+          "enabled": true,
+          "onlineCondition": "CYHZ_*DEL, CYHZ_*GND, CYHZ_*TWR, CYHZ_*APP"
         },
         {
-          "text": "DATALINK PDC/DCL AVAIL FRM CYHZ",
+          "text": "DATALINK PDC AVBL FRM CZQM.",
           "ordinal": 3,
-          "onlineCondition": "CYHZ_TWR",
-          "enabled": true
+          "enabled": true,
+          "onlineCondition": "CZQM_*CTR NOT (CYHZ_*DEL, CYHZ_*GND, CYHZ_*TWR, CYHZ_*APP)"
         },
         {
-          "text": "XPGUARD LIGHTS / BARS IN USE [XPGUARD.NET FOR INFO]",
+          "text": "XPGUARD STOP BARS IN USE, SEE XPGUARD.NET.",
           "ordinal": 4,
           "enabled": false
         },
         {
-          "text": "LOW VISIBILITY PROCEDURES IN EFFECT",
+          "text": "ATFM IN USE, UPDATE YOUR TOBT AT VATS.IM/VDGS.",
           "ordinal": 5,
-          "weatherCondition": "rvr <= 1200ft AND rvr > 600ft",
-          "enabled": true
-        },
-        {
-          "text": "NO OPS DUE RVR < 600",
-          "ordinal": 6,
-          "weatherCondition": "rvr < 600ft",
-          "enabled": true
-        },
-        {
-          "text": "AIR TRAFFIC FLOW MANAGEMENT TOOL BEING TESTED - UPDATE YOUR TOBT ON URL VATS.IM/VDGS",
-          "ordinal": 8,
           "enabled": false
         }
       ],
-      "notamDefinitions": [],
+      "notamDefinitions": [
+        {
+          "text": "LOW VISIBILITY PROCEDURES IN EFFECT.",
+          "ordinal": 1,
+          "enabled": true,
+          "weatherCondition": "rvr <= 1200ft AND rvr >= 600ft"
+        },
+        {
+          "text": "LOW VISIBILITY PROCEDURES IN EFFECT. ARR AND DEP NOT AUTH.",
+          "ordinal": 2,
+          "enabled": true,
+          "weatherCondition": "rvr < 600ft"
+        }
+      ],
       "datisTextReplacements": [],
       "datisPrependAirportConditions": "",
       "datisAppendAirportConditions": "",
@@ -2828,7 +2834,7 @@
         },
         "surfaceWind": {
           "speakLeadingZero": false,
-          "speakWindSpeedGroupFormat": false,
+          "speakWindSpeedGroupFormat": true,
           "magneticVariation": {
             "enabled": true,
             "magneticDegrees": 20
@@ -2842,7 +2848,7 @@
           "standardGust": {
             "template": {
               "text": "{wind_dir}{wind_spd}G{wind_gust}KT",
-              "voice": "WIND {wind_dir} AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND {wind_dir} AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variable": {
@@ -2854,13 +2860,13 @@
           "variableGust": {
             "template": {
               "text": "VRB{wind_spd}G{wind_gust}KT",
-              "voice": "WIND VARIABLE AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND VARIABLE AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variableDirection": {
             "template": {
               "text": "{wind_vmin}V{wind_vmax}",
-              "voice": "WIND VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
+              "voice": "VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
             }
           },
           "calm": {
@@ -2962,27 +2968,27 @@
           "cavokVoice": "CAVOK",
           "cavokText": "CAVOK",
           "fractionVoice": {
-            "M1/4SM": "less than one quarter.",
-            "1 1/8SM": "one and one eighth.",
-            "1 1/4SM": "one and one quarter.",
-            "1 3/8SM": "one and three eighths.",
-            "1 1/2SM": "one and one half.",
-            "1 5/8SM": "one and five eighths.",
-            "1 3/4SM": "one and three quarters.",
-            "1 7/8SM": "one and seven eighths.",
-            "2 1/4SM": "two and one quarter.",
-            "2 1/2SM": "two and one half.",
-            "2 3/4SM": "two and three quarters.",
-            "1/16SM": "one sixteenth.",
-            "1/8SM": "one eighth.",
-            "3/16SM": "three sixteenths.",
-            "1/4SM": "one quarter.",
-            "5/16SM": "five sixteenths.",
-            "3/8SM": "three eighths.",
-            "1/2SM": "one half.",
-            "5/8SM": "five eighths.",
-            "3/4SM": "three quarters.",
-            "7/8SM": "seven eighths."
+            "M1/4SM": "less than one quarter",
+            "1 1/8SM": "one and one eighth",
+            "1 1/4SM": "one and one quarter",
+            "1 3/8SM": "one and three eighths",
+            "1 1/2SM": "one and one half",
+            "1 5/8SM": "one and five eighths",
+            "1 3/4SM": "one and three quarters",
+            "1 7/8SM": "one and seven eighths",
+            "2 1/4SM": "two and one quarter",
+            "2 1/2SM": "two and one half",
+            "2 3/4SM": "two and three quarters",
+            "1/16SM": "one sixteenth",
+            "1/8SM": "one eighth",
+            "3/16SM": "three sixteenths",
+            "1/4SM": "one quarter",
+            "5/16SM": "five sixteenths",
+            "3/8SM": "three eighths",
+            "1/2SM": "one half",
+            "5/8SM": "five eighths",
+            "3/4SM": "three quarters",
+            "7/8SM": "seven eighths"
           },
           "template": {
             "text": "{visibility}",
@@ -4776,7 +4782,7 @@
           "types": {
             "FEW": {
               "text": "FEW{altitude}",
-              "voice": "few clouds at {altitude}"
+              "voice": "{altitude} few"
             },
             "SCT": {
               "text": "SCT{altitude}{convective}",
@@ -4792,7 +4798,7 @@
             },
             "VV": {
               "text": "VV{altitude}",
-              "voice": "indefinite ceiling {altitude}"
+              "voice": "vertical visibility {altitude}"
             },
             "NSC": {
               "text": "NSC",
@@ -4871,7 +4877,7 @@
           },
           "template": {
             "text": "{dewpoint}",
-            "voice": "DEWPOINT {dewpoint}"
+            "voice": "DEW POINT {dewpoint}"
           }
         },
         "altimeter": {
@@ -5064,8 +5070,8 @@
         "closingStatement": {
           "autoIncludeClosingStatement": true,
           "template": {
-            "text": "INFORM CYZX ATC INFO {letter}",
-            "voice": "ADVISE ON INITIAL CONTACT YOU HAVE INFORMATION {letter|word}"
+            "text": "INFORM ATC INFO {letter}",
+            "voice": " INFORM A T C THAT YOU HAVE INFORMATION {letter|word}."
           }
         }
       },
@@ -5079,53 +5085,60 @@
       "atisVoice": {
         "useTextToSpeech": true,
         "useWavPack": false,
-        "voice": "US Female",
-        "speechRate": 180
+        "voice": "UK Female",
+        "speechRate": 120
       },
       "presets": [
         {
           "id": "c3ac7d18-8da4-44f7-adb3-0b6e2eeb96e4",
           "name": "RWY 08",
-          "airportConditions": "APCH RNAV RWY 08. LDG AND DEP RWY 08.",
-          "template": "CYZX ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "airportConditions": "APCH RNAV RWY 08, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 08.",
+          "template": "CYZX ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYZX/text?preset=RWY%2008&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYZX/voice?preset=RWY%2008&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "1af97a28-ce40-40f2-a36f-46cb67f9b775",
           "name": "RWY 12",
-          "airportConditions": "APCH RNAV RWY 12. LDG AND DEP RWY 12.",
-          "template": "CYZX ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "airportConditions": "APCH RNAV RWY 12, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 12.",
+          "template": "CYZX ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYZX/text?preset=RWY%2012&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYZX/voice?preset=RWY%2012&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "ac98502b-f6bf-4d76-aca0-388f62f08795",
           "name": "RWY 26",
           "airportConditions": "APCH RNAV OR ILS RWY 26, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 26.",
-          "template": "CYZX ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYZX ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYZX/text?preset=RWY%2026&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYZX/voice?preset=RWY%2026&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "69f3c1ae-7d98-4bdf-a9c9-c95ef52bb123",
           "name": "RWY 30",
-          "airportConditions": "APCH RNAV RWY 30. LDG AND DEP RWY 30.",
-          "template": "CYZX ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "airportConditions": "APCH RNAV RWY 30, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 30.",
+          "template": "CYZX ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYZX/text?preset=RWY%2030&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYZX/voice?preset=RWY%2030&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         }
       ],
       "contractions": [
-        {
-          "variableName": "INFORM_CYZX_ATC_INFO",
-          "text": "INFORM CYZX ATC INFO",
-          "voice": "INFORM ATC THAT YOU HAVE INFORMATION"
-        },
         {
           "variableName": "CYZX",
           "text": "CYZX",
@@ -5137,39 +5150,34 @@
           "voice": "INFORMATION"
         },
         {
-          "variableName": "Z_WIND",
-          "text": "Z WIND",
-          "voice": "ZULU. WIND"
+          "variableName": "CYHZ",
+          "text": "CYHZ",
+          "voice": "HALIFAX"
         },
         {
-          "variableName": "DEGREES",
-          "text": "DEGREES",
-          "voice": "AT"
+          "variableName": "CYQM",
+          "text": "CYQM",
+          "voice": "MONCTON"
         },
         {
-          "variableName": "KNOTS",
-          "text": "KNOTS",
-          "voice": " "
+          "variableName": "CYFC",
+          "text": "CYFC",
+          "voice": "FREDERICTON"
         },
         {
-          "variableName": "PLUS",
-          "text": "PLUS",
-          "voice": " "
+          "variableName": "CYYT",
+          "text": "CYYT",
+          "voice": "SAINT JOHNS"
         },
         {
-          "variableName": "CLOUDS",
-          "text": "CLOUDS",
-          "voice": " "
+          "variableName": "CYQX",
+          "text": "CYQX",
+          "voice": "GANDER"
         },
         {
-          "variableName": "VISL",
-          "text": "VISL",
-          "voice": "VISUAL"
-        },
-        {
-          "variableName": "CNTR",
-          "text": "CNTR",
-          "voice": "CENTRE"
+          "variableName": "CYYR",
+          "text": "CYYR",
+          "voice": "GOOSE BAY"
         },
         {
           "variableName": "ATC",
@@ -5177,9 +5185,14 @@
           "voice": "A T C"
         },
         {
-          "variableName": "PRLL",
-          "text": "PRLL",
-          "voice": "PARALLEL"
+          "variableName": "APCH",
+          "text": "APCH",
+          "voice": "APPROACH"
+        },
+        {
+          "variableName": "LDG",
+          "text": "LDG",
+          "voice": "LANDING"
         },
         {
           "variableName": "DEP",
@@ -5187,64 +5200,29 @@
           "voice": "DEPARTING"
         },
         {
-          "variableName": "VARYING",
-          "text": "VARYING",
-          "voice": "WIND VARIABLE"
-        },
-        {
-          "variableName": "AT._VISIBILITY",
-          "text": "AT. VISIBILITY",
-          "voice": ". VISIBILITY"
-        },
-        {
-          "variableName": "CRFI",
-          "text": "CRFI",
-          "voice": "RWY FRICTION INDEX"
-        },
-        {
-          "variableName": "RSC",
-          "text": "RSC",
-          "voice": "RUNWAY SURFACE CONDITION"
-        },
-        {
-          "variableName": "NM",
-          "text": "NM",
-          "voice": "NAUTICAL MILES"
-        },
-        {
-          "variableName": "PCT",
-          "text": "PCT",
-          "voice": "PERCENT"
-        },
-        {
-          "variableName": "PRI",
-          "text": "PRI",
-          "voice": "PRIMARY"
-        },
-        {
-          "variableName": "SRY",
-          "text": "SRY",
-          "voice": "SECONDARY"
-        },
-        {
-          "variableName": "OPR",
-          "text": "OPR",
-          "voice": "OPERATING"
-        },
-        {
-          "variableName": "GUSTS",
-          "text": "GUSTS",
-          "voice": "GUSTING"
-        },
-        {
-          "variableName": "METERS",
-          "text": "METERS",
-          "voice": "MILES"
-        },
-        {
           "variableName": "RNAV",
           "text": "RNAV",
           "voice": "R NAV"
+        },
+        {
+          "variableName": "ILS",
+          "text": "ILS",
+          "voice": "I L S"
+        },
+        {
+          "variableName": "LOC",
+          "text": "LOC",
+          "voice": "LOCALIZER"
+        },
+        {
+          "variableName": "REQ",
+          "text": "REQ",
+          "voice": "REQUESTED"
+        },
+        {
+          "variableName": "CTC",
+          "text": "CTC",
+          "voice": "CONTACT"
         },
         {
           "variableName": "W",
@@ -5267,17 +5245,92 @@
           "voice": "ZULU"
         },
         {
-          "variableName": "RVR",
-          "text": "RVR",
-          "voice": "R V R"
+          "variableName": "LAHSO",
+          "text": "LAHSO",
+          "voice": "LAND AND HOLD SHORT OPERATIONS"
         },
         {
-          "variableName": "REQ",
-          "text": "REQ",
-          "voice": "REQUESTED"
+          "variableName": "RSC",
+          "text": "RSC",
+          "voice": "RUNWAY SURFACE CONDITION"
+        },
+        {
+          "variableName": "CRFI",
+          "text": "CRFI",
+          "voice": "FRICTION INDEX"
+        },
+        {
+          "variableName": "PCT",
+          "text": "PCT",
+          "voice": "PERCENT"
+        },
+        {
+          "variableName": "AVBL",
+          "text": "AVBL",
+          "voice": "AVAILABLE"
+        },
+        {
+          "variableName": "AUTH",
+          "text": "AUTH",
+          "voice": "AUTHORIZED"
+        },
+        {
+          "variableName": "OPS",
+          "text": "OPS",
+          "voice": "OPERATIONS"
+        },
+        {
+          "variableName": "NM",
+          "text": "NM",
+          "voice": "NAUTICAL MILES"
+        },
+        {
+          "variableName": "PRLL",
+          "text": "PRLL",
+          "voice": "PARALLEL"
+        },
+        {
+          "variableName": "CNTR",
+          "text": "CNTR",
+          "voice": "CENTRE"
+        },
+        {
+          "variableName": "FRM",
+          "text": "FRM",
+          "voice": "FROM"
+        },
+        {
+          "variableName": "VISL",
+          "text": "VISL",
+          "voice": "VISUAL"
         }
       ],
       "patterns": [
+        {
+          "pattern": "DATALINK PDC AVBL FRM CYZX\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM GREENWOOD."
+        },
+        {
+          "pattern": "DATALINK PDC AVBL FRM CZQM\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM MONCTON CENTRE."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6]) ([^,.]+)\\.",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4, ALL THIRDS REPORTED AS $5."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4,"
+        },
+        {
+          "pattern": "\\bSN\\b",
+          "text": "$0",
+          "voice": "SNOW"
+        },
         {
           "pattern": "\\b1/8IN\\b",
           "text": "$0",
@@ -5334,9 +5387,14 @@
           "voice": "RUNWAY"
         },
         {
-          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "pattern": "\\bCAT 2\\b",
           "text": "$0",
-          "voice": "RSC $runway($1). $2. $3. $4."
+          "voice": "CATEGORY TWO"
+        },
+        {
+          "pattern": "\\bCAT 3\\b",
+          "text": "$0",
+          "voice": "CATEGORY THREE"
         },
         {
           "pattern": "CY([ADR])([0-9]+)",
@@ -5404,7 +5462,20 @@
           "voice": "DECEMBER"
         }
       ],
-      "airportConditionDefinitions": [],
+      "airportConditionDefinitions": [
+        {
+          "text": "DATALINK PDC AVBL FRM CYZX.",
+          "ordinal": 1,
+          "enabled": true,
+          "onlineCondition": "CYZX_*DEL, CYZX_*GND, CYZX_*TWR, CYZX_*APP"
+        },
+        {
+          "text": "DATALINK PDC AVBL FRM CZQM.",
+          "ordinal": 2,
+          "enabled": true,
+          "onlineCondition": "CZQM_*CTR NOT (CYZX_*DEL, CYZX_*GND, CYZX_*TWR, CYZX_*APP)"
+        }
+      ],
       "notamDefinitions": [],
       "datisTextReplacements": [],
       "datisPrependAirportConditions": "",
@@ -5434,7 +5505,7 @@
         },
         "surfaceWind": {
           "speakLeadingZero": false,
-          "speakWindSpeedGroupFormat": false,
+          "speakWindSpeedGroupFormat": true,
           "magneticVariation": {
             "enabled": true,
             "magneticDegrees": 20
@@ -5448,7 +5519,7 @@
           "standardGust": {
             "template": {
               "text": "{wind_dir}{wind_spd}G{wind_gust}KT",
-              "voice": "WIND {wind_dir} AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND {wind_dir} AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variable": {
@@ -5460,13 +5531,13 @@
           "variableGust": {
             "template": {
               "text": "VRB{wind_spd}G{wind_gust}KT",
-              "voice": "WIND VARIABLE AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND VARIABLE AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variableDirection": {
             "template": {
               "text": "{wind_vmin}V{wind_vmax}",
-              "voice": "WIND VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
+              "voice": "VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
             }
           },
           "calm": {
@@ -5568,27 +5639,27 @@
           "cavokVoice": "CAVOK",
           "cavokText": "CAVOK",
           "fractionVoice": {
-            "M1/4SM": "less than one quarter.",
-            "1 1/8SM": "one and one eighth.",
-            "1 1/4SM": "one and one quarter.",
-            "1 3/8SM": "one and three eighths.",
-            "1 1/2SM": "one and one half.",
-            "1 5/8SM": "one and five eighths.",
-            "1 3/4SM": "one and three quarters.",
-            "1 7/8SM": "one and seven eighths.",
-            "2 1/4SM": "two and one quarter.",
-            "2 1/2SM": "two and one half.",
-            "2 3/4SM": "two and three quarters.",
-            "1/16SM": "one sixteenth.",
-            "1/8SM": "one eighth.",
-            "3/16SM": "three sixteenths.",
-            "1/4SM": "one quarter.",
-            "5/16SM": "five sixteenths.",
-            "3/8SM": "three eighths.",
-            "1/2SM": "one half.",
-            "5/8SM": "five eighths.",
-            "3/4SM": "three quarters.",
-            "7/8SM": "seven eighths."
+            "M1/4SM": "less than one quarter",
+            "1 1/8SM": "one and one eighth",
+            "1 1/4SM": "one and one quarter",
+            "1 3/8SM": "one and three eighths",
+            "1 1/2SM": "one and one half",
+            "1 5/8SM": "one and five eighths",
+            "1 3/4SM": "one and three quarters",
+            "1 7/8SM": "one and seven eighths",
+            "2 1/4SM": "two and one quarter",
+            "2 1/2SM": "two and one half",
+            "2 3/4SM": "two and three quarters",
+            "1/16SM": "one sixteenth",
+            "1/8SM": "one eighth",
+            "3/16SM": "three sixteenths",
+            "1/4SM": "one quarter",
+            "5/16SM": "five sixteenths",
+            "3/8SM": "three eighths",
+            "1/2SM": "one half",
+            "5/8SM": "five eighths",
+            "3/4SM": "three quarters",
+            "7/8SM": "seven eighths"
           },
           "template": {
             "text": "{visibility}",
@@ -7382,7 +7453,7 @@
           "types": {
             "FEW": {
               "text": "FEW{altitude}",
-              "voice": "few clouds at {altitude}"
+              "voice": "{altitude} few"
             },
             "SCT": {
               "text": "SCT{altitude}{convective}",
@@ -7398,7 +7469,7 @@
             },
             "VV": {
               "text": "VV{altitude}",
-              "voice": "indefinite ceiling {altitude}"
+              "voice": "vertical visibility {altitude}"
             },
             "NSC": {
               "text": "NSC",
@@ -7477,7 +7548,7 @@
           },
           "template": {
             "text": "{dewpoint}",
-            "voice": "DEWPOINT {dewpoint}"
+            "voice": "DEW POINT {dewpoint}"
           }
         },
         "altimeter": {
@@ -7670,8 +7741,8 @@
         "closingStatement": {
           "autoIncludeClosingStatement": true,
           "template": {
-            "text": "INFORM CYQM ATC INFO {letter}",
-            "voice": "ADVISE ON INITIAL CONTACT YOU HAVE INFORMATION {letter|word}"
+            "text": "INFORM ATC INFO {letter}",
+            "voice": " INFORM A T C THAT YOU HAVE INFORMATION {letter|word}."
           }
         }
       },
@@ -7685,102 +7756,112 @@
       "atisVoice": {
         "useTextToSpeech": true,
         "useWavPack": false,
-        "voice": "US Female",
-        "speechRate": 180
+        "voice": "UK Female",
+        "speechRate": 120
       },
       "presets": [
         {
           "id": "f4305ea3-e4e3-4769-9d42-2298219c8688",
           "name": "RWY 06",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 06, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 06.",
-          "template": "CYQM ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYQM ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/text?preset=RWY%2006&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/voice?preset=RWY%2006&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "045eb287-c584-4e76-9c57-b71326cdf97a",
           "name": "RWY 11",
           "airportConditions": "APCH RNAV Z OR Y RWY 11, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 11.",
-          "template": "CYQM ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYQM ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/text?preset=RWY%2011&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/voice?preset=RWY%2011&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
             "remarks": ""
-          }
+          },
+          "notams": ""
         },
         {
           "id": "29ade10f-2fd5-46a0-bc2f-9c325f2b2a06",
           "name": "RWY 24",
           "airportConditions": "APCH RNAV Z OR Y RWY 24, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 24.",
-          "template": "CYQM ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYQM ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/text?preset=RWY%2024&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/voice?preset=RWY%2024&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "33a05ca7-7ab8-44e2-92b0-00f12d52bcb9",
           "name": "RWY 29",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 29, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 29.",
-          "template": "CYQM ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYQM ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/text?preset=RWY%2029&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/voice?preset=RWY%2029&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "136079d7-bd95-466f-a697-052494443a4d",
-          "name": "RWY 06/11",
+          "name": "RWY 06 / 11",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 06, RNAV Z OR Y RWY 11. INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 06 AND 11.",
-          "template": "CYQM ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYQM ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/text?preset=RWY%2006%20%2F%2011&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/voice?preset=RWY%2006%20%2F%2011&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "96581f70-13c2-4984-b87c-47d20d680638",
-          "name": "RWY 24/29",
-          "airportConditions": "APCH RNAV Z OR Y RWY 24, AND RNAV Z OR Y OR ILS RWY 29. INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 24 AND 29.",
-          "template": "CYQM ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "name": "RWY 24 / 29",
+          "airportConditions": "APCH RNAV Z OR Y RWY 24, RNAV Z OR Y OR ILS RWY 29. INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 24 AND 29.",
+          "template": "CYQM ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/text?preset=RWY%2024%20%2F%2029&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/voice?preset=RWY%2024%20%2F%2029&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
             "remarks": ""
-          }
+          },
+          "notams": ""
         },
         {
           "id": "d66ccce4-7ef9-4661-a1d7-a004e9cb7e12",
           "name": "RWY 24D / 29A",
-          "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 29. DEP 24. LAHSO OPERATIONS IN EFFECT - LAND 29 HOLD SHORT 24. INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 24 AND 29.",
-          "template": "CYQM ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 29, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG RWY 29, DEP RWY 24.",
+          "template": "CYQM ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/text?preset=RWY%2024D%20%2F%2029A&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQM/voice?preset=RWY%2024D%20%2F%2029A&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
             "remarks": ""
-          }
+          },
+          "notams": ""
         }
       ],
       "contractions": [
         {
-          "variableName": "INFORM_CYQM_ATC_INFO",
-          "text": "INFORM CYQM ATC INFO",
-          "voice": "INFORM ATC THAT YOU HAVE INFORMATION"
-        },
-        {
           "variableName": "CYQM",
           "text": "CYQM",
-          "voice": "MONCTON"
+          "voice": "MONCTON INTERNATIONAL"
         },
         {
           "variableName": "ATIS",
@@ -7788,69 +7869,34 @@
           "voice": "INFORMATION"
         },
         {
-          "variableName": "Z_WIND",
-          "text": "Z WIND",
-          "voice": "ZULU. WIND"
+          "variableName": "CYHZ",
+          "text": "CYHZ",
+          "voice": "HALIFAX"
         },
         {
-          "variableName": "DEGREES",
-          "text": "DEGREES",
-          "voice": "AT"
+          "variableName": "CYZX",
+          "text": "CYZX",
+          "voice": "GREENWOOD"
         },
         {
-          "variableName": "KNOTS",
-          "text": "KNOTS",
-          "voice": " "
+          "variableName": "CYFC",
+          "text": "CYFC",
+          "voice": "FREDERICTON"
         },
         {
-          "variableName": "PLUS",
-          "text": "PLUS",
-          "voice": " "
+          "variableName": "CYYT",
+          "text": "CYYT",
+          "voice": "SAINT JOHNS"
         },
         {
-          "variableName": "CLOUDS",
-          "text": "CLOUDS",
-          "voice": " "
+          "variableName": "CYQX",
+          "text": "CYQX",
+          "voice": "GANDER"
         },
         {
-          "variableName": "14SM",
-          "text": "1/4SM",
-          "voice": "ONE QUARTER MILE"
-        },
-        {
-          "variableName": "34SM",
-          "text": "3/4SM",
-          "voice": "THREE QUARTERS MILE"
-        },
-        {
-          "variableName": "18SM",
-          "text": "1/8SM",
-          "voice": "ONE EIGHTH MILE"
-        },
-        {
-          "variableName": "38SM",
-          "text": "3/8SM",
-          "voice": "THREE EIGHTHS MILE"
-        },
-        {
-          "variableName": "58SM",
-          "text": "5/8SM",
-          "voice": "FIVE EIGHTHS MILE"
-        },
-        {
-          "variableName": "12SM",
-          "text": "1/2SM",
-          "voice": "ONE HALF MILE"
-        },
-        {
-          "variableName": "VISL",
-          "text": "VISL",
-          "voice": "VISUAL"
-        },
-        {
-          "variableName": "ACC",
-          "text": "ACC",
-          "voice": "CENTRE"
+          "variableName": "CYYR",
+          "text": "CYYR",
+          "voice": "GOOSE BAY"
         },
         {
           "variableName": "ATC",
@@ -7858,9 +7904,14 @@
           "voice": "A T C"
         },
         {
-          "variableName": "PRLL",
-          "text": "PRLL",
-          "voice": "PARALLEL"
+          "variableName": "APCH",
+          "text": "APCH",
+          "voice": "APPROACH"
+        },
+        {
+          "variableName": "LDG",
+          "text": "LDG",
+          "voice": "LANDING"
         },
         {
           "variableName": "DEP",
@@ -7868,64 +7919,29 @@
           "voice": "DEPARTING"
         },
         {
-          "variableName": "VARYING",
-          "text": "VARYING",
-          "voice": "WIND VARIABLE"
-        },
-        {
-          "variableName": "AT._VISIBILITY",
-          "text": "AT. VISIBILITY",
-          "voice": ". VISIBILITY"
-        },
-        {
-          "variableName": "CRFI",
-          "text": "CRFI",
-          "voice": "RWY FRICTION INDEX"
-        },
-        {
-          "variableName": "RSC",
-          "text": "RSC",
-          "voice": "RUNWAY SURFACE CONDITION"
-        },
-        {
-          "variableName": "NM",
-          "text": "NM",
-          "voice": "NAUTICAL MILES"
-        },
-        {
-          "variableName": "PCT",
-          "text": "PCT",
-          "voice": "PERCENT"
-        },
-        {
-          "variableName": "PRI",
-          "text": "PRI",
-          "voice": "PRIMARY"
-        },
-        {
-          "variableName": "SRY",
-          "text": "SRY",
-          "voice": "SECONDARY"
-        },
-        {
-          "variableName": "OPR",
-          "text": "OPR",
-          "voice": "OPERATING"
-        },
-        {
-          "variableName": "GUSTS",
-          "text": "GUSTS",
-          "voice": "GUSTING"
-        },
-        {
-          "variableName": "METERS",
-          "text": "METERS",
-          "voice": "MILES"
-        },
-        {
           "variableName": "RNAV",
           "text": "RNAV",
           "voice": "R NAV"
+        },
+        {
+          "variableName": "ILS",
+          "text": "ILS",
+          "voice": "I L S"
+        },
+        {
+          "variableName": "LOC",
+          "text": "LOC",
+          "voice": "LOCALIZER"
+        },
+        {
+          "variableName": "REQ",
+          "text": "REQ",
+          "voice": "REQUESTED"
+        },
+        {
+          "variableName": "CTC",
+          "text": "CTC",
+          "voice": "CONTACT"
         },
         {
           "variableName": "W",
@@ -7943,21 +7959,96 @@
           "voice": "YANKEE"
         },
         {
-          "variableName": "RVR",
-          "text": "RVR",
-          "voice": "R V R"
+          "variableName": "Z",
+          "text": "Z",
+          "voice": "ZULU"
         },
         {
-          "variableName": "REQ",
-          "text": "REQ",
-          "voice": "REQUESTED"
+          "variableName": "LAHSO",
+          "text": "LAHSO",
+          "voice": "LAND AND HOLD SHORT OPERATIONS"
+        },
+        {
+          "variableName": "RSC",
+          "text": "RSC",
+          "voice": "RUNWAY SURFACE CONDITION"
+        },
+        {
+          "variableName": "CRFI",
+          "text": "CRFI",
+          "voice": "FRICTION INDEX"
+        },
+        {
+          "variableName": "PCT",
+          "text": "PCT",
+          "voice": "PERCENT"
+        },
+        {
+          "variableName": "AVBL",
+          "text": "AVBL",
+          "voice": "AVAILABLE"
+        },
+        {
+          "variableName": "AUTH",
+          "text": "AUTH",
+          "voice": "AUTHORIZED"
+        },
+        {
+          "variableName": "OPS",
+          "text": "OPS",
+          "voice": "OPERATIONS"
+        },
+        {
+          "variableName": "NM",
+          "text": "NM",
+          "voice": "NAUTICAL MILES"
+        },
+        {
+          "variableName": "PRLL",
+          "text": "PRLL",
+          "voice": "PARALLEL"
+        },
+        {
+          "variableName": "CNTR",
+          "text": "CNTR",
+          "voice": "CENTRE"
+        },
+        {
+          "variableName": "FRM",
+          "text": "FRM",
+          "voice": "FROM"
+        },
+        {
+          "variableName": "VISL",
+          "text": "VISL",
+          "voice": "VISUAL"
         }
       ],
       "patterns": [
         {
-          "pattern": "DCL / PDC AVAIL FROM CZQM",
+          "pattern": "DATALINK PDC AVBL FRM CYQM\\.",
           "text": "$0",
-          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM MONCTON CENTRE"
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM MONCTON."
+        },
+        {
+          "pattern": "DATALINK PDC AVBL FRM CZQM\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM MONCTON CENTRE."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6]) ([^,.]+)\\.",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4, ALL THIRDS REPORTED AS $5."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4,"
+        },
+        {
+          "pattern": "\\bSN\\b",
+          "text": "$0",
+          "voice": "SNOW"
         },
         {
           "pattern": "\\b1/8IN\\b",
@@ -8015,9 +8106,14 @@
           "voice": "RUNWAY"
         },
         {
-          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "pattern": "\\bCAT 2\\b",
           "text": "$0",
-          "voice": "RSC $runway($1). $2. $3. $4."
+          "voice": "CATEGORY TWO"
+        },
+        {
+          "pattern": "\\bCAT 3\\b",
+          "text": "$0",
+          "voice": "CATEGORY THREE"
         },
         {
           "pattern": "CY([ADR])([0-9]+)",
@@ -8087,14 +8183,22 @@
       ],
       "airportConditionDefinitions": [
         {
-          "text": "LAHSO IN EFFECT, INFORM ATC ON INITIAL CTC IF UNABLE.",
+          "text": "LAHSO IN EFFECT, LDG RWY 29 HOLD SHORT RWY 24, INFORM ATC ON INITIAL CTC IF UNABLE.",
           "ordinal": 1,
-          "enabled": false
+          "enabled": false,
+          "weatherCondition": "ceiling >= 1000ft AND visibility >= 3sm AND weather EXCLUDES RA,DZ,SN,SG,PL,GR,GS,IC,UP,TS"
         },
         {
-          "text": "DCL / PDC AVAIL FROM CZQM",
+          "text": "DATALINK PDC AVBL FRM CYQM.",
           "ordinal": 2,
-          "enabled": true
+          "enabled": true,
+          "onlineCondition": "CYQM_*DEL, CYQM_*GND, CYQM_*TWR, CYQM_*APP"
+        },
+        {
+          "text": "DATALINK PDC AVBL FRM CZQM.",
+          "ordinal": 3,
+          "enabled": true,
+          "onlineCondition": "CZQM_*CTR NOT (CYQM_*DEL, CYQM_*GND, CYQM_*TWR, CYQM_*APP)"
         }
       ],
       "notamDefinitions": [],
@@ -8126,7 +8230,7 @@
         },
         "surfaceWind": {
           "speakLeadingZero": false,
-          "speakWindSpeedGroupFormat": false,
+          "speakWindSpeedGroupFormat": true,
           "magneticVariation": {
             "enabled": true,
             "magneticDegrees": 20
@@ -8140,7 +8244,7 @@
           "standardGust": {
             "template": {
               "text": "{wind_dir}{wind_spd}G{wind_gust}KT",
-              "voice": "WIND {wind_dir} AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND {wind_dir} AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variable": {
@@ -8152,13 +8256,13 @@
           "variableGust": {
             "template": {
               "text": "VRB{wind_spd}G{wind_gust}KT",
-              "voice": "WIND VARIABLE AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND VARIABLE AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variableDirection": {
             "template": {
               "text": "{wind_vmin}V{wind_vmax}",
-              "voice": "WIND VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
+              "voice": "VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
             }
           },
           "calm": {
@@ -8260,27 +8364,27 @@
           "cavokVoice": "CAVOK",
           "cavokText": "CAVOK",
           "fractionVoice": {
-            "M1/4SM": "less than one quarter.",
-            "1 1/8SM": "one and one eighth.",
-            "1 1/4SM": "one and one quarter.",
-            "1 3/8SM": "one and three eighths.",
-            "1 1/2SM": "one and one half.",
-            "1 5/8SM": "one and five eighths.",
-            "1 3/4SM": "one and three quarters.",
-            "1 7/8SM": "one and seven eighths.",
-            "2 1/4SM": "two and one quarter.",
-            "2 1/2SM": "two and one half.",
-            "2 3/4SM": "two and three quarters.",
-            "1/16SM": "one sixteenth.",
-            "1/8SM": "one eighth.",
-            "3/16SM": "three sixteenths.",
-            "1/4SM": "one quarter.",
-            "5/16SM": "five sixteenths.",
-            "3/8SM": "three eighths.",
-            "1/2SM": "one half.",
-            "5/8SM": "five eighths.",
-            "3/4SM": "three quarters.",
-            "7/8SM": "seven eighths."
+            "M1/4SM": "less than one quarter",
+            "1 1/8SM": "one and one eighth",
+            "1 1/4SM": "one and one quarter",
+            "1 3/8SM": "one and three eighths",
+            "1 1/2SM": "one and one half",
+            "1 5/8SM": "one and five eighths",
+            "1 3/4SM": "one and three quarters",
+            "1 7/8SM": "one and seven eighths",
+            "2 1/4SM": "two and one quarter",
+            "2 1/2SM": "two and one half",
+            "2 3/4SM": "two and three quarters",
+            "1/16SM": "one sixteenth",
+            "1/8SM": "one eighth",
+            "3/16SM": "three sixteenths",
+            "1/4SM": "one quarter",
+            "5/16SM": "five sixteenths",
+            "3/8SM": "three eighths",
+            "1/2SM": "one half",
+            "5/8SM": "five eighths",
+            "3/4SM": "three quarters",
+            "7/8SM": "seven eighths"
           },
           "template": {
             "text": "{visibility}",
@@ -10074,7 +10178,7 @@
           "types": {
             "FEW": {
               "text": "FEW{altitude}",
-              "voice": "few clouds at {altitude}"
+              "voice": "{altitude} few"
             },
             "SCT": {
               "text": "SCT{altitude}{convective}",
@@ -10090,7 +10194,7 @@
             },
             "VV": {
               "text": "VV{altitude}",
-              "voice": "indefinite ceiling {altitude}"
+              "voice": "vertical visibility {altitude}"
             },
             "NSC": {
               "text": "NSC",
@@ -10169,7 +10273,7 @@
           },
           "template": {
             "text": "{dewpoint}",
-            "voice": "DEWPOINT {dewpoint}"
+            "voice": "DEW POINT {dewpoint}"
           }
         },
         "altimeter": {
@@ -10362,8 +10466,8 @@
         "closingStatement": {
           "autoIncludeClosingStatement": true,
           "template": {
-            "text": "INFORM CYFC ATC INFO {letter}",
-            "voice": "ADVISE ATC ON INITIAL CONTACT YOU HAVE INFORMATION {letter|word}"
+            "text": "INFORM ATC INFO {letter}",
+            "voice": " INFORM A T C THAT YOU HAVE INFORMATION {letter|word}."
           }
         }
       },
@@ -10378,73 +10482,71 @@
         "useTextToSpeech": true,
         "useWavPack": false,
         "voice": "UK Female",
-        "speechRate": 180
+        "speechRate": 120
       },
       "presets": [
         {
           "id": "2a654b1a-c49c-49cc-84e1-3d66d2ce2aa1",
           "name": "RWY 09",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 09, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 09.",
-          "template": "CYFC ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYFC ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYFC/text?preset=RWY%2009&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYFC/voice?preset=RWY%2009&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
             "remarks": ""
-          }
+          },
+          "notams": ""
         },
         {
           "id": "76c9d825-c062-4d1b-bfed-aae1b43617bd",
           "name": "RWY 15",
           "airportConditions": "APCH RNAV Z OR Y RWY 15, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 15.",
-          "template": "CYFC ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYFC ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYFC/text?preset=RWY%2015&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYFC/voice?preset=RWY%2015&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "df22fab5-a4c8-4a69-b16f-328d83e20cda",
           "name": "RWY 27",
           "airportConditions": "APCH RNAV Z OR Y RWY 27, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 27.",
-          "template": "CYFC ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYFC ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYFC/text?preset=RWY%2027&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYFC/voice?preset=RWY%2027&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "a91a99f6-79a3-4ba0-9326-97476e48d0ee",
           "name": "RWY 33",
-          "airportConditions": "APCH RNAV Y RWY 33. LDG AND DEP RWY 33.",
-          "template": "CYFC ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "airportConditions": "APCH RNAV Y RWY 33, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 33.",
+          "template": "CYFC ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYFC/text?preset=RWY%2033&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYFC/voice?preset=RWY%2033&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
             "remarks": ""
-          }
+          },
+          "notams": ""
         }
       ],
       "contractions": [
         {
-          "variableName": "INFORM_ATC_INFO",
-          "text": "INFORM ATC INFO",
-          "voice": "INFORM ATC THAT YOU HAVE INFORMATION"
-        },
-        {
           "variableName": "CYFC",
           "text": "CYFC",
-          "voice": "FREDERICTON"
-        },
-        {
-          "variableName": "CYQM",
-          "text": "CYQM",
-          "voice": "MONCTON"
+          "voice": "FREDERICTON INTERNATIONAL"
         },
         {
           "variableName": "ATIS",
@@ -10452,69 +10554,34 @@
           "voice": "INFORMATION"
         },
         {
-          "variableName": "Z_WIND",
-          "text": "Z WIND",
-          "voice": "ZULU. WIND"
+          "variableName": "CYHZ",
+          "text": "CYHZ",
+          "voice": "HALIFAX"
         },
         {
-          "variableName": "DEGREES",
-          "text": "DEGREES",
-          "voice": "AT"
+          "variableName": "CYZX",
+          "text": "CYZX",
+          "voice": "GREENWOOD"
         },
         {
-          "variableName": "KNOTS",
-          "text": "KNOTS",
-          "voice": " "
+          "variableName": "CYQM",
+          "text": "CYQM",
+          "voice": "MONCTON"
         },
         {
-          "variableName": "PLUS",
-          "text": "PLUS",
-          "voice": " "
+          "variableName": "CYYT",
+          "text": "CYYT",
+          "voice": "SAINT JOHNS"
         },
         {
-          "variableName": "CLOUDS",
-          "text": "CLOUDS",
-          "voice": " "
+          "variableName": "CYQX",
+          "text": "CYQX",
+          "voice": "GANDER"
         },
         {
-          "variableName": "14SM",
-          "text": "1/4SM",
-          "voice": "ONE QUARTER MILE"
-        },
-        {
-          "variableName": "34SM",
-          "text": "3/4SM",
-          "voice": "THREE QUARTERS MILE"
-        },
-        {
-          "variableName": "18SM",
-          "text": "1/8SM",
-          "voice": "ONE EIGHTH MILE"
-        },
-        {
-          "variableName": "38SM",
-          "text": "3/8SM",
-          "voice": "THREE EIGHTHS MILE"
-        },
-        {
-          "variableName": "58SM",
-          "text": "5/8SM",
-          "voice": "FIVE EIGHTHS MILE"
-        },
-        {
-          "variableName": "12SM",
-          "text": "1/2SM",
-          "voice": "ONE HALF MILE"
-        },
-        {
-          "variableName": "VISL",
-          "text": "VISL",
-          "voice": "VISUAL"
-        },
-        {
-          "variableName": "CNTR",
-          "text": "CNTR",
-          "voice": "CENTRE"
+          "variableName": "CYYR",
+          "text": "CYYR",
+          "voice": "GOOSE BAY"
         },
         {
           "variableName": "ATC",
@@ -10522,9 +10589,14 @@
           "voice": "A T C"
         },
         {
-          "variableName": "PRLL",
-          "text": "PRLL",
-          "voice": "PARALLEL"
+          "variableName": "APCH",
+          "text": "APCH",
+          "voice": "APPROACH"
+        },
+        {
+          "variableName": "LDG",
+          "text": "LDG",
+          "voice": "LANDING"
         },
         {
           "variableName": "DEP",
@@ -10532,69 +10604,29 @@
           "voice": "DEPARTING"
         },
         {
-          "variableName": "VARYING",
-          "text": "VARYING",
-          "voice": "WIND VARIABLE"
-        },
-        {
-          "variableName": "AT._VISIBILITY",
-          "text": "AT. VISIBILITY",
-          "voice": ". VISIBILITY"
-        },
-        {
-          "variableName": "CRFI",
-          "text": "CRFI",
-          "voice": "RWY FRICTION INDEX"
-        },
-        {
-          "variableName": "RSC",
-          "text": "RSC",
-          "voice": "RUNWAY SURFACE CONDITION"
-        },
-        {
-          "variableName": "NM",
-          "text": "NM",
-          "voice": "NAUTICAL MILES"
-        },
-        {
-          "variableName": "PCT",
-          "text": "PCT",
-          "voice": "PERCENT"
-        },
-        {
-          "variableName": "PRI",
-          "text": "PRI",
-          "voice": "PRIMARY"
-        },
-        {
-          "variableName": "SRY",
-          "text": "SRY",
-          "voice": "SECONDARY"
-        },
-        {
-          "variableName": "OPR",
-          "text": "OPR",
-          "voice": "OPERATING"
-        },
-        {
-          "variableName": "GUSTS",
-          "text": "GUSTS",
-          "voice": "GUSTING"
-        },
-        {
-          "variableName": "METERS",
-          "text": "METERS",
-          "voice": "MILES"
-        },
-        {
           "variableName": "RNAV",
           "text": "RNAV",
           "voice": "R NAV"
         },
         {
-          "variableName": "RVR",
-          "text": "RVR",
-          "voice": "R V R"
+          "variableName": "ILS",
+          "text": "ILS",
+          "voice": "I L S"
+        },
+        {
+          "variableName": "LOC",
+          "text": "LOC",
+          "voice": "LOCALIZER"
+        },
+        {
+          "variableName": "REQ",
+          "text": "REQ",
+          "voice": "REQUESTED"
+        },
+        {
+          "variableName": "CTC",
+          "text": "CTC",
+          "voice": "CONTACT"
         },
         {
           "variableName": "W",
@@ -10617,12 +10649,92 @@
           "voice": "ZULU"
         },
         {
-          "variableName": "REQ",
-          "text": "REQ",
-          "voice": "REQUESTED"
+          "variableName": "LAHSO",
+          "text": "LAHSO",
+          "voice": "LAND AND HOLD SHORT OPERATIONS"
+        },
+        {
+          "variableName": "RSC",
+          "text": "RSC",
+          "voice": "RUNWAY SURFACE CONDITION"
+        },
+        {
+          "variableName": "CRFI",
+          "text": "CRFI",
+          "voice": "FRICTION INDEX"
+        },
+        {
+          "variableName": "PCT",
+          "text": "PCT",
+          "voice": "PERCENT"
+        },
+        {
+          "variableName": "AVBL",
+          "text": "AVBL",
+          "voice": "AVAILABLE"
+        },
+        {
+          "variableName": "AUTH",
+          "text": "AUTH",
+          "voice": "AUTHORIZED"
+        },
+        {
+          "variableName": "OPS",
+          "text": "OPS",
+          "voice": "OPERATIONS"
+        },
+        {
+          "variableName": "NM",
+          "text": "NM",
+          "voice": "NAUTICAL MILES"
+        },
+        {
+          "variableName": "PRLL",
+          "text": "PRLL",
+          "voice": "PARALLEL"
+        },
+        {
+          "variableName": "CNTR",
+          "text": "CNTR",
+          "voice": "CENTRE"
+        },
+        {
+          "variableName": "FRM",
+          "text": "FRM",
+          "voice": "FROM"
+        },
+        {
+          "variableName": "VISL",
+          "text": "VISL",
+          "voice": "VISUAL"
         }
       ],
       "patterns": [
+        {
+          "pattern": "DATALINK PDC AVBL FRM CYFC\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM FREDERICTON."
+        },
+        {
+          "pattern": "DATALINK PDC AVBL FRM CZQM\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM MONCTON CENTRE."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6]) ([^,.]+)\\.",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4, ALL THIRDS REPORTED AS $5."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4,"
+        },
+        {
+          "pattern": "\\bSN\\b",
+          "text": "$0",
+          "voice": "SNOW"
+        },
         {
           "pattern": "\\b1/8IN\\b",
           "text": "$0",
@@ -10679,9 +10791,14 @@
           "voice": "RUNWAY"
         },
         {
-          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "pattern": "\\bCAT 2\\b",
           "text": "$0",
-          "voice": "RSC $runway($1). $2. $3. $4."
+          "voice": "CATEGORY TWO"
+        },
+        {
+          "pattern": "\\bCAT 3\\b",
+          "text": "$0",
+          "voice": "CATEGORY THREE"
         },
         {
           "pattern": "CY([ADR])([0-9]+)",
@@ -10749,7 +10866,20 @@
           "voice": "DECEMBER"
         }
       ],
-      "airportConditionDefinitions": [],
+      "airportConditionDefinitions": [
+        {
+          "text": "DATALINK PDC AVBL FRM CYFC.",
+          "ordinal": 1,
+          "enabled": true,
+          "onlineCondition": "CYFC_*DEL, CYFC_*GND, CYFC_*TWR, CYFC_*APP"
+        },
+        {
+          "text": "DATALINK PDC AVBL FRM CZQM.",
+          "ordinal": 2,
+          "enabled": true,
+          "onlineCondition": "CZQM_*CTR NOT (CYFC_*DEL, CYFC_*GND, CYFC_*TWR, CYFC_*APP)"
+        }
+      ],
       "notamDefinitions": [],
       "datisTextReplacements": [],
       "datisPrependAirportConditions": "",
@@ -10779,7 +10909,7 @@
         },
         "surfaceWind": {
           "speakLeadingZero": false,
-          "speakWindSpeedGroupFormat": false,
+          "speakWindSpeedGroupFormat": true,
           "magneticVariation": {
             "enabled": true,
             "magneticDegrees": 20
@@ -10793,7 +10923,7 @@
           "standardGust": {
             "template": {
               "text": "{wind_dir}{wind_spd}G{wind_gust}KT",
-              "voice": "WIND {wind_dir} AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND {wind_dir} AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variable": {
@@ -10805,13 +10935,13 @@
           "variableGust": {
             "template": {
               "text": "VRB{wind_spd}G{wind_gust}KT",
-              "voice": "WIND VARIABLE AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND VARIABLE AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variableDirection": {
             "template": {
               "text": "{wind_vmin}V{wind_vmax}",
-              "voice": "WIND VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
+              "voice": "VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
             }
           },
           "calm": {
@@ -10913,27 +11043,27 @@
           "cavokVoice": "CAVOK",
           "cavokText": "CAVOK",
           "fractionVoice": {
-            "M1/4SM": "less than one quarter.",
-            "1 1/8SM": "one and one eighth.",
-            "1 1/4SM": "one and one quarter.",
-            "1 3/8SM": "one and three eighths.",
-            "1 1/2SM": "one and one half.",
-            "1 5/8SM": "one and five eighths.",
-            "1 3/4SM": "one and three quarters.",
-            "1 7/8SM": "one and seven eighths.",
-            "2 1/4SM": "two and one quarter.",
-            "2 1/2SM": "two and one half.",
-            "2 3/4SM": "two and three quarters.",
-            "1/16SM": "one sixteenth.",
-            "1/8SM": "one eighth.",
-            "3/16SM": "three sixteenths.",
-            "1/4SM": "one quarter.",
-            "5/16SM": "five sixteenths.",
-            "3/8SM": "three eighths.",
-            "1/2SM": "one half.",
-            "5/8SM": "five eighths.",
-            "3/4SM": "three quarters.",
-            "7/8SM": "seven eighths."
+            "M1/4SM": "less than one quarter",
+            "1 1/8SM": "one and one eighth",
+            "1 1/4SM": "one and one quarter",
+            "1 3/8SM": "one and three eighths",
+            "1 1/2SM": "one and one half",
+            "1 5/8SM": "one and five eighths",
+            "1 3/4SM": "one and three quarters",
+            "1 7/8SM": "one and seven eighths",
+            "2 1/4SM": "two and one quarter",
+            "2 1/2SM": "two and one half",
+            "2 3/4SM": "two and three quarters",
+            "1/16SM": "one sixteenth",
+            "1/8SM": "one eighth",
+            "3/16SM": "three sixteenths",
+            "1/4SM": "one quarter",
+            "5/16SM": "five sixteenths",
+            "3/8SM": "three eighths",
+            "1/2SM": "one half",
+            "5/8SM": "five eighths",
+            "3/4SM": "three quarters",
+            "7/8SM": "seven eighths"
           },
           "template": {
             "text": "{visibility}",
@@ -12727,7 +12857,7 @@
           "types": {
             "FEW": {
               "text": "FEW{altitude}",
-              "voice": "few clouds at {altitude}"
+              "voice": "{altitude} few"
             },
             "SCT": {
               "text": "SCT{altitude}{convective}",
@@ -12743,7 +12873,7 @@
             },
             "VV": {
               "text": "VV{altitude}",
-              "voice": "indefinite ceiling {altitude}"
+              "voice": "vertical visibility {altitude}"
             },
             "NSC": {
               "text": "NSC",
@@ -12822,7 +12952,7 @@
           },
           "template": {
             "text": "{dewpoint}",
-            "voice": "DEWPOINT {dewpoint}"
+            "voice": "DEW POINT {dewpoint}"
           }
         },
         "altimeter": {
@@ -13015,8 +13145,8 @@
         "closingStatement": {
           "autoIncludeClosingStatement": true,
           "template": {
-            "text": "INFORM CYYT ATC INFO {letter}",
-            "voice": "ADVISE ON INITIAL CONTACT YOU HAVE INFORMATION {letter|word}"
+            "text": "INFORM ATC INFO {letter}",
+            "voice": " INFORM A T C THAT YOU HAVE INFORMATION {letter|word}."
           }
         }
       },
@@ -13030,8 +13160,8 @@
       "atisVoice": {
         "useTextToSpeech": true,
         "useWavPack": false,
-        "voice": "US Female",
-        "speechRate": 180
+        "voice": "UK Female",
+        "speechRate": 120
       },
       "presets": [
         {
@@ -13039,11 +13169,11 @@
           "name": "RWY 10",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 10, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 10.",
           "notams": "",
-          "template": "CYYT ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYYT ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/text?preset=RWY%2010&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/voice?preset=RWY%2010&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
@@ -13054,40 +13184,48 @@
           "id": "bce71b1c-057d-451f-8240-5857921ef804",
           "name": "RWY 16",
           "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 16, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 16.",
-          "template": "CYYT ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYYT ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/text?preset=RWY%2016&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/voice?preset=RWY%2016&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "04a03ef4-0621-4bbb-b69f-a404231ab066",
           "name": "RWY 28",
-          "airportConditions": "APCH RNAV Z OR ILS RWY 28, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 28.",
+          "airportConditions": "APCH RNAV Z OR Y OR ILS RWY 28, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 28.",
           "notams": "",
-          "template": "CYYT ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYYT ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/text?preset=RWY%2028&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/voice?preset=RWY%2028&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
           }
         },
         {
           "id": "7afe92bd-51b1-4bc3-b2a9-a7108417a0be",
           "name": "RWY 34",
           "airportConditions": "APCH RNAV Z OR Y RWY 34, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 34.",
-          "template": "CYYT ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYYT ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/text?preset=RWY%2034&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/voice?preset=RWY%2034&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "55b0e225-7d5d-4c9f-9e13-b63a6a932ba5",
           "name": "RWY 10 CAT II",
           "airportConditions": "APCH ILS CAT 2 RWY 10. LDG AND DEP RWY 10.",
           "notams": "",
-          "template": "CYYT ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYYT ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/text?preset=RWY%2010%20CAT%20II&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/voice?preset=RWY%2010%20CAT%20II&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
@@ -13099,11 +13237,11 @@
           "name": "RWY 10 CAT III",
           "airportConditions": "APCH ILS CAT 3 RWY 10. LDG AND DEP RWY 10.",
           "notams": "",
-          "template": "CYYT ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYYT ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/text?preset=RWY%2010%20CAT%20III&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/voice?preset=RWY%2010%20CAT%20III&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
@@ -13115,11 +13253,11 @@
           "name": "RWY 28 CAT II",
           "airportConditions": "APCH ILS CAT 2 RWY 28. LDG AND DEP RWY 28.",
           "notams": "",
-          "template": "CYYT ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYYT ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/text?preset=RWY%2028%20CAT%20II&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/voice?preset=RWY%2028%20CAT%20II&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
@@ -13131,11 +13269,11 @@
           "name": "RWY 28 CAT III",
           "airportConditions": "APCH ILS CAT 3 RWY 28. LDG AND DEP RWY 28.",
           "notams": "",
-          "template": "CYYT ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYYT ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
             "enabled": false,
-            "textUrl": "",
-            "voiceUrl": "",
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/text?preset=RWY%2028%20CAT%20III&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYT/voice?preset=RWY%2028%20CAT%20III&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
             "arrival": "",
             "departure": "",
             "approaches": "",
@@ -13145,19 +13283,9 @@
       ],
       "contractions": [
         {
-          "variableName": "INFORM_CYYT_ATC_INFO",
-          "text": "INFORM CYYT ATC INFO",
-          "voice": "INFORM ATC THAT YOU HAVE INFORMATION"
-        },
-        {
           "variableName": "CYYT",
           "text": "CYYT",
-          "voice": "SAINT JOHNS"
-        },
-        {
-          "variableName": "CYQX",
-          "text": "CYQX",
-          "voice": "GANDER"
+          "voice": "SAINT JOHNS INTERNATIONAL"
         },
         {
           "variableName": "ATIS",
@@ -13165,69 +13293,34 @@
           "voice": "INFORMATION"
         },
         {
-          "variableName": "Z_WIND",
-          "text": "Z WIND",
-          "voice": "ZULU. WIND"
+          "variableName": "CYHZ",
+          "text": "CYHZ",
+          "voice": "HALIFAX"
         },
         {
-          "variableName": "DEGREES",
-          "text": "DEGREES",
-          "voice": "AT"
+          "variableName": "CYZX",
+          "text": "CYZX",
+          "voice": "GREENWOOD"
         },
         {
-          "variableName": "KNOTS",
-          "text": "KNOTS",
-          "voice": " "
+          "variableName": "CYQM",
+          "text": "CYQM",
+          "voice": "MONCTON"
         },
         {
-          "variableName": "PLUS",
-          "text": "PLUS",
-          "voice": " "
+          "variableName": "CYFC",
+          "text": "CYFC",
+          "voice": "FREDERICTON"
         },
         {
-          "variableName": "CLOUDS",
-          "text": "CLOUDS",
-          "voice": " "
+          "variableName": "CYQX",
+          "text": "CYQX",
+          "voice": "GANDER"
         },
         {
-          "variableName": "14SM",
-          "text": "1/4SM",
-          "voice": "ONE QUARTER MILE"
-        },
-        {
-          "variableName": "34SM",
-          "text": "3/4SM",
-          "voice": "THREE QUARTERS MILE"
-        },
-        {
-          "variableName": "18SM",
-          "text": "1/8SM",
-          "voice": "ONE EIGHTH MILE"
-        },
-        {
-          "variableName": "38SM",
-          "text": "3/8SM",
-          "voice": "THREE EIGHTHS MILE"
-        },
-        {
-          "variableName": "58SM",
-          "text": "5/8SM",
-          "voice": "FIVE EIGHTHS MILE"
-        },
-        {
-          "variableName": "12SM",
-          "text": "1/2SM",
-          "voice": "ONE HALF MILE"
-        },
-        {
-          "variableName": "VISL",
-          "text": "VISL",
-          "voice": "VISUAL"
-        },
-        {
-          "variableName": "CNTR",
-          "text": "CNTR",
-          "voice": "CENTRE"
+          "variableName": "CYYR",
+          "text": "CYYR",
+          "voice": "GOOSE BAY"
         },
         {
           "variableName": "ATC",
@@ -13235,9 +13328,14 @@
           "voice": "A T C"
         },
         {
-          "variableName": "PRLL",
-          "text": "PRLL",
-          "voice": "PARALLEL"
+          "variableName": "APCH",
+          "text": "APCH",
+          "voice": "APPROACH"
+        },
+        {
+          "variableName": "LDG",
+          "text": "LDG",
+          "voice": "LANDING"
         },
         {
           "variableName": "DEP",
@@ -13245,69 +13343,29 @@
           "voice": "DEPARTING"
         },
         {
-          "variableName": "VARYING",
-          "text": "VARYING",
-          "voice": "WIND VARIABLE"
-        },
-        {
-          "variableName": "AT._VISIBILITY",
-          "text": "AT. VISIBILITY",
-          "voice": ". VISIBILITY"
-        },
-        {
-          "variableName": "CRFI",
-          "text": "CRFI",
-          "voice": "RWY FRICTION INDEX"
-        },
-        {
-          "variableName": "RSC",
-          "text": "RSC",
-          "voice": "RUNWAY SURFACE CONDITION"
-        },
-        {
-          "variableName": "NM",
-          "text": "NM",
-          "voice": "NAUTICAL MILES"
-        },
-        {
-          "variableName": "PCT",
-          "text": "PCT",
-          "voice": "PERCENT"
-        },
-        {
-          "variableName": "PRI",
-          "text": "PRI",
-          "voice": "PRIMARY"
-        },
-        {
-          "variableName": "SRY",
-          "text": "SRY",
-          "voice": "SECONDARY"
-        },
-        {
-          "variableName": "OPR",
-          "text": "OPR",
-          "voice": "OPERATING"
-        },
-        {
-          "variableName": "GUSTS",
-          "text": "GUSTS",
-          "voice": "GUSTING"
-        },
-        {
-          "variableName": "METERS",
-          "text": "METERS",
-          "voice": "MILES"
-        },
-        {
           "variableName": "RNAV",
           "text": "RNAV",
           "voice": "R NAV"
         },
         {
-          "variableName": "RVR",
-          "text": "RVR",
-          "voice": "R V R"
+          "variableName": "ILS",
+          "text": "ILS",
+          "voice": "I L S"
+        },
+        {
+          "variableName": "LOC",
+          "text": "LOC",
+          "voice": "LOCALIZER"
+        },
+        {
+          "variableName": "REQ",
+          "text": "REQ",
+          "voice": "REQUESTED"
+        },
+        {
+          "variableName": "CTC",
+          "text": "CTC",
+          "voice": "CONTACT"
         },
         {
           "variableName": "W",
@@ -13330,21 +13388,106 @@
           "voice": "ZULU"
         },
         {
-          "variableName": "REQ",
-          "text": "REQ",
-          "voice": "REQUESTED"
+          "variableName": "LAHSO",
+          "text": "LAHSO",
+          "voice": "LAND AND HOLD SHORT OPERATIONS"
+        },
+        {
+          "variableName": "RSC",
+          "text": "RSC",
+          "voice": "RUNWAY SURFACE CONDITION"
+        },
+        {
+          "variableName": "CRFI",
+          "text": "CRFI",
+          "voice": "FRICTION INDEX"
+        },
+        {
+          "variableName": "PCT",
+          "text": "PCT",
+          "voice": "PERCENT"
+        },
+        {
+          "variableName": "AVBL",
+          "text": "AVBL",
+          "voice": "AVAILABLE"
+        },
+        {
+          "variableName": "AUTH",
+          "text": "AUTH",
+          "voice": "AUTHORIZED"
+        },
+        {
+          "variableName": "OPS",
+          "text": "OPS",
+          "voice": "OPERATIONS"
+        },
+        {
+          "variableName": "NM",
+          "text": "NM",
+          "voice": "NAUTICAL MILES"
+        },
+        {
+          "variableName": "PRLL",
+          "text": "PRLL",
+          "voice": "PARALLEL"
+        },
+        {
+          "variableName": "CNTR",
+          "text": "CNTR",
+          "voice": "CENTRE"
+        },
+        {
+          "variableName": "FRM",
+          "text": "FRM",
+          "voice": "FROM"
+        },
+        {
+          "variableName": "VISL",
+          "text": "VISL",
+          "voice": "VISUAL"
         }
       ],
       "patterns": [
         {
-          "pattern": "DATALINK PDC AVAIL FRM CZQM",
+          "pattern": "DATALINK PDC AVBL FRM CYYT\\.",
           "text": "$0",
-          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM MONCTON CENTRE"
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM SAINT JOHNS."
         },
         {
-          "pattern": "DATALINK PDC AVAIL FRM CZQX",
+          "pattern": "DATALINK PDC AVBL FRM CZQX\\.",
           "text": "$0",
-          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM GANDER CENTRE"
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM GANDER CENTRE."
+        },
+        {
+          "pattern": "DATALINK PDC AVBL FRM CZQM\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM MONCTON CENTRE."
+        },
+        {
+          "pattern": "XPGUARD STOP BARS IN USE, SEE XPGUARD\\.NET\\.",
+          "text": "$0",
+          "voice": "STOP BARS IN USE."
+        },
+        {
+          "pattern": "ARR AND DEP NOT AUTH\\.",
+          "text": "$0",
+          "voice": "ARRIVALS AND DEPARTURES NOT AUTHORIZED."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6]) ([^,.]+)\\.",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4, ALL THIRDS REPORTED AS $5."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4,"
+        },
+        {
+          "pattern": "\\bSN\\b",
+          "text": "$0",
+          "voice": "SNOW"
         },
         {
           "pattern": "\\b1/8IN\\b",
@@ -13402,9 +13545,14 @@
           "voice": "RUNWAY"
         },
         {
-          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "pattern": "\\bCAT 2\\b",
           "text": "$0",
-          "voice": "RSC $runway($1). $2. $3. $4."
+          "voice": "CATEGORY TWO"
+        },
+        {
+          "pattern": "\\bCAT 3\\b",
+          "text": "$0",
+          "voice": "CATEGORY THREE"
         },
         {
           "pattern": "CY([ADR])([0-9]+)",
@@ -13474,36 +13622,43 @@
       ],
       "airportConditionDefinitions": [
         {
-          "text": "DATALINK PDC AVAIL FRM CZQX",
+          "text": "DATALINK PDC AVBL FRM CYYT.",
           "ordinal": 1,
-          "onlineCondition": "CZQX_CTR",
-          "enabled": true
+          "enabled": true,
+          "onlineCondition": "CYYT_*DEL, CYYT_*GND, CYYT_*TWR, CYYT_*APP"
         },
         {
-          "text": "DATALINK PDC AVAIL FRM CZQM",
+          "text": "DATALINK PDC AVBL FRM CZQX.",
           "ordinal": 2,
-          "onlineCondition": "CZQM_CTR",
-          "enabled": true
+          "enabled": true,
+          "onlineCondition": "CZQX_*CTR NOT (CYYT_*DEL, CYYT_*GND, CYYT_*TWR, CYYT_*APP)"
         },
         {
-          "text": "XPGUARD LIGHTS / BARS IN OPERATION",
+          "text": "DATALINK PDC AVBL FRM CZQM.",
           "ordinal": 3,
-          "enabled": false
+          "enabled": true,
+          "onlineCondition": "CZQM_*CTR NOT (CZQX_*CTR, CYYT_*DEL, CYYT_*GND, CYYT_*TWR, CYYT_*APP)"
         },
         {
-          "text": "LOW VISIBILITY OPERATIONS IN EFFECT",
+          "text": "XPGUARD STOP BARS IN USE, SEE XPGUARD.NET.",
           "ordinal": 4,
-          "weatherCondition": "rvr <= 1200ft AND rvr > 600ft",
-          "enabled": true
-        },
-        {
-          "text": "ARRIVALS / DEPARTURES NOT AUTH",
-          "ordinal": 5,
-          "weatherCondition": "rvr < 600ft",
-          "enabled": true
+          "enabled": false
         }
       ],
-      "notamDefinitions": [],
+      "notamDefinitions": [
+        {
+          "text": "LOW VISIBILITY PROCEDURES IN EFFECT.",
+          "ordinal": 1,
+          "enabled": true,
+          "weatherCondition": "rvr <= 1200ft AND rvr >= 600ft"
+        },
+        {
+          "text": "LOW VISIBILITY PROCEDURES IN EFFECT. ARR AND DEP NOT AUTH.",
+          "ordinal": 2,
+          "enabled": true,
+          "weatherCondition": "rvr < 600ft"
+        }
+      ],
       "datisTextReplacements": [],
       "datisPrependAirportConditions": "",
       "datisAppendAirportConditions": "",
@@ -13532,7 +13687,7 @@
         },
         "surfaceWind": {
           "speakLeadingZero": false,
-          "speakWindSpeedGroupFormat": false,
+          "speakWindSpeedGroupFormat": true,
           "magneticVariation": {
             "enabled": true,
             "magneticDegrees": 20
@@ -13546,7 +13701,7 @@
           "standardGust": {
             "template": {
               "text": "{wind_dir}{wind_spd}G{wind_gust}KT",
-              "voice": "WIND {wind_dir} AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND {wind_dir} AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variable": {
@@ -13558,13 +13713,13 @@
           "variableGust": {
             "template": {
               "text": "VRB{wind_spd}G{wind_gust}KT",
-              "voice": "WIND VARIABLE AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND VARIABLE AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variableDirection": {
             "template": {
               "text": "{wind_vmin}V{wind_vmax}",
-              "voice": "WIND VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
+              "voice": "VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
             }
           },
           "calm": {
@@ -13666,27 +13821,27 @@
           "cavokVoice": "CAVOK",
           "cavokText": "CAVOK",
           "fractionVoice": {
-            "M1/4SM": "less than one quarter.",
-            "1 1/8SM": "one and one eighth.",
-            "1 1/4SM": "one and one quarter.",
-            "1 3/8SM": "one and three eighths.",
-            "1 1/2SM": "one and one half.",
-            "1 5/8SM": "one and five eighths.",
-            "1 3/4SM": "one and three quarters.",
-            "1 7/8SM": "one and seven eighths.",
-            "2 1/4SM": "two and one quarter.",
-            "2 1/2SM": "two and one half.",
-            "2 3/4SM": "two and three quarters.",
-            "1/16SM": "one sixteenth.",
-            "1/8SM": "one eighth.",
-            "3/16SM": "three sixteenths.",
-            "1/4SM": "one quarter.",
-            "5/16SM": "five sixteenths.",
-            "3/8SM": "three eighths.",
-            "1/2SM": "one half.",
-            "5/8SM": "five eighths.",
-            "3/4SM": "three quarters.",
-            "7/8SM": "seven eighths."
+            "M1/4SM": "less than one quarter",
+            "1 1/8SM": "one and one eighth",
+            "1 1/4SM": "one and one quarter",
+            "1 3/8SM": "one and three eighths",
+            "1 1/2SM": "one and one half",
+            "1 5/8SM": "one and five eighths",
+            "1 3/4SM": "one and three quarters",
+            "1 7/8SM": "one and seven eighths",
+            "2 1/4SM": "two and one quarter",
+            "2 1/2SM": "two and one half",
+            "2 3/4SM": "two and three quarters",
+            "1/16SM": "one sixteenth",
+            "1/8SM": "one eighth",
+            "3/16SM": "three sixteenths",
+            "1/4SM": "one quarter",
+            "5/16SM": "five sixteenths",
+            "3/8SM": "three eighths",
+            "1/2SM": "one half",
+            "5/8SM": "five eighths",
+            "3/4SM": "three quarters",
+            "7/8SM": "seven eighths"
           },
           "template": {
             "text": "{visibility}",
@@ -15480,7 +15635,7 @@
           "types": {
             "FEW": {
               "text": "FEW{altitude}",
-              "voice": "few clouds at {altitude}"
+              "voice": "{altitude} few"
             },
             "SCT": {
               "text": "SCT{altitude}{convective}",
@@ -15496,7 +15651,7 @@
             },
             "VV": {
               "text": "VV{altitude}",
-              "voice": "indefinite ceiling {altitude}"
+              "voice": "vertical visibility {altitude}"
             },
             "NSC": {
               "text": "NSC",
@@ -15575,7 +15730,7 @@
           },
           "template": {
             "text": "{dewpoint}",
-            "voice": "DEWPOINT {dewpoint}"
+            "voice": "DEW POINT {dewpoint}"
           }
         },
         "altimeter": {
@@ -15768,8 +15923,8 @@
         "closingStatement": {
           "autoIncludeClosingStatement": true,
           "template": {
-            "text": "INFORM CYQX ATC INFO {letter}",
-            "voice": "ADVISE ON INITIAL CONTACT YOU HAVE INFORMATION {letter|word}"
+            "text": "INFORM ATC INFO {letter}",
+            "voice": " INFORM A T C THAT YOU HAVE INFORMATION {letter|word}."
           }
         }
       },
@@ -15783,57 +15938,64 @@
       "atisVoice": {
         "useTextToSpeech": true,
         "useWavPack": false,
-        "voice": "US Female",
-        "speechRate": 180
+        "voice": "UK Female",
+        "speechRate": 120
       },
       "presets": [
         {
           "id": "bcc1f70e-b68f-46cc-a283-a1bfbbef8c43",
           "name": "RWY 03",
           "airportConditions": "APCH RNAV OR ILS RWY 03, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 03.",
-          "template": "CYQX ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYQX ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQX/text?preset=RWY%2003&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQX/voice?preset=RWY%2003&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "0d33abba-ebb5-4acc-83a5-c685e0973acf",
           "name": "RWY 13",
           "airportConditions": "APCH RNAV OR ILS RWY 13, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 13.",
-          "template": "CYQX ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYQX ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQX/text?preset=RWY%2013&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQX/voice?preset=RWY%2013&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "5870ceb8-a084-4f45-8d54-fe8d246e16b3",
           "name": "RWY 21",
           "airportConditions": "APCH RNAV RWY 21, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 21.",
-          "template": "CYQX ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYQX ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQX/text?preset=RWY%2021&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQX/voice?preset=RWY%2021&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "efd120a4-eb8e-4a1d-af8d-2ed29d6edf24",
           "name": "RWY 31",
-          "airportConditions": "APCH RNAV RWY 31. LDG AND DEP RWY 31.",
-          "template": "CYQX ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "airportConditions": "APCH RNAV RWY 31, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 31.",
+          "template": "CYQX ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQX/text?preset=RWY%2031&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYQX/voice?preset=RWY%2031&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         }
       ],
       "contractions": [
         {
-          "variableName": "INFORM_ATC_INFO",
-          "text": "INFORM ATC INFO",
-          "voice": "INFORM ATC THAT YOU HAVE INFORMATION"
-        },
-        {
           "variableName": "CYQX",
           "text": "CYQX",
-          "voice": "GANDER"
+          "voice": "GANDER INTERNATIONAL"
         },
         {
           "variableName": "ATIS",
@@ -15841,69 +16003,34 @@
           "voice": "INFORMATION"
         },
         {
-          "variableName": "Z_WIND",
-          "text": "Z WIND",
-          "voice": "ZULU. WIND"
+          "variableName": "CYHZ",
+          "text": "CYHZ",
+          "voice": "HALIFAX"
         },
         {
-          "variableName": "DEGREES",
-          "text": "DEGREES",
-          "voice": "AT"
+          "variableName": "CYZX",
+          "text": "CYZX",
+          "voice": "GREENWOOD"
         },
         {
-          "variableName": "KNOTS",
-          "text": "KNOTS",
-          "voice": " "
+          "variableName": "CYQM",
+          "text": "CYQM",
+          "voice": "MONCTON"
         },
         {
-          "variableName": "PLUS",
-          "text": "PLUS",
-          "voice": " "
+          "variableName": "CYFC",
+          "text": "CYFC",
+          "voice": "FREDERICTON"
         },
         {
-          "variableName": "CLOUDS",
-          "text": "CLOUDS",
-          "voice": " "
+          "variableName": "CYYT",
+          "text": "CYYT",
+          "voice": "SAINT JOHNS"
         },
         {
-          "variableName": "14SM",
-          "text": "1/4SM",
-          "voice": "ONE QUARTER MILE"
-        },
-        {
-          "variableName": "34SM",
-          "text": "3/4SM",
-          "voice": "THREE QUARTERS MILE"
-        },
-        {
-          "variableName": "18SM",
-          "text": "1/8SM",
-          "voice": "ONE EIGHTH MILE"
-        },
-        {
-          "variableName": "38SM",
-          "text": "3/8SM",
-          "voice": "THREE EIGHTHS MILE"
-        },
-        {
-          "variableName": "58SM",
-          "text": "5/8SM",
-          "voice": "FIVE EIGHTHS MILE"
-        },
-        {
-          "variableName": "12SM",
-          "text": "1/2SM",
-          "voice": "ONE HALF MILE"
-        },
-        {
-          "variableName": "VISL",
-          "text": "VISL",
-          "voice": "VISUAL"
-        },
-        {
-          "variableName": "CNTR",
-          "text": "CNTR",
-          "voice": "CENTRE"
+          "variableName": "CYYR",
+          "text": "CYYR",
+          "voice": "GOOSE BAY"
         },
         {
           "variableName": "ATC",
@@ -15911,9 +16038,14 @@
           "voice": "A T C"
         },
         {
-          "variableName": "PRLL",
-          "text": "PRLL",
-          "voice": "PARALLEL"
+          "variableName": "APCH",
+          "text": "APCH",
+          "voice": "APPROACH"
+        },
+        {
+          "variableName": "LDG",
+          "text": "LDG",
+          "voice": "LANDING"
         },
         {
           "variableName": "DEP",
@@ -15921,69 +16053,29 @@
           "voice": "DEPARTING"
         },
         {
-          "variableName": "VARYING",
-          "text": "VARYING",
-          "voice": "WIND VARIABLE"
-        },
-        {
-          "variableName": "AT._VISIBILITY",
-          "text": "AT. VISIBILITY",
-          "voice": ". VISIBILITY"
-        },
-        {
-          "variableName": "CRFI",
-          "text": "CRFI",
-          "voice": "RWY FRICTION INDEX"
-        },
-        {
-          "variableName": "RSC",
-          "text": "RSC",
-          "voice": "RUNWAY SURFACE CONDITION"
-        },
-        {
-          "variableName": "NM",
-          "text": "NM",
-          "voice": "NAUTICAL MILES"
-        },
-        {
-          "variableName": "PCT",
-          "text": "PCT",
-          "voice": "PERCENT"
-        },
-        {
-          "variableName": "PRI",
-          "text": "PRI",
-          "voice": "PRIMARY"
-        },
-        {
-          "variableName": "SRY",
-          "text": "SRY",
-          "voice": "SECONDARY"
-        },
-        {
-          "variableName": "OPR",
-          "text": "OPR",
-          "voice": "OPERATING"
-        },
-        {
-          "variableName": "GUSTS",
-          "text": "GUSTS",
-          "voice": "GUSTING"
-        },
-        {
-          "variableName": "METERS",
-          "text": "METERS",
-          "voice": "MILES"
-        },
-        {
           "variableName": "RNAV",
           "text": "RNAV",
           "voice": "R NAV"
         },
         {
-          "variableName": "RVR",
-          "text": "RVR",
-          "voice": "R V R"
+          "variableName": "ILS",
+          "text": "ILS",
+          "voice": "I L S"
+        },
+        {
+          "variableName": "LOC",
+          "text": "LOC",
+          "voice": "LOCALIZER"
+        },
+        {
+          "variableName": "REQ",
+          "text": "REQ",
+          "voice": "REQUESTED"
+        },
+        {
+          "variableName": "CTC",
+          "text": "CTC",
+          "voice": "CONTACT"
         },
         {
           "variableName": "W",
@@ -16006,12 +16098,97 @@
           "voice": "ZULU"
         },
         {
-          "variableName": "REQ",
-          "text": "REQ",
-          "voice": "REQUESTED"
+          "variableName": "LAHSO",
+          "text": "LAHSO",
+          "voice": "LAND AND HOLD SHORT OPERATIONS"
+        },
+        {
+          "variableName": "RSC",
+          "text": "RSC",
+          "voice": "RUNWAY SURFACE CONDITION"
+        },
+        {
+          "variableName": "CRFI",
+          "text": "CRFI",
+          "voice": "FRICTION INDEX"
+        },
+        {
+          "variableName": "PCT",
+          "text": "PCT",
+          "voice": "PERCENT"
+        },
+        {
+          "variableName": "AVBL",
+          "text": "AVBL",
+          "voice": "AVAILABLE"
+        },
+        {
+          "variableName": "AUTH",
+          "text": "AUTH",
+          "voice": "AUTHORIZED"
+        },
+        {
+          "variableName": "OPS",
+          "text": "OPS",
+          "voice": "OPERATIONS"
+        },
+        {
+          "variableName": "NM",
+          "text": "NM",
+          "voice": "NAUTICAL MILES"
+        },
+        {
+          "variableName": "PRLL",
+          "text": "PRLL",
+          "voice": "PARALLEL"
+        },
+        {
+          "variableName": "CNTR",
+          "text": "CNTR",
+          "voice": "CENTRE"
+        },
+        {
+          "variableName": "FRM",
+          "text": "FRM",
+          "voice": "FROM"
+        },
+        {
+          "variableName": "VISL",
+          "text": "VISL",
+          "voice": "VISUAL"
         }
       ],
       "patterns": [
+        {
+          "pattern": "DATALINK PDC AVBL FRM CYQX\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM GANDER."
+        },
+        {
+          "pattern": "DATALINK PDC AVBL FRM CZQX\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM GANDER CENTRE."
+        },
+        {
+          "pattern": "DATALINK PDC AVBL FRM CZQM\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM MONCTON CENTRE."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6]) ([^,.]+)\\.",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4, ALL THIRDS REPORTED AS $5."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4,"
+        },
+        {
+          "pattern": "\\bSN\\b",
+          "text": "$0",
+          "voice": "SNOW"
+        },
         {
           "pattern": "\\b1/8IN\\b",
           "text": "$0",
@@ -16068,9 +16245,14 @@
           "voice": "RUNWAY"
         },
         {
-          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "pattern": "\\bCAT 2\\b",
           "text": "$0",
-          "voice": "RSC $runway($1). $2. $3. $4."
+          "voice": "CATEGORY TWO"
+        },
+        {
+          "pattern": "\\bCAT 3\\b",
+          "text": "$0",
+          "voice": "CATEGORY THREE"
         },
         {
           "pattern": "CY([ADR])([0-9]+)",
@@ -16138,7 +16320,26 @@
           "voice": "DECEMBER"
         }
       ],
-      "airportConditionDefinitions": [],
+      "airportConditionDefinitions": [
+        {
+          "text": "DATALINK PDC AVBL FRM CYQX.",
+          "ordinal": 1,
+          "enabled": true,
+          "onlineCondition": "CYQX_*DEL, CYQX_*GND, CYQX_*TWR, CYQX_*APP"
+        },
+        {
+          "text": "DATALINK PDC AVBL FRM CZQX.",
+          "ordinal": 2,
+          "enabled": true,
+          "onlineCondition": "CZQX_*CTR NOT (CYQX_*DEL, CYQX_*GND, CYQX_*TWR, CYQX_*APP)"
+        },
+        {
+          "text": "DATALINK PDC AVBL FRM CZQM.",
+          "ordinal": 3,
+          "enabled": true,
+          "onlineCondition": "CZQM_*CTR NOT (CZQX_*CTR, CYQX_*DEL, CYQX_*GND, CYQX_*TWR, CYQX_*APP)"
+        }
+      ],
       "notamDefinitions": [],
       "datisTextReplacements": [],
       "datisPrependAirportConditions": "",
@@ -16168,7 +16369,7 @@
         },
         "surfaceWind": {
           "speakLeadingZero": false,
-          "speakWindSpeedGroupFormat": false,
+          "speakWindSpeedGroupFormat": true,
           "magneticVariation": {
             "enabled": true,
             "magneticDegrees": 20
@@ -16182,7 +16383,7 @@
           "standardGust": {
             "template": {
               "text": "{wind_dir}{wind_spd}G{wind_gust}KT",
-              "voice": "WIND {wind_dir} AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND {wind_dir} AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variable": {
@@ -16194,13 +16395,13 @@
           "variableGust": {
             "template": {
               "text": "VRB{wind_spd}G{wind_gust}KT",
-              "voice": "WIND VARIABLE AT {wind_spd} GUSTS {wind_gust}"
+              "voice": "WIND VARIABLE AT {wind_spd} GUSTING {wind_gust}"
             }
           },
           "variableDirection": {
             "template": {
               "text": "{wind_vmin}V{wind_vmax}",
-              "voice": "WIND VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
+              "voice": "VARIABLE BETWEEN {wind_vmin} AND {wind_vmax}"
             }
           },
           "calm": {
@@ -16302,27 +16503,27 @@
           "cavokVoice": "CAVOK",
           "cavokText": "CAVOK",
           "fractionVoice": {
-            "M1/4SM": "less than one quarter.",
-            "1 1/8SM": "one and one eighth.",
-            "1 1/4SM": "one and one quarter.",
-            "1 3/8SM": "one and three eighths.",
-            "1 1/2SM": "one and one half.",
-            "1 5/8SM": "one and five eighths.",
-            "1 3/4SM": "one and three quarters.",
-            "1 7/8SM": "one and seven eighths.",
-            "2 1/4SM": "two and one quarter.",
-            "2 1/2SM": "two and one half.",
-            "2 3/4SM": "two and three quarters.",
-            "1/16SM": "one sixteenth.",
-            "1/8SM": "one eighth.",
-            "3/16SM": "three sixteenths.",
-            "1/4SM": "one quarter.",
-            "5/16SM": "five sixteenths.",
-            "3/8SM": "three eighths.",
-            "1/2SM": "one half.",
-            "5/8SM": "five eighths.",
-            "3/4SM": "three quarters.",
-            "7/8SM": "seven eighths."
+            "M1/4SM": "less than one quarter",
+            "1 1/8SM": "one and one eighth",
+            "1 1/4SM": "one and one quarter",
+            "1 3/8SM": "one and three eighths",
+            "1 1/2SM": "one and one half",
+            "1 5/8SM": "one and five eighths",
+            "1 3/4SM": "one and three quarters",
+            "1 7/8SM": "one and seven eighths",
+            "2 1/4SM": "two and one quarter",
+            "2 1/2SM": "two and one half",
+            "2 3/4SM": "two and three quarters",
+            "1/16SM": "one sixteenth",
+            "1/8SM": "one eighth",
+            "3/16SM": "three sixteenths",
+            "1/4SM": "one quarter",
+            "5/16SM": "five sixteenths",
+            "3/8SM": "three eighths",
+            "1/2SM": "one half",
+            "5/8SM": "five eighths",
+            "3/4SM": "three quarters",
+            "7/8SM": "seven eighths"
           },
           "template": {
             "text": "{visibility}",
@@ -18116,7 +18317,7 @@
           "types": {
             "FEW": {
               "text": "FEW{altitude}",
-              "voice": "few clouds at {altitude}"
+              "voice": "{altitude} few"
             },
             "SCT": {
               "text": "SCT{altitude}{convective}",
@@ -18132,7 +18333,7 @@
             },
             "VV": {
               "text": "VV{altitude}",
-              "voice": "indefinite ceiling {altitude}"
+              "voice": "vertical visibility {altitude}"
             },
             "NSC": {
               "text": "NSC",
@@ -18211,7 +18412,7 @@
           },
           "template": {
             "text": "{dewpoint}",
-            "voice": "DEWPOINT {dewpoint}"
+            "voice": "DEW POINT {dewpoint}"
           }
         },
         "altimeter": {
@@ -18404,8 +18605,8 @@
         "closingStatement": {
           "autoIncludeClosingStatement": true,
           "template": {
-            "text": "INFORM CYYR ATC INFO {letter}",
-            "voice": "ADVISE ON INITIAL CONTACT YOU HAVE INFORMATION {letter|word}"
+            "text": "INFORM ATC INFO {letter}",
+            "voice": " INFORM A T C THAT YOU HAVE INFORMATION {letter|word}."
           }
         }
       },
@@ -18419,53 +18620,60 @@
       "atisVoice": {
         "useTextToSpeech": true,
         "useWavPack": false,
-        "voice": "US Female",
-        "speechRate": 180
+        "voice": "UK Female",
+        "speechRate": 120
       },
       "presets": [
         {
           "id": "295eb805-d571-478f-9d52-2a1710e6f714",
           "name": "RWY 08",
           "airportConditions": "APCH RNAV OR ILS RWY 08, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 08.",
-          "template": "CYYR ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "template": "CYYR ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYR/text?preset=RWY%2008&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYR/voice?preset=RWY%2008&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "7e2cd84d-a8cc-4709-a8cf-a1402a3f1fdb",
           "name": "RWY 15",
-          "airportConditions": "APCH RNAV RWY 15. LDG AND DEP RWY 15.",
-          "template": "CYYR ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "airportConditions": "APCH RNAV RWY 15, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 15.",
+          "template": "CYYR ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYR/text?preset=RWY%2015&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYR/voice?preset=RWY%2015&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "a1b0ab0a-7b69-4d19-9d33-82a3f1c518e6",
           "name": "RWY 26",
-          "airportConditions": "APCH RNAV RWY 26. LDG AND DEP RWY 26.",
-          "template": "CYYR ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "airportConditions": "APCH RNAV RWY 26, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 26.",
+          "template": "CYYR ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYR/text?preset=RWY%2026&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYR/voice?preset=RWY%2026&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         },
         {
           "id": "f5ab6e92-a48b-4193-bd93-62abc3ef93c0",
           "name": "RWY 33",
-          "airportConditions": "APCH RNAV RWY 33. LDG AND DEP RWY 33.",
-          "template": "CYYR ATIS [ATIS_CODE]\u00a0[OBS_TIME] [FULL_WX_STRING] [ARPT_COND] [NOTAMS]",
+          "airportConditions": "APCH RNAV RWY 33, INFORM ATC OF REQ APCH ON INITIAL CTC. LDG AND DEP RWY 33.",
+          "template": "CYYR ATIS [ATIS_CODE] [OBS_TIME] [WIND] [VIS] [PRESENT_WX] [CLOUDS] [TEMP] [DEW] [PRESSURE] [ARPT_COND] [NOTAMS]",
           "externalGenerator": {
-            "enabled": false
-          }
+            "enabled": false,
+            "textUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYR/text?preset=RWY%2033&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams",
+            "voiceUrl": "https://atfm.momentaryshutter.com/api/v1/atis/CYYR/voice?preset=RWY%2033&metar=$metar&letter=$atiscode&arr=$arrrwy&dep=$deprwy&arptcond=$arptcond&notams=$notams"
+          },
+          "notams": ""
         }
       ],
       "contractions": [
-        {
-          "variableName": "INFORM_CYYR_ATC_INFO",
-          "text": "INFORM CYYR ATC INFO",
-          "voice": "INFORM ATC THAT YOU HAVE INFORMATION"
-        },
         {
           "variableName": "CYYR",
           "text": "CYYR",
@@ -18477,69 +18685,34 @@
           "voice": "INFORMATION"
         },
         {
-          "variableName": "Z_WIND",
-          "text": "Z WIND",
-          "voice": "ZULU. WIND"
+          "variableName": "CYHZ",
+          "text": "CYHZ",
+          "voice": "HALIFAX"
         },
         {
-          "variableName": "DEGREES",
-          "text": "DEGREES",
-          "voice": "AT"
+          "variableName": "CYZX",
+          "text": "CYZX",
+          "voice": "GREENWOOD"
         },
         {
-          "variableName": "KNOTS",
-          "text": "KNOTS",
-          "voice": " "
+          "variableName": "CYQM",
+          "text": "CYQM",
+          "voice": "MONCTON"
         },
         {
-          "variableName": "PLUS",
-          "text": "PLUS",
-          "voice": " "
+          "variableName": "CYFC",
+          "text": "CYFC",
+          "voice": "FREDERICTON"
         },
         {
-          "variableName": "CLOUDS",
-          "text": "CLOUDS",
-          "voice": " "
+          "variableName": "CYYT",
+          "text": "CYYT",
+          "voice": "SAINT JOHNS"
         },
         {
-          "variableName": "14SM",
-          "text": "1/4SM",
-          "voice": "ONE QUARTER MILE"
-        },
-        {
-          "variableName": "34SM",
-          "text": "3/4SM",
-          "voice": "THREE QUARTERS MILE"
-        },
-        {
-          "variableName": "18SM",
-          "text": "1/8SM",
-          "voice": "ONE EIGHTH MILE"
-        },
-        {
-          "variableName": "38SM",
-          "text": "3/8SM",
-          "voice": "THREE EIGHTHS MILE"
-        },
-        {
-          "variableName": "58SM",
-          "text": "5/8SM",
-          "voice": "FIVE EIGHTHS MILE"
-        },
-        {
-          "variableName": "12SM",
-          "text": "1/2SM",
-          "voice": "ONE HALF MILE"
-        },
-        {
-          "variableName": "VISL",
-          "text": "VISL",
-          "voice": "VISUAL"
-        },
-        {
-          "variableName": "CNTR",
-          "text": "CNTR",
-          "voice": "CENTRE"
+          "variableName": "CYQX",
+          "text": "CYQX",
+          "voice": "GANDER"
         },
         {
           "variableName": "ATC",
@@ -18547,9 +18720,14 @@
           "voice": "A T C"
         },
         {
-          "variableName": "PRLL",
-          "text": "PRLL",
-          "voice": "PARALLEL"
+          "variableName": "APCH",
+          "text": "APCH",
+          "voice": "APPROACH"
+        },
+        {
+          "variableName": "LDG",
+          "text": "LDG",
+          "voice": "LANDING"
         },
         {
           "variableName": "DEP",
@@ -18557,69 +18735,29 @@
           "voice": "DEPARTING"
         },
         {
-          "variableName": "VARYING",
-          "text": "VARYING",
-          "voice": "WIND VARIABLE"
-        },
-        {
-          "variableName": "AT._VISIBILITY",
-          "text": "AT. VISIBILITY",
-          "voice": ". VISIBILITY"
-        },
-        {
-          "variableName": "CRFI",
-          "text": "CRFI",
-          "voice": "RWY FRICTION INDEX"
-        },
-        {
-          "variableName": "RSC",
-          "text": "RSC",
-          "voice": "RUNWAY SURFACE CONDITION"
-        },
-        {
-          "variableName": "NM",
-          "text": "NM",
-          "voice": "NAUTICAL MILES"
-        },
-        {
-          "variableName": "PCT",
-          "text": "PCT",
-          "voice": "PERCENT"
-        },
-        {
-          "variableName": "PRI",
-          "text": "PRI",
-          "voice": "PRIMARY"
-        },
-        {
-          "variableName": "SRY",
-          "text": "SRY",
-          "voice": "SECONDARY"
-        },
-        {
-          "variableName": "OPR",
-          "text": "OPR",
-          "voice": "OPERATING"
-        },
-        {
-          "variableName": "GUSTS",
-          "text": "GUSTS",
-          "voice": "GUSTING"
-        },
-        {
-          "variableName": "METERS",
-          "text": "METERS",
-          "voice": "MILES"
-        },
-        {
           "variableName": "RNAV",
           "text": "RNAV",
           "voice": "R NAV"
         },
         {
-          "variableName": "RVR",
-          "text": "RVR",
-          "voice": "R V R"
+          "variableName": "ILS",
+          "text": "ILS",
+          "voice": "I L S"
+        },
+        {
+          "variableName": "LOC",
+          "text": "LOC",
+          "voice": "LOCALIZER"
+        },
+        {
+          "variableName": "REQ",
+          "text": "REQ",
+          "voice": "REQUESTED"
+        },
+        {
+          "variableName": "CTC",
+          "text": "CTC",
+          "voice": "CONTACT"
         },
         {
           "variableName": "W",
@@ -18642,21 +18780,96 @@
           "voice": "ZULU"
         },
         {
-          "variableName": "LOC",
-          "text": "LOC",
-          "voice": "LOCALIZER"
+          "variableName": "LAHSO",
+          "text": "LAHSO",
+          "voice": "LAND AND HOLD SHORT OPERATIONS"
         },
         {
-          "variableName": "REQ",
-          "text": "REQ",
-          "voice": "REQUESTED"
+          "variableName": "RSC",
+          "text": "RSC",
+          "voice": "RUNWAY SURFACE CONDITION"
+        },
+        {
+          "variableName": "CRFI",
+          "text": "CRFI",
+          "voice": "FRICTION INDEX"
+        },
+        {
+          "variableName": "PCT",
+          "text": "PCT",
+          "voice": "PERCENT"
+        },
+        {
+          "variableName": "AVBL",
+          "text": "AVBL",
+          "voice": "AVAILABLE"
+        },
+        {
+          "variableName": "AUTH",
+          "text": "AUTH",
+          "voice": "AUTHORIZED"
+        },
+        {
+          "variableName": "OPS",
+          "text": "OPS",
+          "voice": "OPERATIONS"
+        },
+        {
+          "variableName": "NM",
+          "text": "NM",
+          "voice": "NAUTICAL MILES"
+        },
+        {
+          "variableName": "PRLL",
+          "text": "PRLL",
+          "voice": "PARALLEL"
+        },
+        {
+          "variableName": "CNTR",
+          "text": "CNTR",
+          "voice": "CENTRE"
+        },
+        {
+          "variableName": "FRM",
+          "text": "FRM",
+          "voice": "FROM"
+        },
+        {
+          "variableName": "VISL",
+          "text": "VISL",
+          "voice": "VISUAL"
         }
       ],
       "patterns": [
         {
-          "pattern": "PDC/DCL AVAIL FRM CZQM",
+          "pattern": "DATALINK PDC AVBL FRM CYYR\\.",
           "text": "$0",
-          "voice": "PRE DEPARTURE CLEARANCE BY DATALINK AVAILABLE FROM MONCTON CENTRE"
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM GOOSE BAY."
+        },
+        {
+          "pattern": "DATALINK PDC AVBL FRM CZQX\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM GANDER CENTRE."
+        },
+        {
+          "pattern": "DATALINK PDC AVBL FRM CZQM\\.",
+          "text": "$0",
+          "voice": "PRE DEPARTURE CLEARANCE AVAILABLE BY DATALINK FROM MONCTON CENTRE."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6]) ([^,.]+)\\.",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4, ALL THIRDS REPORTED AS $5."
+        },
+        {
+          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "text": "$0",
+          "voice": "RUNWAY SURFACE CONDITION RUNWAY $runway($1), CONDITION CODE $2 $3 $4,"
+        },
+        {
+          "pattern": "\\bSN\\b",
+          "text": "$0",
+          "voice": "SNOW"
         },
         {
           "pattern": "\\b1/8IN\\b",
@@ -18714,9 +18927,14 @@
           "voice": "RUNWAY"
         },
         {
-          "pattern": "RSC (\\d{1,2}[LCR]?) ([0-6])/([0-6])/([0-6])",
+          "pattern": "\\bCAT 2\\b",
           "text": "$0",
-          "voice": "RSC $runway($1). $2. $3. $4."
+          "voice": "CATEGORY TWO"
+        },
+        {
+          "pattern": "\\bCAT 3\\b",
+          "text": "$0",
+          "voice": "CATEGORY THREE"
         },
         {
           "pattern": "CY([ADR])([0-9]+)",
@@ -18786,9 +19004,22 @@
       ],
       "airportConditionDefinitions": [
         {
-          "text": "PDC/DCL AVAIL FRM CZQM",
+          "text": "DATALINK PDC AVBL FRM CYYR.",
           "ordinal": 1,
-          "enabled": true
+          "enabled": true,
+          "onlineCondition": "CYYR_*DEL, CYYR_*GND, CYYR_*TWR, CYYR_*APP"
+        },
+        {
+          "text": "DATALINK PDC AVBL FRM CZQX.",
+          "ordinal": 2,
+          "enabled": true,
+          "onlineCondition": "CZQX_*CTR NOT (CYYR_*DEL, CYYR_*GND, CYYR_*TWR, CYYR_*APP)"
+        },
+        {
+          "text": "DATALINK PDC AVBL FRM CZQM.",
+          "ordinal": 3,
+          "enabled": true,
+          "onlineCondition": "CZQM_*CTR NOT (CZQX_*CTR, CYYR_*DEL, CYYR_*GND, CYYR_*TWR, CYYR_*APP)"
         }
       ],
       "notamDefinitions": [],

@@ -54,7 +54,22 @@ final class VatisAtis
         foreach ($this->st['presets'] ?? [] as $p) {
             if (strcasecmp((string) $p['name'], $name) === 0) return $p;
         }
+        // Older profiles spelled presets differently ("RWY 23/14", "RWY 23 (CAT II)",
+        // "RWY 10 CAT II"): match on runways and CAT category so their installs keep working.
+        $key = self::presetKey($name);
+        foreach ($this->st['presets'] ?? [] as $p) {
+            if (self::presetKey((string) $p['name']) === $key) return $p;
+        }
         return null;
+    }
+
+    /** Runways (with A/D suffix) and CAT category of a preset name: "RWY 23 / 14" -> "23,14|". */
+    private static function presetKey(string $name): string
+    {
+        $n = strtoupper($name);
+        preg_match_all('/\b(\d{2}[AD]?)\b/', $n, $m);
+        $cat = preg_match('/\bCAT\s*(III|II|3|2)\b/', $n, $c) ? strtr($c[1], ['III' => '3', 'II' => '2']) : '';
+        return implode(',', $m[1]) . '|' . $cat;
     }
 
     /**
