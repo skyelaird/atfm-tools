@@ -250,15 +250,15 @@ function autoPropose(icao) {
                 if (cfg.primary_dep !== cfg.primary_arr) { const d = st.runways[cfg.primary_dep]; if (!d || !d.avail) continue; }
                 const rate = cfg.declared_arr_rate || 0;
                 const hwBonus = Math.max(0, arrRwy.hw) * 0.5;
-                // ILS bonuses — aligned with CZQM RunwayAdvisor (same
-                // physics, same planet):
-                //   CAT I adequate for ceiling ≥200ft (+3 ILS bonus)
-                //   CAT II required for ceiling <200ft (+10 extra)
-                //   We key off actual ceiling, NOT AVWX rules. LIFR
-                //   covers 100-500ft ceilings — in the 200-500 range
-                //   CAT I ILS still works, so don't force CAT II.
+                // ILS bonuses — aligned with CZQM RunwayAdvisor and the RSC Link plugin:
+                //   ILS +3 in IMC.
+                //   CAT II/III conditions +10 for the CAT II runway. MATS 2.13 TWR
+                //   (Category II/III ILS Approach Serviceability): ceiling below
+                //   200 ft or RVR below 2600 (no RVR: visibility below 1/2 SM).
+                //   A preference only: a CAT I approach stays legal above the
+                //   RVR 1200 approach ban.
                 const ilsBonus = (!vmc && cfg.ils) ? 3 : 0;
-                const catIiRequired = (st.ceilingHundreds !== null && st.ceilingHundreds < 2);
+                const catIiRequired = catConditions(st.ceilingHundreds, st.rvrFt, st.visSm) >= 2;
                 const catIiBonus = (catIiRequired && cfg.ils_cat_ii) ? 10 : 0;
                 // Preferred-runway bonus — calm-wind / VMC operational
                 // default per airport (e.g. CYHZ=23). +10 when the
@@ -958,6 +958,28 @@ async function computeRates(icao) {
     }).catch(() => {});
 }
 
+// CAT II/III conditions — same rule as CZQM RunwayAdvisor and the RSC Link plugin.
+//   CAT II  ceiling < 200 ft or RVR < 2600 (MATS); no RVR: visibility < 1/2 SM.
+//   CAT III RVR 1200 or less (LVP, CAR 602.129(5)); no RVR: visibility < 1/4 SM.
+function metarRvr(raw) {
+    if (!raw) return null;
+    let low = null;
+    for (const m of raw.matchAll(/\bR\d{2}[LCR]?\/([PM]?)(\d{4})(?:V([PM]?)(\d{4}))?(FT)?(?:\/[UDN])?\b/g)) {
+        let v = parseInt(m[2], 10) - (m[1] === 'M' ? 1 : 0);
+        if (m[4]) v = Math.min(v, parseInt(m[4], 10) - (m[3] === 'M' ? 1 : 0));
+        if (!m[5]) v = Math.round(v * 3.28084);
+        low = low === null ? v : Math.min(low, v);
+    }
+    return low;
+}
+function catConditions(ceilingHundreds, rvrFt, visSm) {
+    let cat = 1;
+    if (rvrFt != null) { if (rvrFt <= 1200) cat = 3; else if (rvrFt < 2600) cat = 2; }
+    else if (visSm != null) { if (visSm < 0.25) cat = 3; else if (visSm < 0.5) cat = 2; }
+    if (ceilingHundreds != null && ceilingHundreds < 2) cat = Math.max(cat, 2);
+    return cat;
+}
+
 async function loadAll() {
     const grid = document.getElementById('grid');
     grid.innerHTML = '<div style="color:var(--text-dim);padding:1rem;">Loading...</div>';
@@ -998,7 +1020,9 @@ async function loadAll() {
             if (!avail) { const rs = []; if (wc.headwind < -MAX_TAILWIND) rs.push(`TW ${Math.abs(wc.headwind)}kt (max ${MAX_TAILWIND})`); if (xwAbs > xwLimit) rs.push(`XW ${xwAbs}kt (max ${xwLimit}${wet?' wet':''})`); unavailReason = rs.join(', '); }
             rwys[t.ident] = { hdg: t.hdg, hw: wc.headwind, xw: wc.crosswind, xwAbs, avail, unavailReason, role: 'off' };
         }
-        aptState[icao] = { windDir, windSpd, gustSpd, effectiveWind, wet, rules, ceilingHundreds, runways: rwys, metar: m.raw || '', configName: '' };
+        const rvrFt = metarRvr(m.raw);
+        const visSm = (m.visibility && m.visibility.value != null) ? parseFloat(m.visibility.value) : null;
+        aptState[icao] = { windDir, windSpd, gustSpd, effectiveWind, wet, rules, ceilingHundreds, rvrFt, visSm, runways: rwys, metar: m.raw || '', configName: '' };
         autoPropose(icao);
     }
     grid.innerHTML = '';
