@@ -3692,21 +3692,16 @@ final class Kernel
                        ->withHeader('Cache-Control', 'public, max-age=30');
         });
 
-        // /runway-advisor/ — the CZQM Runway Advisor, mirrored from the vACC
-        // repo (Ingestion\RunwayAdvisorMirror). v0.7.126.
+        // /runway-advisor/ — the CZQM Runway Advisor: the AAR page in its advisor
+        // view (CZQM/CZQX towered airports, no flow content). One page, one set
+        // of rules; public/aar.html picks the view from the path (v0.7.128).
         $app->get('/runway-advisor', function ($req, $res) {
             return $res->withStatus(301)->withHeader('Location', '/runway-advisor/');
         });
-        $app->get('/runway-advisor/[{file}]', function ($req, $res, array $args) {
-            $name = (string) ($args['file'] ?? '') ?: 'index.html';
-            $f = (new \Atfm\Ingestion\RunwayAdvisorMirror())->get($name);
-            if ($f === null) {
-                $res->getBody()->write('Not found');
-                return $res->withStatus(404)->withHeader('Content-Type', 'text/plain');
-            }
-            $res->getBody()->write($f['body']);
-            return $res->withHeader('Content-Type', $f['type'])
-                       ->withHeader('Cache-Control', str_starts_with($f['type'], 'image/') ? 'public, max-age=86400' : 'no-cache');
+        $app->get('/runway-advisor/', function ($req, $res) {
+            $res->getBody()->write((string) file_get_contents(__DIR__ . '/../../public/aar.html'));
+            return $res->withHeader('Content-Type', 'text/html; charset=utf-8')
+                       ->withHeader('Cache-Control', 'no-cache');
         });
 
         // GET /api/v1/active-config — the active setup for every airport, as the
@@ -3721,6 +3716,15 @@ final class Kernel
                     'dep_rate' => $a->active_dep_rate,
                     'set_at'   => $a->active_config_set_at,
                     'setup'    => $a->active_setup,
+                ];
+            }
+            foreach (\Illuminate\Database\Capsule\Manager::table('runway_setups')->get() as $r) {
+                $out[$r->icao] ??= [
+                    'config'   => $r->config_name,
+                    'arr_rate' => $r->arr_rate !== null ? (int) $r->arr_rate : null,
+                    'dep_rate' => $r->dep_rate !== null ? (int) $r->dep_rate : null,
+                    'set_at'   => $r->set_at,
+                    'setup'    => $r->setup !== null ? json_decode((string) $r->setup, true) : null,
                 ];
             }
             return self::json($res, $out);
@@ -3741,17 +3745,7 @@ final class Kernel
                 return self::json($res->withStatus(400), ['error' => 'airport and arr_rate required']);
             }
 
-            $airport = Airport::where('icao', $icao)->first();
-            if (!$airport) {
-                return self::json($res->withStatus(404), ['error' => 'airport not found']);
-            }
-
-            $airport->active_config_name = $configName;
-            $airport->active_arr_rate = $arrRate;
-            $airport->active_dep_rate = $depRate;
-            $airport->active_config_set_at = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
-            // v0.7.125: the runway setup itself (roles, separation, LAHSO), so
-            // every open AAR page shows ATC's choice. Kept only if well-formed.
+            $setup = null;
             if (isset($body['setup']) && is_array($body['setup']) && is_array($body['setup']['runways'] ?? null)) {
                 $rw = [];
                 foreach ($body['setup']['runways'] as $id => $role) {
@@ -3759,12 +3753,40 @@ final class Kernel
                         $rw[(string) $id] = $role;
                     }
                 }
-                $airport->active_setup = [
+                $setup = [
                     'runways' => $rw,
                     'sep'     => ($body['setup']['sep'] ?? 'IFR') === 'RWY' ? 'RWY' : 'IFR',
                     'lahso'   => (bool) ($body['setup']['lahso'] ?? false),
                     'manual'  => (bool) ($body['setup']['manual'] ?? false),
                 ];
+            }
+            $nowStr = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+
+            $airport = Airport::where('icao', $icao)->first();
+            if (!$airport) {
+                // Outside the flow scope (Runway Advisor airports): keep the
+                // setup so every open page shows ATC's choice. Rates here feed
+                // nothing else (v0.7.128).
+                if (!preg_match('/^[A-Z]{4}$/', $icao)) {
+                    return self::json($res->withStatus(400), ['error' => 'bad airport']);
+                }
+                \Illuminate\Database\Capsule\Manager::table('runway_setups')->updateOrInsert(
+                    ['icao' => $icao],
+                    ['config_name' => $configName !== null ? mb_substr((string) $configName, 0, 60) : null,
+                     'arr_rate' => $arrRate, 'dep_rate' => $depRate,
+                     'setup' => $setup !== null ? json_encode($setup) : null, 'set_at' => $nowStr]
+                );
+                return self::json($res, ['ok' => true, 'airport' => $icao, 'scope' => 'advisor']);
+            }
+
+            $airport->active_config_name = $configName;
+            $airport->active_arr_rate = $arrRate;
+            $airport->active_dep_rate = $depRate;
+            $airport->active_config_set_at = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+            // v0.7.125: the runway setup itself (roles, separation, LAHSO), so
+            // every open page shows ATC's choice. Kept only if well-formed.
+            if ($setup !== null) {
+                $airport->active_setup = $setup;
             }
             $airport->save();
 

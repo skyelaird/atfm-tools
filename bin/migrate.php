@@ -642,4 +642,19 @@ if ($schema->hasTable('airports') && ! $schema->hasColumn('airports', 'active_se
     echo "✓ added airports.active_setup (v0.7.125)\n";
 }
 
+// v0.7.128 - runway setups for airports outside the flow scope (the CZQM
+// Runway Advisor view of the AAR page: CYYT, CYQX, CYQM ...). Same JSON as
+// airports.active_setup; the 7 flow airports keep theirs on the airports row.
+if (! $schema->hasTable('runway_setups')) {
+    $schema->create('runway_setups', function (Blueprint $t) {
+        $t->string('icao', 4)->primary();
+        $t->string('config_name', 60)->nullable();
+        $t->unsignedInteger('arr_rate')->nullable();
+        $t->unsignedInteger('dep_rate')->nullable();
+        $t->text('setup')->nullable();
+        $t->dateTime('set_at')->nullable();
+    });
+    echo "✓ created runway_setups (v0.7.128)\n";
+}
+
 echo "done.\n";

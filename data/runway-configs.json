@@ -186,7 +186,10 @@
         ]
       ]
     ],
-    "preferred": "23"
+    "preferred": "23",
+    "_cat": {
+      "23": 2
+    }
   },
   "CYOW": {
     "_vfr_only": [
@@ -929,5 +932,557 @@
       ]
     ],
     "preferred": "24L"
+  },
+  "CYYT": {
+    "_cat": {
+      "10": 3,
+      "28": 3
+    },
+    "_source": "CZQM Runway Advisor tables (v0.7.128)",
+    "configs": [
+      {
+        "name": "10",
+        "label": "10 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "10": {
+            "role": "A/D",
+            "hdg": 103
+          }
+        },
+        "primary_arr": "10",
+        "primary_dep": "10",
+        "declared_arr_rate": 21,
+        "declared_dep_rate": 21,
+        "ils": true,
+        "ils_cat_ii": true,
+        "ils_cat_iii": true
+      },
+      {
+        "name": "28",
+        "label": "28 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "28": {
+            "role": "A/D",
+            "hdg": 283
+          }
+        },
+        "primary_arr": "28",
+        "primary_dep": "28",
+        "declared_arr_rate": 21,
+        "declared_dep_rate": 21,
+        "ils": true,
+        "ils_cat_ii": true,
+        "ils_cat_iii": true
+      },
+      {
+        "name": "16",
+        "label": "16 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "16": {
+            "role": "A/D",
+            "hdg": 156
+          }
+        },
+        "primary_arr": "16",
+        "primary_dep": "16",
+        "declared_arr_rate": 19,
+        "declared_dep_rate": 19
+      },
+      {
+        "name": "34",
+        "label": "34 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "34": {
+            "role": "A/D",
+            "hdg": 336
+          }
+        },
+        "primary_arr": "34",
+        "primary_dep": "34",
+        "declared_arr_rate": 19,
+        "declared_dep_rate": 19
+      }
+    ]
+  },
+  "CYFC": {
+    "_source": "CZQM Runway Advisor tables (v0.7.128)",
+    "configs": [
+      {
+        "name": "09",
+        "label": "09 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "09": {
+            "role": "A/D",
+            "hdg": 87
+          }
+        },
+        "primary_arr": "09",
+        "primary_dep": "09",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      },
+      {
+        "name": "27",
+        "label": "27 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "27": {
+            "role": "A/D",
+            "hdg": 268
+          }
+        },
+        "primary_arr": "27",
+        "primary_dep": "27",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      },
+      {
+        "name": "15",
+        "label": "15 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "15": {
+            "role": "A/D",
+            "hdg": 148
+          }
+        },
+        "primary_arr": "15",
+        "primary_dep": "15",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      },
+      {
+        "name": "33",
+        "label": "33 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "33": {
+            "role": "A/D",
+            "hdg": 328
+          }
+        },
+        "primary_arr": "33",
+        "primary_dep": "33",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      }
+    ]
+  },
+  "CYQM": {
+    "_lahso": {
+      "24": [
+        "11",
+        "29"
+      ]
+    },
+    "_source": "CZQM Runway Advisor tables (v0.7.128)",
+    "configs": [
+      {
+        "name": "06",
+        "label": "06 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "06": {
+            "role": "A/D",
+            "hdg": 61
+          }
+        },
+        "primary_arr": "06",
+        "primary_dep": "06",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      },
+      {
+        "name": "24",
+        "label": "24 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "24": {
+            "role": "A/D",
+            "hdg": 241
+          }
+        },
+        "primary_arr": "24",
+        "primary_dep": "24",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      },
+      {
+        "name": "11",
+        "label": "11 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "11": {
+            "role": "A/D",
+            "hdg": 106
+          }
+        },
+        "primary_arr": "11",
+        "primary_dep": "11",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      },
+      {
+        "name": "29",
+        "label": "29 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "29": {
+            "role": "A/D",
+            "hdg": 286
+          }
+        },
+        "primary_arr": "29",
+        "primary_dep": "29",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      },
+      {
+        "name": "24-LAHSO-11",
+        "label": "24 Arr / 11 Dep (LAHSO HS 11/29)",
+        "mode": "lahso",
+        "runways": {
+          "11": {
+            "role": "D",
+            "hdg": 106
+          },
+          "24": {
+            "role": "A",
+            "hdg": 241
+          }
+        },
+        "primary_arr": "24",
+        "primary_dep": "11",
+        "declared_arr_rate": 26,
+        "declared_dep_rate": 22,
+        "requires": {
+          "dry": true,
+          "vmc": true
+        }
+      },
+      {
+        "name": "24-LAHSO-29",
+        "label": "24 Arr / 29 Dep (LAHSO HS 11/29)",
+        "mode": "lahso",
+        "runways": {
+          "24": {
+            "role": "A",
+            "hdg": 241
+          },
+          "29": {
+            "role": "D",
+            "hdg": 286
+          }
+        },
+        "primary_arr": "24",
+        "primary_dep": "29",
+        "declared_arr_rate": 26,
+        "declared_dep_rate": 22,
+        "requires": {
+          "dry": true,
+          "vmc": true
+        }
+      }
+    ]
+  },
+  "CYSJ": {
+    "_source": "CZQM Runway Advisor tables (v0.7.128)",
+    "configs": [
+      {
+        "name": "05",
+        "label": "05 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "05": {
+            "role": "A/D",
+            "hdg": 49
+          }
+        },
+        "primary_arr": "05",
+        "primary_dep": "05",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      },
+      {
+        "name": "23",
+        "label": "23 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "23": {
+            "role": "A/D",
+            "hdg": 229
+          }
+        },
+        "primary_arr": "23",
+        "primary_dep": "23",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      },
+      {
+        "name": "14",
+        "label": "14 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "14": {
+            "role": "A/D",
+            "hdg": 138
+          }
+        },
+        "primary_arr": "14",
+        "primary_dep": "14",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      },
+      {
+        "name": "32",
+        "label": "32 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "32": {
+            "role": "A/D",
+            "hdg": 319
+          }
+        },
+        "primary_arr": "32",
+        "primary_dep": "32",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      }
+    ]
+  },
+  "CYQX": {
+    "_source": "CZQM Runway Advisor tables (v0.7.128)",
+    "configs": [
+      {
+        "name": "03",
+        "label": "03 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "03": {
+            "role": "A/D",
+            "hdg": 30
+          }
+        },
+        "primary_arr": "03",
+        "primary_dep": "03",
+        "declared_arr_rate": 22,
+        "declared_dep_rate": 22
+      },
+      {
+        "name": "21",
+        "label": "21 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "21": {
+            "role": "A/D",
+            "hdg": 210
+          }
+        },
+        "primary_arr": "21",
+        "primary_dep": "21",
+        "declared_arr_rate": 22,
+        "declared_dep_rate": 22
+      },
+      {
+        "name": "13",
+        "label": "13 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "13": {
+            "role": "A/D",
+            "hdg": 128
+          }
+        },
+        "primary_arr": "13",
+        "primary_dep": "13",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      },
+      {
+        "name": "31",
+        "label": "31 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "31": {
+            "role": "A/D",
+            "hdg": 308
+          }
+        },
+        "primary_arr": "31",
+        "primary_dep": "31",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      }
+    ]
+  },
+  "CYZX": {
+    "_source": "CZQM Runway Advisor tables (v0.7.128)",
+    "configs": [
+      {
+        "name": "08",
+        "label": "08 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "08": {
+            "role": "A/D",
+            "hdg": 80
+          }
+        },
+        "primary_arr": "08",
+        "primary_dep": "08",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      },
+      {
+        "name": "26",
+        "label": "26 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "26": {
+            "role": "A/D",
+            "hdg": 261
+          }
+        },
+        "primary_arr": "26",
+        "primary_dep": "26",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      },
+      {
+        "name": "12",
+        "label": "12 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "12": {
+            "role": "A/D",
+            "hdg": 122
+          }
+        },
+        "primary_arr": "12",
+        "primary_dep": "12",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      },
+      {
+        "name": "30",
+        "label": "30 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "30": {
+            "role": "A/D",
+            "hdg": 303
+          }
+        },
+        "primary_arr": "30",
+        "primary_dep": "30",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      }
+    ]
+  },
+  "CYYR": {
+    "_source": "CZQM Runway Advisor tables (v0.7.128)",
+    "configs": [
+      {
+        "name": "08",
+        "label": "08 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "08": {
+            "role": "A/D",
+            "hdg": 75
+          }
+        },
+        "primary_arr": "08",
+        "primary_dep": "08",
+        "declared_arr_rate": 22,
+        "declared_dep_rate": 22
+      },
+      {
+        "name": "26",
+        "label": "26 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "26": {
+            "role": "A/D",
+            "hdg": 255
+          }
+        },
+        "primary_arr": "26",
+        "primary_dep": "26",
+        "declared_arr_rate": 22,
+        "declared_dep_rate": 22
+      },
+      {
+        "name": "15",
+        "label": "15 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "15": {
+            "role": "A/D",
+            "hdg": 153
+          }
+        },
+        "primary_arr": "15",
+        "primary_dep": "15",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      },
+      {
+        "name": "33",
+        "label": "33 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "33": {
+            "role": "A/D",
+            "hdg": 333
+          }
+        },
+        "primary_arr": "33",
+        "primary_dep": "33",
+        "declared_arr_rate": 20,
+        "declared_dep_rate": 20
+      }
+    ]
+  },
+  "LFVP": {
+    "_source": "CZQM Runway Advisor tables (v0.7.128)",
+    "configs": [
+      {
+        "name": "08",
+        "label": "08 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "08": {
+            "role": "A/D",
+            "hdg": 76
+          }
+        },
+        "primary_arr": "08",
+        "primary_dep": "08",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      },
+      {
+        "name": "26",
+        "label": "26 Single",
+        "mode": "single_interleaved",
+        "runways": {
+          "26": {
+            "role": "A/D",
+            "hdg": 256
+          }
+        },
+        "primary_arr": "26",
+        "primary_dep": "26",
+        "declared_arr_rate": 18,
+        "declared_dep_rate": 18
+      }
+    ]
   }
 }

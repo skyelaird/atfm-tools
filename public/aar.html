@@ -48,6 +48,10 @@
         .wx-ifr { background: var(--alert-dim); color: var(--alert); }
         .wx-lifr { background: #5e1f3f; color: #f472b6; }
         .badge-dry { background: var(--ok-dim); color: var(--ok); }
+        .rwy-cat { font-size: 0.55rem; color: var(--info); margin-left: 0.3rem; letter-spacing: 0.04em; font-weight: 700; }
+        .adhoc { display: flex; gap: 0.3rem; align-items: center; margin-left: auto; }
+        .adhoc input { width: 5em; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 3px; padding: 0.15rem 0.3rem; font-family: var(--mono); text-transform: uppercase; }
+        .adhoc-out { font-family: var(--mono); font-size: 0.72rem; color: var(--text); padding: 0.3rem 0; }
         .badge-wet { background: var(--warn-dim); color: var(--warn); }
         .badge-lahso { background: var(--ok-dim); color: var(--ok); }
         .badge-nolahso { background: transparent; color: var(--text-dim); text-decoration: line-through; }
@@ -192,12 +196,22 @@
     <div class="airport-grid" id="grid"></div>
 </main>
 <script>
-const AIRPORTS = ['CYVR','CYYC','CYWG','CYYZ','CYOW','CYUL','CYHZ'];
+// One page, two views (v0.7.128). Same rules and data; they differ only in
+// coverage and content.
+//   fmp     (/aar.html)          the 7 flow airports, with rates, demand and MIT
+//   advisor (/runway-advisor/)   CZQM/CZQX towered airports, runway choice and
+//                                rates only, plus an any-airport METAR lookup
+const VIEW = location.pathname.startsWith('/runway-advisor') ? 'advisor' : 'fmp';
+const AIRPORTS = VIEW === 'advisor'
+    ? ['CYHZ','CYYT','CYFC','CYQM','CYSJ','CYQX','CYZX','CYYR','LFVP']
+    : ['CYVR','CYYC','CYWG','CYYZ','CYOW','CYUL','CYHZ'];
 // Magnetic variation: Mag = True + MAG_VAR.
 // West variation → positive (add to true), East variation → negative (subtract).
 // Values from NOAA NCEI WMM calculator, epoch ~2025.
 // NOAA WMM2025 at 2027.0, rounded; + = West. Same table as the CZQM Runway Advisor.
-const MAG_VAR = { CYVR: -15, CYYC: -13, CYWG: -3, CYYZ: 10, CYOW: 13, CYUL: 13, CYHZ: 16 };
+const MAG_VAR = { CYVR: -15, CYYC: -13, CYWG: -3, CYYZ: 10, CYOW: 13, CYUL: 13, CYHZ: 16,
+                  CYYT: 16, CYFC: 16, CYQM: 16, CYSJ: 16, CYQX: 17, CYZX: 16, CYYR: 19, LFVP: 17 };
+// Any other airport: 18, the CZQM controller convention.
 // METAR: /api/v1/metar - VATSIM (what vATIS broadcasts), AVWX backup server-side.
 // Same source and decoder as the CZQM Runway Advisor (v0.7.126).
 const PRECIP_CODES = ['RA','SN','DZ','TS','SH','FZ','GR','GS','PL','IC','UP'];
@@ -222,6 +236,16 @@ async function loadData() {
         thresholdsByApt[t.airport_icao].push({ ident: t.runway_ident, hdg: t.heading_deg });
     }
     configsByApt = await cfgRes.json();
+}
+
+// Airports with no surveyed thresholds in the database (the advisor's) take
+// their runway ends and magnetic headings from runway-configs.json.
+function thresholdsFromConfigs(icao) {
+    const seen = {};
+    for (const c of (configsByApt[icao]?.configs || []))
+        for (const [id, r] of Object.entries(c.runways || {}))
+            if (r.hdg != null && !(id in seen)) seen[id] = r.hdg;
+    return Object.entries(seen).map(([ident, hdg]) => ({ ident, hdg }));
 }
 
 function windComponents(windDir, windSpd, rwyHdg) {
@@ -274,6 +298,8 @@ function autoPropose(icao) {
                 const ilsBonus = (!vmc && cfg.ils) ? 3 : 0;
                 const catIiRequired = catConditions(st.ceilingHundreds, st.rvrFt, st.visSm) >= 2;
                 const catIiBonus = (catIiRequired && cfg.ils_cat_ii) ? 10 : 0;
+                // LVP (CAT III conditions): only a CAT III approach may be started.
+                const catIiiBonus = (catConditions(st.ceilingHundreds, st.rvrFt, st.visSm) >= 3 && cfg.ils_cat_iii) ? 10 : 0;
                 // Preferred-runway bonus — calm-wind / VMC operational
                 // default per airport (e.g. CYHZ=23). +10 when the
                 // config's primary arrival runway matches the airport's
@@ -283,7 +309,7 @@ function autoPropose(icao) {
                 // airport level.
                 const preferredId = aptCfg._preferred || aptCfg.preferred || null;
                 const prefBonus = (vmc && preferredId && cfg.primary_arr === preferredId) ? 10 : 0;
-                const score = rate + hwBonus + ilsBonus + catIiBonus + prefBonus;
+                const score = rate + hwBonus + ilsBonus + catIiBonus + catIiiBonus + prefBonus;
                 if (score > bestScore) { bestScore = score; best = cfg; }
             }
             return best;
@@ -340,6 +366,12 @@ function xwClass(xwAbs) {
     if (xwAbs <= 12) return 'xw-light';
     if (xwAbs <= 20) return 'xw-mod';
     return 'xw-strong';
+}
+
+// Highest ILS category on a runway end, from runway-configs.json _cat.
+function catTag(icao, ident) {
+    const c = (configsByApt[icao]?._cat || {})[ident];
+    return c >= 2 ? `<span class="rwy-cat" title="ILS CAT ${c === 3 ? 'II/III' : 'II'} available">CAT ${c === 3 ? 'III' : 'II'}</span>` : '';
 }
 
 function roleBadge(role) {
@@ -409,7 +441,7 @@ function renderCard(icao) {
                       : anyInLimits ? `UNAVAILABLE: ${r.unavailReason}`
                       : `OVER LIMITS: ${r.unavailReason} — no runway meets the limits; ATC may select. Click to toggle`;
         return `<div class="rwy-card ${unavail}" title="${tooltip}" onclick="toggleRwy('${icao}','${ident}')">
-            <span class="rwy-id">${ident}</span>${roleBadge(r.role)}
+            <span class="rwy-id">${ident}</span>${roleBadge(r.role)}${catTag(icao, ident)}
             <div class="wind-comps">
                 <div class="wind-comp ${hwClass(r.hw)}"><span class="arrow">${hwArrow}</span>${hwAbs}</div>
                 <div class="wind-comp ${xwClass(r.xwAbs)}"><span class="arrow">↔</span>${r.xwAbs}</div>
@@ -445,6 +477,13 @@ function renderCard(icao) {
         </div>
         <div class="rate-sub" id="rate-detail-${icao}"></div>
         <div class="metar-raw" onclick="this.classList.toggle('expanded')">${st.metar || ''}</div>
+        ${VIEW === 'fmp' ? flowSections(icao) : ''}
+    `;
+}
+
+// Flow content (demand, MIT) - FMP view only.
+function flowSections(icao) {
+    return `
         <div class="demand-strip" id="demand-strip-${icao}">
             <div class="demand-header">
                 <span class="demand-label">Current demand (next <span id="demand-win-${icao}">${((demandWindow[icao]||240) >= 60) ? ((demandWindow[icao]||240)/60 + 'h') : ((demandWindow[icao]||240) + 'm')}</span>)</span>
@@ -531,7 +570,7 @@ async function refreshCard(icao) {
     // refreshMit runs getAar() against it. Otherwise there's a race where
     // the /metering fetch returns first and MIT sees aar=null.
     await computeRates(icao);
-    if (mitOpen[icao]) refreshMit(icao);
+    if (VIEW === 'fmp' && mitOpen[icao]) refreshMit(icao);
 }
 
 // ---------- MIT planner ----------
@@ -1061,6 +1100,8 @@ async function loadAll() {
     const grid = document.getElementById('grid');
     grid.innerHTML = '<div style="color:var(--text-dim);padding:1rem;">Loading...</div>';
     await loadData();
+    const prevSetup = {};
+    for (const icao of AIRPORTS) if (aptState[icao]) prevSetup[icao] = currentSetup(icao);
     let savedSetup = {};
     try { savedSetup = await (await fetch('/api/v1/active-config')).json() || {}; } catch (e) { /* none: propose */ }
     const metars = await Promise.all(AIRPORTS.map(async icao => {
@@ -1070,7 +1111,7 @@ async function loadAll() {
     for (const { icao, data: m } of metars) {
         if (!m) { aptState[icao] = null; continue; }
         const windDirTrue = parseInt(m.wind_direction?.value || 0), windSpd = parseInt(m.wind_speed?.value || 0);
-        const windDir = (windDirTrue + (MAG_VAR[icao] || 0) + 360) % 360;
+        const windDir = (windDirTrue + (icao in MAG_VAR ? MAG_VAR[icao] : 18) + 360) % 360;
         const gustSpd = parseInt(m.wind_gust?.value || windSpd), effectiveWind = Math.max(windSpd, gustSpd);
         const wet = isWet(m), rules = m.flight_rules || '?';
         // Ceiling in hundreds of ft — lowest BKN/OVC layer. VV (vertical
@@ -1091,7 +1132,7 @@ async function loadAll() {
         }
         const vfrOnly = new Set(configsByApt[icao]?._vfr_only || []);
         const rwys = {};
-        for (const t of (thresholdsByApt[icao] || [])) {
+        for (const t of (thresholdsByApt[icao] || thresholdsFromConfigs(icao))) {
             if (vfrOnly.has(t.ident)) continue;
             const wc = windComponents(windDir, effectiveWind, t.hdg), xwAbs = Math.abs(wc.crosswind);
             const xwLimit = wet ? MAX_XW_WET : MAX_XW_DRY, avail = rwyAvailable(wc.headwind, xwAbs, wet);
@@ -1102,7 +1143,7 @@ async function loadAll() {
         const rvrFt = metarRvr(m.raw);
         const visSm = (m.visibility && m.visibility.value != null) ? parseFloat(m.visibility.value) : null;
         aptState[icao] = { windDir, windSpd, gustSpd, effectiveWind, wet, rules, ceilingHundreds, rvrFt, visSm, runways: rwys, metar: m.raw || '', configName: '' };
-        if (!applySetup(icao, savedSetup[icao]?.setup)) autoPropose(icao);
+        if (!applySetup(icao, savedSetup[icao]?.setup) && !applySetup(icao, prevSetup[icao])) autoPropose(icao);
     }
     grid.innerHTML = '';
     for (const icao of AIRPORTS) {
@@ -1111,13 +1152,32 @@ async function loadAll() {
         // Chain MIT rehydration after rates so getAar() sees the populated AAR
         (async () => {
             await computeRates(icao);
-            if (mitOpen[icao]) refreshMit(icao);
+            if (VIEW === 'fmp' && mitOpen[icao]) refreshMit(icao);
         })();
     }
     document.getElementById('last-update').textContent = `Updated ${new Date().toISOString().substring(11, 16)}Z`;
 }
 
 document.getElementById('refresh-btn').addEventListener('click', loadAll);
+if (VIEW === 'advisor') {
+    document.title = 'CZQM Runway Advisor';
+    document.querySelector('header h1').innerHTML = 'CZQM <span style="color:var(--text-dim)">Runway Advisor</span>';
+    document.querySelector('.nav-pills').innerHTML = '<a href="/aar.html" class="pill" title="Flow view of the same rules: rates, demand, MIT">AAR (flow)</a>';
+    const ad = document.createElement('span'); ad.className = 'adhoc';
+    ad.innerHTML = '<input id="adhoc-icao" maxlength="4" placeholder="ICAO" title="Any airport: show its METAR"><button class="btn" id="adhoc-btn">METAR</button>';
+    document.querySelector('.controls').appendChild(ad);
+    const out = document.createElement('div'); out.className = 'adhoc-out'; out.id = 'adhoc-out';
+    document.querySelector('main').insertBefore(out, document.getElementById('grid'));
+    const go = async () => {
+        const icao = document.getElementById('adhoc-icao').value.trim().toUpperCase();
+        if (!/^[A-Z]{4}$/.test(icao)) { out.textContent = 'Enter a 4-letter ICAO code'; return; }
+        out.textContent = 'Loading ' + icao + '…';
+        try { const r = await fetch('/api/v1/metar/' + icao); out.textContent = r.ok ? (await r.json()).raw : 'No METAR for ' + icao; }
+        catch (e) { out.textContent = 'No METAR for ' + icao; }
+    };
+    document.getElementById('adhoc-btn').addEventListener('click', go);
+    document.getElementById('adhoc-icao').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
 loadAll();
 setInterval(loadAll, 300000);
 
@@ -1130,6 +1190,7 @@ setInterval(loadAll, 300000);
 // Uses /api/v1/reports/current-demand for all airports, filters per card.
 const demandWindow = uiStateInit.demandWindow || {}; // icao -> minutes (persisted)
 async function refreshDemandStrip() {
+    if (VIEW !== 'fmp') return;
     // Determine largest active window across cards so we fetch once
     const windows = new Set(Object.values(demandWindow));
     // Default 240 for any airport that hasn't picked
