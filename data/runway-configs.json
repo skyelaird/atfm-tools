@@ -189,6 +189,17 @@
     "preferred": "23",
     "_cat": {
       "23": 2
+    },
+    "_cycle": {
+      "_note": "arr_rot_s measured on VATSIM (cyhz-rot-collector, 2025-12-31..2026-01-06, median threshold-to-clear; 23 n=43, 14 n=10). measured=true: the single-runway rate comes from the cycle, not the declared figure. 05/32 have too few samples and keep the declared rate.",
+      "23": {
+        "arr_rot_s": 75,
+        "measured": true
+      },
+      "14": {
+        "arr_rot_s": 90,
+        "measured": true
+      }
     }
   },
   "CYOW": {

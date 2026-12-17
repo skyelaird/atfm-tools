@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.130 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.131 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -391,6 +391,13 @@ every other browser; Auto config runs only when nothing is saved or on the
 button. A setup that falls outside wind limits stays and is flagged
 "ATC to review" — the page never moves a runway. Labels are flat tags,
 controls are raised buttons.
+
+**Measured ROT (v0.7.131)**: a runway end with `_cycle.<rwy>.measured: true` in
+`runway-configs.json` takes its single-runway A/D rate from the cycle
+(ROT + 20 s line-up + 2 NM at 140 kt, or + roll + margin under RWY SEP) instead
+of the declared figure. CYHZ 23 = 75 s, 14 = 90 s (cyhz-rot-collector, VATSIM,
+see docs/sessions/2026-12-17_rot-geometry.md) → 23 ≈ 25/hr each way IFR, 26 RWY SEP.
+Other runways keep their declared rate until measured.
 
 **Airport-specific notes**:
 - CYHZ: 14 has ILS (preferred arrival in IMC), 05/23 longer for heavy deps

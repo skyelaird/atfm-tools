@@ -947,15 +947,19 @@ async function computeRates(icao) {
         const tRule = cycleSeconds(p, sep.rule), tIfr = cycleSeconds(p, 'IFR');
         const modelRate = Math.floor(3600 / tRule);
         const windFactor = calmArr > 0 ? Math.min(1, achievableArr / calmArr) : 1;
-        const arrBase = declaredArr !== null ? declaredArr * tIfr / tRule : modelRate;
-        const depBase = declaredDep !== null ? declaredDep * tIfr / tRule : modelRate;
+        // A runway with a measured ROT (runway-configs _cycle measured:true) takes
+        // its rate from the cycle itself; otherwise the declared rate is the IFR
+        // figure and the separation rule scales it (v0.7.131).
+        const measured = !!p.measured;
+        const arrBase = measured ? 3600 / tRule : (declaredArr !== null ? declaredArr * tIfr / tRule : modelRate);
+        const depBase = measured ? 3600 / tRule : (declaredDep !== null ? declaredDep * tIfr / tRule : modelRate);
         const arr1 = Math.round(arrBase * windFactor);
         const dep1 = Math.round(depBase * windFactor);
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
         details.push(`${sep.rule === 'IFR' ? 'IFR SEP (2 NM)' : 'RWY SEP'}${sep.forced ? ' — RWY SEP set but field IMC' : ''}`);
-        details.push(`cycle ${Math.round(tRule)}s${p.isDefault ? ' (default)' : ''} → ${modelRate}/hr model`);
-        if (declaredArr !== null) details.push(`declared ${declaredArr}/${declaredDep} = IFR`);
+        details.push(`cycle ${Math.round(tRule)}s${p.isDefault ? ' (default)' : ''}${measured ? ` (ROT ${p.arr_rot_s}s measured)` : ''} → ${Math.round(3600 / tRule)}/hr${measured ? '' : ' model'}`);
+        if (declaredArr !== null && !measured) details.push(`declared ${declaredArr}/${declaredDep} = IFR`);
         if (windFactor < 1) details.push(`wind ×${windFactor.toFixed(2)}`);
         const calmSingle = Math.round(arrBase);
         const aarCell = document.getElementById(`aar-${icao}`);
