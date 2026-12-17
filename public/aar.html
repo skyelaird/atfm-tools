@@ -29,8 +29,7 @@
 
         main { max-width: 2000px; margin: 0 auto; padding: 1rem; }
         .controls { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
-        button.refresh { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0.4rem 1rem; cursor: pointer; font-weight: 600; }
-        button.refresh:hover { background: var(--accent); color: var(--bg); }
+        button.refresh { font-size: 0.8rem; padding: 0.35rem 0.9rem; }
         .last-update { font-size: 0.75rem; color: var(--text-dim); }
 
         .airport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 1rem; align-items: stretch; }
@@ -40,7 +39,10 @@
         .apt-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; min-width: 0; }
         .apt-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
         .apt-icao { font-size: 1.3rem; font-weight: 700; color: var(--text-bright); font-family: var(--mono); }
-        .badge { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 600; }
+        /* Labels (status): flat tags - no border, no shadow, no hover, default cursor. */
+        .badge { font-size: 0.65rem; padding: 0.15rem 0.45rem; border-radius: 2px; font-weight: 700;
+                 letter-spacing: 0.05em; text-transform: uppercase; cursor: default; user-select: none; }
+        .badge[title] { cursor: help; }
         .wx-vfr { background: var(--ok-dim); color: var(--ok); }
         .wx-mvfr { background: #1e3a5f; color: var(--info); }
         .wx-ifr { background: var(--alert-dim); color: var(--alert); }
@@ -48,7 +50,24 @@
         .badge-dry { background: var(--ok-dim); color: var(--ok); }
         .badge-wet { background: var(--warn-dim); color: var(--warn); }
         .badge-lahso { background: var(--ok-dim); color: var(--ok); }
-        .badge-nolahso { background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); }
+        .badge-nolahso { background: transparent; color: var(--text-dim); text-decoration: line-through; }
+
+        /* Controls: raised buttons - border, bottom edge, hover and press states. */
+        .apt-controls { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; }
+        .btn { font-size: 0.7rem; font-weight: 600; color: var(--text-bright); background: var(--bg-elev-hi);
+               border: 1px solid #3d4858; border-bottom: 2px solid #11161c; border-radius: 5px;
+               padding: 0.2rem 0.6rem; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.45); }
+        .btn:hover { background: #2f3947; border-color: var(--text-dim); border-bottom-color: #11161c; }
+        .btn:active { transform: translateY(1px); border-bottom-width: 1px; box-shadow: none; }
+        .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+        /* Two-way switch: both choices visible, the selected one filled. */
+        .seg { display: inline-flex; }
+        .seg .btn { border-radius: 0; font-family: var(--mono); }
+        .seg .btn:first-child { border-radius: 5px 0 0 5px; }
+        .seg .btn:last-child { border-radius: 0 5px 5px 0; border-left: none; }
+        .seg .btn.on { background: var(--accent-dim); color: var(--text-bright); border-color: var(--accent); border-bottom-color: #11161c; }
+        .seg .btn.on.held { background: var(--warn-dim); border-color: var(--warn); }
 
         .wind-line { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.3rem; }
         .wind-line .val { color: var(--text-bright); font-family: var(--mono); font-weight: 600; }
@@ -95,12 +114,7 @@
         .xw-mod { background: var(--warn-dim); color: var(--warn); }
         .xw-strong { background: var(--alert-dim); color: var(--alert); }
 
-        .propose-btn { font-size: 0.7rem; background: none; border: 1px solid var(--accent-dim); color: var(--accent); border-radius: 3px; padding: 0.15rem 0.5rem; cursor: pointer; margin-left: auto; }
-        .propose-btn:hover { background: var(--accent-dim); }
-        .sep-btn { font-size: 0.65rem; background: none; border: 1px solid var(--border); color: var(--text-dim); border-radius: 3px; padding: 0.1rem 0.45rem; cursor: pointer; margin-left: 0.35rem; font-family: var(--mono, monospace); }
-        .sep-btn.ovr { border-color: var(--warn-dim); color: var(--warn); }
-        .sep-btn:hover { color: var(--text); }
-        .sep-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
 
         /* Rate display */
         .rate-box { display: flex; align-items: center; padding: 0.5rem 0; border-top: 1px solid var(--border); margin-top: 0.3rem; gap: 0.8rem; }
@@ -124,10 +138,8 @@
         .demand-strip { margin-top: 0.4rem; border-top: 1px dashed var(--border); padding-top: 0.3rem; }
         .demand-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: var(--text-dim); margin-bottom: 0.25rem; }
         .demand-label { text-transform: uppercase; letter-spacing: 0.04em; }
-        .demand-window-pills { display: flex; gap: 0.15rem; }
-        .demand-pill { padding: 0.05rem 0.35rem; font-size: 0.65rem; border: 1px solid var(--border); border-radius: 2px; cursor: pointer; color: var(--text-dim); font-family: var(--mono); }
-        .demand-pill:hover { color: var(--text); }
-        .demand-pill.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+        .demand-window-pills .btn { padding: 0.05rem 0.4rem; font-size: 0.65rem; }
+        .seg .btn + .btn { border-left: none; }
         .demand-body { font-size: 0.72rem; }
         .demand-row { display: flex; align-items: center; gap: 0.3rem; padding: 0.08rem 0; }
         .demand-row .fix { font-family: var(--mono); width: 5em; color: var(--text); }
@@ -139,8 +151,6 @@
 
         /* MIT planner */
         .mit-section { margin-top: 0.4rem; border-top: 1px dashed var(--border); padding-top: 0.3rem; }
-        .mit-toggle { font-size: 0.7rem; background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 0; font-family: inherit; }
-        .mit-toggle:hover { color: var(--accent); }
         .mit-body { font-size: 0.72rem; margin-top: 0.3rem; overflow-x: auto; }
         .mit-controls { display: flex; gap: 0.3rem; align-items: center; margin-bottom: 0.3rem; font-size: 0.68rem; color: var(--text-dim); }
         .mit-win { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 3px; padding: 0.1rem 0.3rem; font-size: 0.68rem; font-family: var(--mono); }
@@ -175,7 +185,7 @@
 </header>
 <main>
     <div class="controls">
-        <button class="refresh" id="refresh-btn">Refresh METAR</button>
+        <button class="btn refresh" id="refresh-btn">Refresh METAR</button>
         <span class="last-update" id="last-update"></span>
     </div>
     <div class="airport-grid" id="grid"></div>
@@ -403,9 +413,11 @@ function renderCard(icao) {
             <span class="apt-icao">${icao}</span>
             <span class="badge ${wxCls}">${st.rules}</span>
             <span class="badge ${st.wet ? 'badge-wet' : 'badge-dry'}">${st.wet ? 'WET' : 'DRY'}</span>
-            ${hasLahsoConfigs ? (lahso ? '<span class="badge badge-lahso">LAHSO</span>' : '<span class="badge badge-nolahso" title="' + lahsoReason + '">no LAHSO</span>') : ''}
-            <button class="propose-btn" onclick="propose('${icao}')">Auto</button>
-            <button class="sep-btn" id="sep-${icao}" style="display:none" onclick="cycleSep('${icao}'); event.stopPropagation();" title="IFR SEP / RWY SEP for mixed arrival/departure on one runway (ATC's choice; RWY SEP needs VMC)."></button>
+            ${hasLahsoConfigs ? (lahso ? '<span class="badge badge-lahso" title="LAHSO available: VMC and dry">LAHSO</span>' : '<span class="badge badge-nolahso" title="No LAHSO: ' + lahsoReason + '">LAHSO</span>') : ''}
+            <span class="apt-controls">
+                <span class="seg" id="sep-${icao}" style="display:none" title="Separation on a runway used for both arrivals and departures - ATC's choice. RWY SEP needs VMC."></span>
+                <button class="btn" onclick="propose('${icao}')" title="Propose the best runway configuration for the current wind and weather">Auto config</button>
+            </span>
         </div>
         <div class="wind-line"><span class="val">${st.windDir}°M/${st.effectiveWind}kt</span>${st.gustSpd > st.windSpd ? ` G${st.gustSpd}` : ''} ${st.configName ? '| ' + st.configName : ''}</div>
         <div class="rwy-grid">${cards}</div>
@@ -421,18 +433,18 @@ function renderCard(icao) {
         <div class="demand-strip" id="demand-strip-${icao}">
             <div class="demand-header">
                 <span class="demand-label">Current demand (next <span id="demand-win-${icao}">${((demandWindow[icao]||240) >= 60) ? ((demandWindow[icao]||240)/60 + 'h') : ((demandWindow[icao]||240) + 'm')}</span>)</span>
-                <span class="demand-window-pills">
+                <span class="demand-window-pills seg">
                     ${[60, 120, 240, 480].map(m => {
                         const label = m >= 60 ? (m/60 + 'h') : (m + 'm');
-                        const active = (demandWindow[icao]||240) === m ? ' active' : '';
-                        return `<span class="demand-pill${active}" data-icao="${icao}" data-win="${m}">${label}</span>`;
+                        const active = (demandWindow[icao]||240) === m ? ' on' : '';
+                        return `<button class="btn demand-pill${active}" data-icao="${icao}" data-win="${m}" title="Show demand for the next ${label}">${label}</button>`;
                     }).join('')}
                 </span>
             </div>
             <div class="demand-body" id="demand-body-${icao}"><div class="muted" style="font-size:0.65rem;">Loading…</div></div>
         </div>
         <div class="mit-section">
-            <button class="mit-toggle" onclick="toggleMit('${icao}'); event.stopPropagation();">MIT planner ${mitOpen[icao] ? '▴' : '▾'}</button>
+            <button class="btn" onclick="toggleMit('${icao}'); event.stopPropagation();">MIT planner ${mitOpen[icao] ? '▴' : '▾'}</button>
             <div class="mit-body" id="mit-body-${icao}" style="display:${mitOpen[icao] ? 'block' : 'none'};"></div>
         </div>
     `;
@@ -602,33 +614,28 @@ function effectiveSepRule(icao) {
     if (mode === 'RWY' && vmc) return { rule: 'TWR', mode, vmc, forced: false };
     return { rule: 'IFR', mode, vmc, forced: mode === 'RWY' };
 }
-function cycleSep(icao) {
+function setSep(icao, m) {
     const st = aptState[icao];
     const vmc = !!st && (st.rules === 'VFR' || st.rules === 'MVFR');
-    const cur = (rwySepMode[icao] === 'RWY' || rwySepMode[icao] === 'OVR') ? 'RWY' : 'IFR';
-    if (cur === 'IFR') {
-        if (!vmc) return;               // RWY SEP needs VMC
-        rwySepMode[icao] = 'RWY';
-    } else {
-        rwySepMode[icao] = 'IFR';
-    }
+    if (m === 'RWY' && !vmc) return;        // RWY SEP needs VMC
+    rwySepMode[icao] = m;
     saveUiState();
     refreshCard(icao);
 }
 
-function showSepBtn(btn, sep, adIdents) {
-    if (!btn) return;
-    if (!adIdents.length) { btn.style.display = 'none'; return; }
+function showSepBtn(box, sep, adIdents, icao) {
+    if (!box) return;
+    if (!adIdents.length) { box.style.display = 'none'; return; }
     const rw = adIdents.join('/');
-    btn.style.display = '';
-    btn.textContent = sep.mode === 'IFR' ? 'IFR SEP' : (sep.forced ? 'RWY SEP → IFR (IMC)' : 'RWY SEP');
-    btn.className = 'sep-btn' + (sep.mode === 'IFR' ? '' : ' ovr');
-    btn.disabled = sep.mode === 'IFR' && !sep.vmc;
-    btn.title = `Mixed runway ${rw}. ` + (sep.mode === 'IFR'
-        ? (sep.vmc ? 'IFR SEP: IFR departure before arrival, arrival 2 NM from the threshold (MATS 2.13 TWR). Field is VMC: click to set RWY SEP (tower runway separation, one aircraft on the runway).'
-                   : 'IFR SEP: IFR departure before arrival, arrival 2 NM from the threshold (MATS 2.13 TWR). RWY SEP can be set only when the field is VMC.')
-        : (sep.forced ? 'RWY SEP is set, but the field is IMC, so IFR SEP applies until VMC returns. Click to go back to IFR SEP.'
-                      : 'RWY SEP: tower runway separation, one aircraft on the runway (field VMC). Click to go back to IFR SEP.'));
+    box.style.display = '';
+    const ifrOn = sep.mode === 'IFR', rwyOn = sep.mode === 'RWY';
+    const ifrTip = `IFR SEP on ${rw}: IFR departure before arrival, arrival 2 NM from the threshold (MATS 2.13 TWR).`;
+    const rwyTip = sep.forced ? `RWY SEP is set on ${rw} but the field is IMC: IFR SEP applies until VMC returns.`
+                 : sep.vmc ? `RWY SEP on ${rw}: tower runway separation, one aircraft on the runway. Field is VMC.`
+                 : `RWY SEP needs VMC; the field is IMC.`;
+    box.innerHTML =
+        `<button class="btn${ifrOn ? ' on' : ''}" title="${ifrTip}" onclick="setSep('${icao}','IFR'); event.stopPropagation();">IFR SEP</button>` +
+        `<button class="btn${rwyOn ? ' on' : ''}${sep.forced ? ' held' : ''}" title="${rwyTip}" ${(!sep.vmc && !rwyOn) ? 'disabled' : ''} onclick="setSep('${icao}','RWY'); event.stopPropagation();">RWY SEP${sep.forced ? ' (IMC)' : ''}</button>`;
 }
 
 function saveUiState() {
@@ -853,7 +860,7 @@ async function computeRates(icao) {
     // it by the cycle ratio. With no declared rate, the model rate is used.
     // Wind still reduces it in proportion (achievable vs calm above).
     const sepBtn = document.getElementById(`sep-${icao}`);
-    showSepBtn(sepBtn, sep, adIdents);
+    showSepBtn(sepBtn, sep, adIdents, icao);
     const singleAD = arrRwys.length === 1 && depRwys.length === 1
                      && arrRwys[0][0] === depRwys[0][0] && arrRwys[0][1].role === 'A/D';
     if (singleAD) {
@@ -1109,8 +1116,8 @@ document.addEventListener('click', (e) => {
     demandWindow[icao] = win;
     saveUiState();
     // Update pill active state
-    document.querySelectorAll(`.demand-pill[data-icao="${icao}"]`).forEach(x => x.classList.remove('active'));
-    p.classList.add('active');
+    document.querySelectorAll(`.demand-pill[data-icao="${icao}"]`).forEach(x => x.classList.remove('on'));
+    p.classList.add('on');
     refreshDemandStrip();
     // MIT window is tied to demand window — refresh panel if open
     if (mitOpen[icao]) refreshMit(icao);
