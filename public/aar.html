@@ -405,7 +405,7 @@ function renderCard(icao) {
             <span class="badge ${st.wet ? 'badge-wet' : 'badge-dry'}">${st.wet ? 'WET' : 'DRY'}</span>
             ${hasLahsoConfigs ? (lahso ? '<span class="badge badge-lahso">LAHSO</span>' : '<span class="badge badge-nolahso" title="' + lahsoReason + '">no LAHSO</span>') : ''}
             <button class="propose-btn" onclick="propose('${icao}')">Auto</button>
-            <button class="sep-btn" id="sep-${icao}" style="display:none" onclick="cycleSep('${icao}'); event.stopPropagation();" title="IMC / VMC mode for mixed arrival/departure on one runway, from the weather flag."></button>
+            <button class="sep-btn" id="sep-${icao}" style="display:none" onclick="cycleSep('${icao}'); event.stopPropagation();" title="IFR SEP / RWY SEP for mixed arrival/departure on one runway (ATC's choice; RWY SEP needs VMC)."></button>
         </div>
         <div class="wind-line"><span class="val">${st.windDir}°M/${st.effectiveWind}kt</span>${st.gustSpd > st.windSpd ? ` G${st.gustSpd}` : ''} ${st.configName ? '| ' + st.configName : ''}</div>
         <div class="rwy-grid">${cards}</div>
@@ -572,7 +572,7 @@ const CYCLE_DEFAULTS = {
     twr_margin_s: 10,   // buffer between airborne and the arrival at the threshold
     ifr_nm: 2,          // IFR: departure rolling before the arrival is this close
 };
-const rwySepMode = uiStateInit.rwySepMode || {};  // icao -> 'AUTO' (follow the weather flag) | 'IMC' (held by the tower)
+const rwySepMode = uiStateInit.rwySepMode || {};  // icao -> 'IFR' (default) | 'RWY' (set by ATC, VMC only)
 
 function cycleParams(icao, rwy) {
     const apt = configsByApt[icao] || {};
@@ -590,23 +590,28 @@ function cycleSeconds(p, rule) {
     return p.arr_rot_s + p.lineup_s + (rule === 'IFR' ? ifrProtect : twrProtect);
 }
 function effectiveSepRule(icao) {
-    // The weather flag sets the mode:
-    //   VMC (VFR/MVFR): VMC mode - tower runway separation, one aircraft on the runway.
-    //   IMC (IFR/LIFR): IMC mode - IFR departure before arrival, arrival 2 NM from the
-    //                   threshold (MATS 2.13 TWR).
-    // The tower may hold IMC mode in VMC (button); VMC mode is never used in IMC.
+    // Mode is ATC's choice, not the weather's:
+    //   IFR SEP (default): IFR departure before arrival on the same runway, arrival
+    //                      2 NM from the threshold (MATS 2.13 TWR).
+    //   RWY SEP          : tower runway separation, one aircraft on the runway.
+    //                      ATC may set it when the field is VMC; if the field goes
+    //                      IMC while it is set, IFR SEP applies until VMC returns.
     const st = aptState[icao];
     const vmc = !!st && (st.rules === 'VFR' || st.rules === 'MVFR');
-    const mode = rwySepMode[icao] === 'IMC' ? 'IMC' : 'AUTO';   // older 'OVR' values read as AUTO
-    const rule = (mode === 'AUTO' && vmc) ? 'TWR' : 'IFR';
-    return { rule, mode, vmc, forced: false };
+    const mode = (rwySepMode[icao] === 'RWY' || rwySepMode[icao] === 'OVR') ? 'RWY' : 'IFR';
+    if (mode === 'RWY' && vmc) return { rule: 'TWR', mode, vmc, forced: false };
+    return { rule: 'IFR', mode, vmc, forced: mode === 'RWY' };
 }
 function cycleSep(icao) {
     const st = aptState[icao];
     const vmc = !!st && (st.rules === 'VFR' || st.rules === 'MVFR');
-    if (rwySepMode[icao] === 'IMC') rwySepMode[icao] = 'AUTO';
-    else if (vmc) rwySepMode[icao] = 'IMC';   // in IMC the weather already gives IMC mode
-    else return;
+    const cur = (rwySepMode[icao] === 'RWY' || rwySepMode[icao] === 'OVR') ? 'RWY' : 'IFR';
+    if (cur === 'IFR') {
+        if (!vmc) return;               // RWY SEP needs VMC
+        rwySepMode[icao] = 'RWY';
+    } else {
+        rwySepMode[icao] = 'IFR';
+    }
     saveUiState();
     refreshCard(icao);
 }
@@ -616,14 +621,14 @@ function showSepBtn(btn, sep, adIdents) {
     if (!adIdents.length) { btn.style.display = 'none'; return; }
     const rw = adIdents.join('/');
     btn.style.display = '';
-    btn.textContent = sep.mode === 'IMC' ? 'IMC (held)' : (sep.vmc ? 'VMC' : 'IMC');
-    btn.className = 'sep-btn' + (sep.mode === 'IMC' ? ' ovr' : '');
-    btn.disabled = sep.mode === 'AUTO' && !sep.vmc;
-    btn.title = `Mixed runway ${rw}. ` + (sep.mode === 'IMC'
-        ? 'IMC mode held by the tower although the field is VMC: IFR departure before arrival, arrival 2 NM from the threshold (MATS 2.13 TWR). Click to follow the weather again.'
-        : sep.vmc
-            ? 'VMC mode, from the weather flag: tower runway separation, one aircraft on the runway. Click to hold IMC mode.'
-            : 'IMC mode, from the weather flag: IFR departure before arrival, arrival 2 NM from the threshold (MATS 2.13 TWR).');
+    btn.textContent = sep.mode === 'IFR' ? 'IFR SEP' : (sep.forced ? 'RWY SEP → IFR (IMC)' : 'RWY SEP');
+    btn.className = 'sep-btn' + (sep.mode === 'IFR' ? '' : ' ovr');
+    btn.disabled = sep.mode === 'IFR' && !sep.vmc;
+    btn.title = `Mixed runway ${rw}. ` + (sep.mode === 'IFR'
+        ? (sep.vmc ? 'IFR SEP: IFR departure before arrival, arrival 2 NM from the threshold (MATS 2.13 TWR). Field is VMC: click to set RWY SEP (tower runway separation, one aircraft on the runway).'
+                   : 'IFR SEP: IFR departure before arrival, arrival 2 NM from the threshold (MATS 2.13 TWR). RWY SEP can be set only when the field is VMC.')
+        : (sep.forced ? 'RWY SEP is set, but the field is IMC, so IFR SEP applies until VMC returns. Click to go back to IFR SEP.'
+                      : 'RWY SEP: tower runway separation, one aircraft on the runway (field VMC). Click to go back to IFR SEP.'));
 }
 
 function saveUiState() {
@@ -863,7 +868,7 @@ async function computeRates(icao) {
         const dep1 = Math.round(depBase * windFactor);
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
-        details.push(`${sep.rule === 'IFR' ? 'IMC mode (2 NM)' : 'VMC mode (rwy sep)'}${sep.mode === 'IMC' ? ' — held' : ''}`);
+        details.push(`${sep.rule === 'IFR' ? 'IFR SEP (2 NM)' : 'RWY SEP'}${sep.forced ? ' — RWY SEP set but field IMC' : ''}`);
         details.push(`cycle ${Math.round(tRule)}s${p.isDefault ? ' (default)' : ''} → ${modelRate}/hr model`);
         if (declaredArr !== null) details.push(`declared ${declaredArr}/${declaredDep} = IFR`);
         if (windFactor < 1) details.push(`wind ×${windFactor.toFixed(2)}`);
@@ -888,7 +893,7 @@ async function computeRates(icao) {
         return;
     }
     if (adIdents.length) {
-        details.push(`${adIdents.join(',')} mixed: ${sep.rule === 'IFR' ? 'IMC mode' : 'VMC mode'}${sep.mode === 'IMC' ? ' (held)' : ''}${adGain ? ` +${adGain}` : ''}`);
+        details.push(`${adIdents.join(',')} mixed: ${sep.rule === 'IFR' ? 'IFR SEP' : 'RWY SEP'}${sep.forced ? ' (field IMC)' : ''}${adGain ? ` +${adGain}` : ''}`);
     }
 
     // ADR: the declared rate whenever a configuration is selected (auto or
