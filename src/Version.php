@@ -18,5 +18,5 @@ namespace Atfm;
  */
 final class Version
 {
-    public const STRING = '0.7.117';
+    public const STRING = '0.7.118';
 }
