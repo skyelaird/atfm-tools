@@ -38,6 +38,7 @@ final class Airport extends Model
         'active_arr_rate',
         'active_dep_rate',
         'active_config_set_at',
+        'active_setup',
     ];
 
     protected $casts = [
@@ -56,6 +57,7 @@ final class Airport extends Model
         'final_threshold_nm'       => 'int',
         'active_arr_rate'          => 'int',
         'active_dep_rate'          => 'int',
+        'active_setup'             => 'array',
     ];
 
     public function thresholds(): HasMany

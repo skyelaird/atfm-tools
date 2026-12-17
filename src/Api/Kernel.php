@@ -3680,6 +3680,23 @@ final class Kernel
             }
         });
 
+        // GET /api/v1/active-config — the active setup for every airport, as the
+        // AAR page last saved it. The page adopts it on load and on refresh, so
+        // runways stay where ATC put them (v0.7.125).
+        $app->get('/api/v1/active-config', function ($req, $res) {
+            $out = [];
+            foreach (Airport::orderBy('icao')->get() as $a) {
+                $out[$a->icao] = [
+                    'config'   => $a->active_config_name,
+                    'arr_rate' => $a->active_arr_rate,
+                    'dep_rate' => $a->active_dep_rate,
+                    'set_at'   => $a->active_config_set_at,
+                    'setup'    => $a->active_setup,
+                ];
+            }
+            return self::json($res, $out);
+        });
+
         // POST /api/v1/active-config — set the active runway config for an airport.
         // Called by the AAR page when the FMP selects/auto-proposes a config.
         // Body: { "airport": "CYYZ", "config": "24 Direction", "arr_rate": 46, "dep_rate": 30 }
@@ -3704,6 +3721,22 @@ final class Kernel
             $airport->active_arr_rate = $arrRate;
             $airport->active_dep_rate = $depRate;
             $airport->active_config_set_at = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+            // v0.7.125: the runway setup itself (roles, separation, LAHSO), so
+            // every open AAR page shows ATC's choice. Kept only if well-formed.
+            if (isset($body['setup']) && is_array($body['setup']) && is_array($body['setup']['runways'] ?? null)) {
+                $rw = [];
+                foreach ($body['setup']['runways'] as $id => $role) {
+                    if (preg_match('/^\d{2}[LCR]?$/', (string) $id) && in_array($role, ['A', 'D', 'A/D'], true)) {
+                        $rw[(string) $id] = $role;
+                    }
+                }
+                $airport->active_setup = [
+                    'runways' => $rw,
+                    'sep'     => ($body['setup']['sep'] ?? 'IFR') === 'RWY' ? 'RWY' : 'IFR',
+                    'lahso'   => (bool) ($body['setup']['lahso'] ?? false),
+                    'manual'  => (bool) ($body['setup']['manual'] ?? false),
+                ];
+            }
             $airport->save();
 
             return self::json($res, [

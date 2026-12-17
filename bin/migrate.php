@@ -630,4 +630,16 @@ if ($schema->hasTable('airport_restrictions') && ! $schema->hasColumn('airport_r
     echo "✓ added airport_restrictions.source + source_ref (v0.7.49)\n";
 }
 
+// v0.7.125 - the runway setup ATC chose on the AAR page (runway roles, IFR/RWY
+// separation, LAHSO), so a page reload or a second FMP's browser shows the
+// controller's choice instead of re-proposing one. JSON text, e.g.
+// {"runways":{"05":"A","14":"D"},"sep":"IFR","lahso":false,"manual":true}
+if ($schema->hasTable('airports') && ! $schema->hasColumn('airports', 'active_setup')) {
+    $schema->table('airports', function ($t) {
+        $t->text('active_setup')->nullable()->after('active_config_set_at')
+          ->comment('AAR page runway setup chosen by ATC (JSON)');
+    });
+    echo "✓ added airports.active_setup (v0.7.125)\n";
+}
+
 echo "done.\n";

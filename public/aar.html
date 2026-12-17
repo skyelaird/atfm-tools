@@ -932,7 +932,7 @@ async function computeRates(icao) {
         fetch('/api/v1/active-config', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ airport: icao, config: (cfg?.label || 'Manual') + ` [${sep.rule}]`, arr_rate: arr1, dep_rate: dep1 }),
+            body: JSON.stringify({ airport: icao, config: (cfg?.label || 'Manual') + ` [${sep.rule}]`, arr_rate: arr1, dep_rate: dep1, setup: currentSetup(icao) }),
         }).catch(() => {});
         return;
     }
@@ -1000,7 +1000,7 @@ async function computeRates(icao) {
     fetch('/api/v1/active-config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ airport: icao, config: adIdents.length ? (cfg?.label || 'Manual') + ` [${sep.rule}]` : (cfg?.label || null), arr_rate: opArr, dep_rate: totalDep }),
+        body: JSON.stringify({ airport: icao, config: adIdents.length ? (cfg?.label || 'Manual') + ` [${sep.rule}]` : (cfg?.label || null), arr_rate: opArr, dep_rate: totalDep, setup: currentSetup(icao) }),
     }).catch(() => {});
 }
 
@@ -1026,10 +1026,41 @@ function catConditions(ceilingHundreds, rvrFt, visSm) {
     return cat;
 }
 
+// ---------- Runway setup: ATC's choice, kept on the server (v0.7.125) ----------
+// The runways, IFR/RWY SEP and LAHSO are saved with the active config, so a
+// reload, the 5-minute METAR refresh or another FMP's browser shows what ATC
+// set. Auto config is only ever run when nothing has been set yet, or when
+// someone presses the button - the page never moves a runway on its own.
+function currentSetup(icao) {
+    const st = aptState[icao]; if (!st) return null;
+    const runways = {};
+    for (const [id, r] of Object.entries(st.runways)) if (r.role !== 'off') runways[id] = r.role;
+    return { runways, sep: rwySepMode[icao] === 'RWY' ? 'RWY' : 'IFR', lahso: !!lahsoMode[icao],
+             manual: /manual/i.test(st.configName || '') };
+}
+function applySetup(icao, setup) {
+    const st = aptState[icao];
+    if (!st || !setup || !setup.runways) return false;
+    const ids = Object.keys(setup.runways).filter(id => st.runways[id]);
+    if (!ids.length) return false;
+    rwySepMode[icao] = setup.sep === 'RWY' ? 'RWY' : 'IFR';
+    if (setup.lahso) lahsoMode[icao] = true; else delete lahsoMode[icao];
+    for (const r of Object.values(st.runways)) r.role = 'off';
+    for (const id of ids) st.runways[id].role = setup.runways[id];
+    const match = matchDeclaredConfig(icao);
+    const overLimits = ids.some(id => !st.runways[id].avail);
+    st.selectedConfig = match;
+    st.configName = (match ? match.label : ids.join('/')) + (setup.manual ? ' (manual)' : '')
+                  + (overLimits ? ' — outside wind limits, ATC to review' : '');
+    return true;
+}
+
 async function loadAll() {
     const grid = document.getElementById('grid');
     grid.innerHTML = '<div style="color:var(--text-dim);padding:1rem;">Loading...</div>';
     await loadData();
+    let savedSetup = {};
+    try { savedSetup = await (await fetch('/api/v1/active-config')).json() || {}; } catch (e) { /* none: propose */ }
     const metars = await Promise.all(AIRPORTS.map(async icao => {
         try { const r = await fetch(`https://avwx.rest/api/metar/${icao}?token=${AVWX_TOKEN}`); return { icao, data: await r.json() }; }
         catch (e) { return { icao, data: null }; }
@@ -1069,7 +1100,7 @@ async function loadAll() {
         const rvrFt = metarRvr(m.raw);
         const visSm = (m.visibility && m.visibility.value != null) ? parseFloat(m.visibility.value) : null;
         aptState[icao] = { windDir, windSpd, gustSpd, effectiveWind, wet, rules, ceilingHundreds, rvrFt, visSm, runways: rwys, metar: m.raw || '', configName: '' };
-        autoPropose(icao);
+        if (!applySetup(icao, savedSetup[icao]?.setup)) autoPropose(icao);
     }
     grid.innerHTML = '';
     for (const icao of AIRPORTS) {
