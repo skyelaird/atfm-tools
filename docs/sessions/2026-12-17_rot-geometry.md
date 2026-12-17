@@ -1,0 +1,5 @@
+# 2026-12-17 — Arrival ROT from runway/taxiway geometry
+
+- Exits taken from the MSFS 2024 scenery database (Little Navmap) with `bin/experiments/rot-geometry.py`; medium-jet ROT (threshold → clear) to the first exit it can make. CYHZ: 23 ≈ 52 s (C, 6,190 ft); 05 ≈ 68 s (D, 7,770 ft — B is too early, nothing between); 14/32 ≈ 55 s with firm braking (M / H, ~6,100 ft) or ≈ 67 s rolling to the end (K / N). The AAR default of 58 s is within ±10 s on every CYHZ runway.
+- The rate gap is in the declared figures, not ROT: with geometry ROT the IFR alternating cycle (ROT + 20 s line-up + 51 s for 2 NM) gives CYHZ ≈ 29/hr each way on 23 and ≈ 26 on 05/14/32, against the declared 22/22 (which implies ~94 s ROT). FAA rule of thumb for one runway, IFR, alternating: 30 + 30.
+- Elsewhere: most runways 50–70 s; outliers are end-of-runway-only exits (CYYR 33 ≈ 92 s normal braking, CYQM 06 ≈ 81 s). Some short runways have no exit a jet can make at normal braking (CYFC 15/27, CYSJ 23/32, LFVP) — geometry, or missing taxi paths in the scenery, to check before relying on them.
