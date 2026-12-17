@@ -405,7 +405,7 @@ function renderCard(icao) {
             <span class="badge ${st.wet ? 'badge-wet' : 'badge-dry'}">${st.wet ? 'WET' : 'DRY'}</span>
             ${hasLahsoConfigs ? (lahso ? '<span class="badge badge-lahso">LAHSO</span>' : '<span class="badge badge-nolahso" title="' + lahsoReason + '">no LAHSO</span>') : ''}
             <button class="propose-btn" onclick="propose('${icao}')">Auto</button>
-            <button class="sep-btn" id="sep-${icao}" style="display:none" onclick="cycleSep('${icao}'); event.stopPropagation();" title="Runway separation for mixed arrival/departure on one runway."></button>
+            <button class="sep-btn" id="sep-${icao}" style="display:none" onclick="cycleSep('${icao}'); event.stopPropagation();" title="IMC / VMC mode for mixed arrival/departure on one runway."></button>
         </div>
         <div class="wind-line"><span class="val">${st.windDir}°M/${st.effectiveWind}kt</span>${st.gustSpd > st.windSpd ? ` G${st.gustSpd}` : ''} ${st.configName ? '| ' + st.configName : ''}</div>
         <div class="rwy-grid">${cards}</div>
@@ -619,14 +619,14 @@ function showSepBtn(btn, sep, adIdents) {
     if (!adIdents.length) { btn.style.display = 'none'; return; }
     const rw = adIdents.join('/');
     btn.style.display = '';
-    btn.textContent = sep.mode === 'AUTO' ? 'SEP: 2 NM' : (sep.forced ? 'SEP: RWY→2 NM (IMC)' : 'SEP: RWY (TWR)');
+    btn.textContent = sep.mode === 'AUTO' ? 'IMC' : (sep.forced ? 'VMC→IMC' : 'VMC');
     btn.className = 'sep-btn' + (sep.mode === 'AUTO' ? '' : ' ovr');
     btn.disabled = sep.mode === 'AUTO' && !sep.vmc;
-    btn.title = `Separation on mixed runway ${rw}. ` + (sep.mode === 'AUTO'
-        ? (sep.vmc ? 'Default: IMC spacing — departure rolling before the arrival is 2 NM final. Click to let the tower apply runway separation (one aircraft on the runway), VMC only.'
-                   : 'IMC spacing — departure rolling before the arrival is 2 NM final. Tower runway separation is only accepted in VMC.')
-        : (sep.forced ? 'Tower runway separation is set, but the field is IMC, so 2 NM spacing applies until VMC returns. Click to go back to 2 NM.'
-                      : 'Tower runway separation — one aircraft on the runway (VMC only). Click to go back to 2 NM spacing.'));
+    btn.title = `Mixed runway ${rw}. ` + (sep.mode === 'AUTO'
+        ? (sep.vmc ? 'IMC mode (default): IFR departure before arrival, the arrival at least 2 NM from the threshold (MATS 2.13 TWR). Click for VMC mode: tower runway separation, one aircraft on the runway.'
+                   : 'IMC mode: IFR departure before arrival, the arrival at least 2 NM from the threshold (MATS 2.13 TWR). VMC mode is only accepted in VMC.')
+        : (sep.forced ? 'VMC mode is set, but the field is IMC, so IMC mode applies until VMC returns. Click to go back to IMC mode.'
+                      : 'VMC mode: tower runway separation, one aircraft on the runway. Click to go back to IMC mode.'));
 }
 
 function saveUiState() {
@@ -866,7 +866,7 @@ async function computeRates(icao) {
         const dep1 = Math.round(depBase * windFactor);
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
-        details.push(`${sep.rule === 'IFR' ? 'IFR (dep rolling by 2 NM)' : 'TWR rwy sep (one on rwy)'}${sep.forced ? ' — OVR set but IMC: IFR applies' : ''}`);
+        details.push(`${sep.rule === 'IFR' ? 'IMC mode (2 NM)' : 'VMC mode (rwy sep)'}${sep.forced ? ' — VMC set but field IMC' : ''}`);
         details.push(`cycle ${Math.round(tRule)}s${p.isDefault ? ' (default)' : ''} → ${modelRate}/hr model`);
         if (declaredArr !== null) details.push(`declared ${declaredArr}/${declaredDep} = IFR`);
         if (windFactor < 1) details.push(`wind ×${windFactor.toFixed(2)}`);
@@ -891,7 +891,7 @@ async function computeRates(icao) {
         return;
     }
     if (adIdents.length) {
-        details.push(`${adIdents.join(',')} mixed: ${sep.rule === 'IFR' ? '2 NM' : 'TWR rwy sep'}${sep.forced ? ' (IMC)' : ''}${adGain ? ` +${adGain}` : ''}`);
+        details.push(`${adIdents.join(',')} mixed: ${sep.rule === 'IFR' ? 'IMC mode' : 'VMC mode'}${sep.forced ? ' (field IMC)' : ''}${adGain ? ` +${adGain}` : ''}`);
     }
 
     // ADR: the declared rate whenever a configuration is selected (auto or
