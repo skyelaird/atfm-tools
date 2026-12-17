@@ -196,7 +196,8 @@ const AIRPORTS = ['CYVR','CYYC','CYWG','CYYZ','CYOW','CYUL','CYHZ'];
 // Magnetic variation: Mag = True + MAG_VAR.
 // West variation → positive (add to true), East variation → negative (subtract).
 // Values from NOAA NCEI WMM calculator, epoch ~2025.
-const MAG_VAR = { CYVR: -16, CYYC: -14, CYWG: -3, CYYZ: 11, CYOW: 14, CYUL: 15, CYHZ: 18 };
+// NOAA WMM2025 at 2027.0, rounded; + = West. Same table as the CZQM Runway Advisor.
+const MAG_VAR = { CYVR: -15, CYYC: -13, CYWG: -3, CYYZ: 10, CYOW: 13, CYUL: 13, CYHZ: 16 };
 // METAR: /api/v1/metar - VATSIM (what vATIS broadcasts), AVWX backup server-side.
 // Same source and decoder as the CZQM Runway Advisor (v0.7.126).
 const PRECIP_CODES = ['RA','SN','DZ','TS','SH','FZ','GR','GS','PL','IC','UP'];

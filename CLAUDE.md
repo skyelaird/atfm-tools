@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.126 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.127 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -369,7 +369,8 @@ computes headwind/crosswind per runway, proposes optimal config.
 
 **Magnetic variation**: `Mag = True + MAG_VAR` where MAG_VAR is positive
 for West variation (eastern Canada) and negative for East variation
-(western Canada). Values from NOAA NCEI WMM, epoch ~2025. AVWX returns
+(western Canada). NOAA WMM2025 at 2027.0, rounded to the degree (v0.7.127),
+the same table as the CZQM Runway Advisor. AVWX returns
 true wind; runway headings in DB are magnetic.
 
 **Wind limits**: MAX_TAILWIND 5kt, MAX_XW_DRY 30kt (MATS), MAX_XW_WET 15kt.
