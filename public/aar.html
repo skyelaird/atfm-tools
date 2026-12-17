@@ -66,8 +66,9 @@
         .seg .btn { border-radius: 0; font-family: var(--mono); }
         .seg .btn:first-child { border-radius: 5px 0 0 5px; }
         .seg .btn:last-child { border-radius: 0 5px 5px 0; border-left: none; }
-        .seg .btn.on { background: var(--accent-dim); color: var(--text-bright); border-color: var(--accent); border-bottom-color: #11161c; }
-        .seg .btn.on.held { background: var(--warn-dim); border-color: var(--warn); }
+        .btn.on { background: var(--accent-dim); color: var(--text-bright); border-color: var(--accent); border-bottom-color: #11161c; }
+        .btn.on.held { background: var(--warn-dim); border-color: var(--warn); }
+        .btn.mono { font-family: var(--mono); }
 
         .wind-line { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.3rem; }
         .wind-line .val { color: var(--text-bright); font-family: var(--mono); font-weight: 600; }
@@ -256,6 +257,7 @@ function autoPropose(icao) {
             let best = null, bestScore = -999;
             for (const cfg of pool) {
                 if (cfg.requires) { if (cfg.requires.dry && st.wet) continue; if (cfg.requires.vmc && !vmc) continue; }
+                if (cfg.mode === 'lahso' && !lahsoInEffect(icao)) continue;   // ATC's choice
                 const arrRwy = st.runways[cfg.primary_arr]; if (!arrRwy || !arrRwy.avail) continue;
                 if (cfg.primary_dep !== cfg.primary_arr) { const d = st.runways[cfg.primary_dep]; if (!d || !d.avail) continue; }
                 const rate = cfg.declared_arr_rate || 0;
@@ -352,10 +354,20 @@ function renderCard(icao) {
     // LAHSO only available if the airport has LAHSO configs defined
     const aptCfgData = configsByApt[icao];
     const hasLahsoConfigs = (aptCfgData?.configs || []).some(c => c.mode === 'lahso');
-    const lahso = hasLahsoConfigs && !st.wet && (st.rules === 'VFR' || st.rules === 'MVFR');
+    const lahso = hasLahsoConfigs && lahsoWx(st);
     const lahsoReason = !lahso && hasLahsoConfigs
-        ? (st.wet && !(st.rules === 'VFR' || st.rules === 'MVFR') ? 'Requires VMC + dry runway'
-           : st.wet ? 'Requires dry runway' : 'Requires VMC') : '';
+        ? (st.wet && !(st.rules === 'VFR' || st.rules === 'MVFR') ? 'needs VMC and a dry runway'
+           : st.wet ? 'needs a dry runway' : 'needs VMC') : '';
+    const lahsoOn = !!lahsoMode[icao], lahsoHeld = lahsoOn && !lahso;
+    const lahsoTag = !hasLahsoConfigs ? ''
+        : lahso ? '<span class="badge badge-lahso" title="LAHSO conditions exist: VMC and dry. Running LAHSO is ATC\'s choice (LAHSO button).">LAHSO WX</span>'
+                : `<span class="badge badge-nolahso" title="No LAHSO conditions: ${lahsoReason}">LAHSO WX</span>`;
+    const lahsoBtn = !hasLahsoConfigs ? ''
+        : `<button class="btn mono${lahsoOn ? ' on' : ''}${lahsoHeld ? ' held' : ''}" ${(!lahso && !lahsoOn) ? 'disabled' : ''} title="${
+            lahsoHeld ? 'LAHSO is set but conditions no longer exist (' + lahsoReason + '): LAHSO configurations and rates are not used until they return. Click to turn off.'
+            : lahsoOn ? 'LAHSO in use: Auto config may pick LAHSO configurations and their declared rates apply. Click to turn off.'
+            : lahso ? 'Run LAHSO - ATC\'s choice. Lets Auto config pick LAHSO configurations; does not change the runways.'
+            : 'LAHSO ' + lahsoReason}" onclick="setLahso('${icao}', ${!lahsoOn}); event.stopPropagation();">LAHSO${lahsoHeld ? ' (WX)' : ''}</button>`;
 
     // Group into reciprocal pairs for 2-row display.
     // Uses global reciprocalIdent() — same physical strip.
@@ -413,9 +425,10 @@ function renderCard(icao) {
             <span class="apt-icao">${icao}</span>
             <span class="badge ${wxCls}">${st.rules}</span>
             <span class="badge ${st.wet ? 'badge-wet' : 'badge-dry'}">${st.wet ? 'WET' : 'DRY'}</span>
-            ${hasLahsoConfigs ? (lahso ? '<span class="badge badge-lahso" title="LAHSO available: VMC and dry">LAHSO</span>' : '<span class="badge badge-nolahso" title="No LAHSO: ' + lahsoReason + '">LAHSO</span>') : ''}
+            ${lahsoTag}
             <span class="apt-controls">
                 <span class="seg" id="sep-${icao}" style="display:none" title="Separation on a runway used for both arrivals and departures - ATC's choice. RWY SEP needs VMC."></span>
+                ${lahsoBtn}
                 <button class="btn" onclick="propose('${icao}')" title="Propose the best runway configuration for the current wind and weather">Auto config</button>
             </span>
         </div>
@@ -498,6 +511,7 @@ function matchDeclaredConfig(icao) {
     const cfgs = configsByApt[icao]?.configs || [];
     const active = Object.entries(st.runways).filter(([, r]) => r.role !== 'off');
     for (const cfg of cfgs) {
+        if (cfg.mode === 'lahso' && !lahsoInEffect(icao)) continue;   // LAHSO rates only when ATC runs LAHSO
         const want = Object.entries(cfg.runways || {});
         if (want.length !== active.length) continue;
         if (want.every(([id, info]) => st.runways[id] && st.runways[id].role === info.role)) return cfg;
@@ -585,6 +599,29 @@ const CYCLE_DEFAULTS = {
     ifr_nm: 2,          // IFR: departure rolling before the arrival is this close
 };
 const rwySepMode = uiStateInit.rwySepMode || {};  // icao -> 'IFR' (default) | 'RWY' (set by ATC, VMC only)
+// LAHSO, like RWY SEP, is ATC's choice. The weather only says whether LAHSO
+// conditions exist (VMC and dry - the LAHSO WX tag); the LAHSO button is what
+// lets Auto config pick a LAHSO configuration and lets its declared rates apply.
+// Turning it on or off never moves a runway.
+const lahsoMode = uiStateInit.lahsoMode || {};    // icao -> true when ATC runs LAHSO
+function lahsoWx(st) { return !!st && !st.wet && (st.rules === 'VFR' || st.rules === 'MVFR'); }
+function lahsoInEffect(icao) { return !!lahsoMode[icao] && lahsoWx(aptState[icao]); }
+function setLahso(icao, on) {
+    const st = aptState[icao]; if (!st) return;
+    if (on && !lahsoWx(st)) return;
+    if (on) lahsoMode[icao] = true; else delete lahsoMode[icao];
+    saveUiState();
+    // Same runways, re-read which declared configuration (and rates) applies.
+    if (Object.values(st.runways).some(r => r.role !== 'off')) {
+        const m = matchDeclaredConfig(icao);
+        if (m || st.selectedConfig) {
+            const manual = (st.configName || '').includes('(manual)');
+            st.selectedConfig = m;
+            st.configName = m ? m.label + (manual ? ' (manual)' : '') : 'Manual';
+        }
+    }
+    refreshCard(icao);
+}
 
 function cycleParams(icao, rwy) {
     const apt = configsByApt[icao] || {};
@@ -641,7 +678,7 @@ function showSepBtn(box, sep, adIdents, icao) {
 function saveUiState() {
     try {
         localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-            mitOpen, mitOverride, demandWindow, rwySepMode
+            mitOpen, mitOverride, demandWindow, rwySepMode, lahsoMode
         }));
     } catch (e) { /* quota / private mode: silently drop */ }
 }
