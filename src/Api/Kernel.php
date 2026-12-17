@@ -3680,6 +3680,35 @@ final class Kernel
             }
         });
 
+        // GET /api/v1/metar/{icao} — the one METAR source for the runway pages
+        // (AAR page and Runway Advisor): VATSIM, AVWX backup server-side.
+        // AVWX-shaped subset. Allow-Origin * : read-only, no cookies (v0.7.126).
+        $app->get('/api/v1/metar/{icao}', function ($req, $res, array $args) {
+            $d = (new \Atfm\Ingestion\MetarFeed())->get((string) $args['icao']);
+            $res = $d === null
+                ? self::json($res->withStatus(404), ['error' => 'no METAR'])
+                : self::json($res, $d);
+            return $res->withHeader('Access-Control-Allow-Origin', '*')
+                       ->withHeader('Cache-Control', 'public, max-age=30');
+        });
+
+        // /runway-advisor/ — the CZQM Runway Advisor, mirrored from the vACC
+        // repo (Ingestion\RunwayAdvisorMirror). v0.7.126.
+        $app->get('/runway-advisor', function ($req, $res) {
+            return $res->withStatus(301)->withHeader('Location', '/runway-advisor/');
+        });
+        $app->get('/runway-advisor/[{file}]', function ($req, $res, array $args) {
+            $name = (string) ($args['file'] ?? '') ?: 'index.html';
+            $f = (new \Atfm\Ingestion\RunwayAdvisorMirror())->get($name);
+            if ($f === null) {
+                $res->getBody()->write('Not found');
+                return $res->withStatus(404)->withHeader('Content-Type', 'text/plain');
+            }
+            $res->getBody()->write($f['body']);
+            return $res->withHeader('Content-Type', $f['type'])
+                       ->withHeader('Cache-Control', str_starts_with($f['type'], 'image/') ? 'public, max-age=86400' : 'no-cache');
+        });
+
         // GET /api/v1/active-config — the active setup for every airport, as the
         // AAR page last saved it. The page adopts it on load and on refresh, so
         // runways stay where ATC put them (v0.7.125).

@@ -197,7 +197,8 @@ const AIRPORTS = ['CYVR','CYYC','CYWG','CYYZ','CYOW','CYUL','CYHZ'];
 // West variation → positive (add to true), East variation → negative (subtract).
 // Values from NOAA NCEI WMM calculator, epoch ~2025.
 const MAG_VAR = { CYVR: -16, CYYC: -14, CYWG: -3, CYYZ: 11, CYOW: 14, CYUL: 15, CYHZ: 18 };
-const AVWX_TOKEN = 'vmtkb1D8Tuva2Jw2tXihWcKE3m2sfDJkySBZygVx82I';
+// METAR: /api/v1/metar - VATSIM (what vATIS broadcasts), AVWX backup server-side.
+// Same source and decoder as the CZQM Runway Advisor (v0.7.126).
 const PRECIP_CODES = ['RA','SN','DZ','TS','SH','FZ','GR','GS','PL','IC','UP'];
 const MAX_TAILWIND = 5;
 const MAX_XW_DRY = 30;
@@ -1062,7 +1063,7 @@ async function loadAll() {
     let savedSetup = {};
     try { savedSetup = await (await fetch('/api/v1/active-config')).json() || {}; } catch (e) { /* none: propose */ }
     const metars = await Promise.all(AIRPORTS.map(async icao => {
-        try { const r = await fetch(`https://avwx.rest/api/metar/${icao}?token=${AVWX_TOKEN}`); return { icao, data: await r.json() }; }
+        try { const r = await fetch(`/api/v1/metar/${icao}`); return { icao, data: r.ok ? await r.json() : null }; }
         catch (e) { return { icao, data: null }; }
     }));
     for (const { icao, data: m } of metars) {
