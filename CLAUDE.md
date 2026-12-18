@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.137 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.138 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -402,6 +402,8 @@ CYYZ and CYVR modes are real-world GTAA/YVR practice plus VATSIM observation —
 no Toronto/Vancouver vACC SOP yet. CYYZ: West triple (23 mixed, 24L arr, 24R
 dep), West dual (23 + 24R both mixed — what VATSIM towers ran 2026-12-17),
 West single 23, East mirrors, 15/33. Rates sanity-checked against FAA AC 150/5060-5, the FAA rules of thumb and ICAO SOIR (v0.7.133–134): triple 65/65 (24L/24R 306 m apart = one runway for wake, dependency ends at the threshold, so one 24R departure per 24L arrival gap + 23 mixed), dual 51/51 (23 and 24R ~3.3 km apart, independent). CYVR 08/26 46/30 is flagged (arrivals above, departures below the references) but unchanged. Achieved rates per mode: `mode_summary.py` in cyhz-rot-collector.
+
+**Fleet mix (v0.7.135–138)**: rates come from the fleet mix as leader/follower wake pairs (`src/Allocator/FleetMix.php`, `/api/v1/aar/calculate`). The mix is a **fixed per-airport fingerprint** (`_mix` in runway-configs.json: CYYZ, CYVR, CYUL, CYYC, where heavies are ~17–32 %), else a fixed generic domestic mix — **never next hour's demand: capacity is not modulated with demand** (Joel). Refresh deliberately with `bin/refresh-mix-param.py` and commit (`?source=hist&days=N` to compare). Arrivals-only runway = wake gaps; mixed runway = gaps stretched to the ROT cycle; departures-only = 60 s / 120 s behind H / 180 s behind J; `_close_pairs` = one departure per partner arrival gap. Wake comes from the filed ICAO aircraft field (`flights.wake_category`, set at ingest). Configs marked `declared_estimate` (CYYZ, CYVR: no vACC SOP) rank modes but don't cap the model; real declared rates still cap.
 
 **Measured ROT (v0.7.131)**: a runway end with `_cycle.<rwy>.measured: true` in
 `runway-configs.json` takes its single-runway A/D rate from the cycle
