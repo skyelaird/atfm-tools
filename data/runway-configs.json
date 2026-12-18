@@ -400,7 +400,8 @@
         "declared_arr_rate": 46,
         "declared_dep_rate": 30,
         "mode_group": "East",
-        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h"
+        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
+        "_rates_note": "Declared 46/30 kept pending data. Sanity check: one arrivals-only runway is 30/hr IFR, 40 VFR in FAA rules of thumb (the page's wake model gives 39); one departures-only runway 58-60/hr - so 30 departures looks low. 08L/08R are 5,700 ft apart (independent)."
       },
       {
         "name": "08R",
@@ -437,7 +438,8 @@
         "declared_arr_rate": 46,
         "declared_dep_rate": 30,
         "mode_group": "West",
-        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h"
+        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
+        "_rates_note": "Declared 46/30 kept pending data. Sanity check: one arrivals-only runway is 30/hr IFR, 40 VFR in FAA rules of thumb (the page's wake model gives 39); one departures-only runway 58-60/hr - so 30 departures looks low. 08L/08R are 5,700 ft apart (independent)."
       },
       {
         "name": "26L",
@@ -885,10 +887,11 @@
         },
         "primary_arr": "24L",
         "primary_dep": "24R",
-        "declared_arr_rate": 46,
-        "declared_dep_rate": 30,
+        "declared_arr_rate": 52,
+        "declared_dep_rate": 52,
         "mode_group": "West",
-        "source": "real-world: GTAA (torontopearson.com, runways) - 23 mixed, 24R departures, 24L arrivals; 24R preferred for departures"
+        "source": "real-world: GTAA (torontopearson.com, runways) - 23 mixed, 24R departures, 24L arrivals; 24R preferred for departures",
+        "_rates_note": "IFR. 23 (05) mixed at its measured cycle (ROT 65 s + 20 s + 2 NM) = 26 each way; the 24L/24R (06R/06L) pair is 1,000 ft apart, so its arrivals and departures are dependent and run like one mixed runway, ~26 each way. FAA rules of thumb (IFR mixed, one runway): 30+30. Was 46/30 to 2026-12-18."
       },
       {
         "name": "24-dual",
@@ -905,11 +908,11 @@
         },
         "primary_arr": "23",
         "primary_dep": "24R",
-        "declared_arr_rate": 46,
-        "declared_dep_rate": 40,
+        "declared_arr_rate": 51,
+        "declared_dep_rate": 51,
         "mode_group": "West",
         "source": "VATSIM observed 2026-12-17/18 (cyhz-rot-collector): all staffed tower hours ran 23 and 24R both mixed",
-        "_rates_note": "provisional: measured ROT 23 65 s / 24R 72 s gives ~25/hr each way per runway; departures off 23 and 24R are dependent, so capped at 46/40 until achieved rates are measured"
+        "_rates_note": "IFR. 23 and 24R are about 10,900 ft apart - independent - each mixed at its measured cycle (23: 26, 24R: 25 each way). FAA rules of thumb: 30+30 per mixed runway. Was 44/40 to 2026-12-18 (wrongly treated as dependent)."
       },
       {
         "name": "23",
@@ -947,10 +950,11 @@
         },
         "primary_arr": "06R",
         "primary_dep": "06L",
-        "declared_arr_rate": 46,
-        "declared_dep_rate": 30,
+        "declared_arr_rate": 52,
+        "declared_dep_rate": 52,
         "mode_group": "East",
-        "source": "real-world mirror of the west triple (same strips)"
+        "source": "real-world mirror of the west triple (same strips)",
+        "_rates_note": "IFR. 23 (05) mixed at its measured cycle (ROT 65 s + 20 s + 2 NM) = 26 each way; the 24L/24R (06R/06L) pair is 1,000 ft apart, so its arrivals and departures are dependent and run like one mixed runway, ~26 each way. FAA rules of thumb (IFR mixed, one runway): 30+30. Was 46/30 to 2026-12-18."
       },
       {
         "name": "06-dual",
@@ -967,11 +971,11 @@
         },
         "primary_arr": "05",
         "primary_dep": "06L",
-        "declared_arr_rate": 46,
-        "declared_dep_rate": 40,
+        "declared_arr_rate": 51,
+        "declared_dep_rate": 51,
         "mode_group": "East",
         "source": "mirror of the west dual",
-        "_rates_note": "provisional, as west dual"
+        "_rates_note": "IFR. 23 and 24R are about 10,900 ft apart - independent - each mixed at its measured cycle (23: 26, 24R: 25 each way). FAA rules of thumb: 30+30 per mixed runway. Was 44/40 to 2026-12-18 (wrongly treated as dependent)."
       },
       {
         "name": "05",
