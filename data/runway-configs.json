@@ -384,39 +384,77 @@
     "configs": [
       {
         "name": "08",
-        "label": "08 Direction",
+        "label": "East parallel - ARR 08L, DEP 08R",
         "runways": {
           "08L": {
-            "role": "D",
+            "role": "A",
             "hdg": 83
           },
           "08R": {
-            "role": "A",
+            "role": "D",
+            "hdg": 83
+          }
+        },
+        "primary_arr": "08L",
+        "primary_dep": "08R",
+        "declared_arr_rate": 46,
+        "declared_dep_rate": 30,
+        "mode_group": "East",
+        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h"
+      },
+      {
+        "name": "08R",
+        "label": "East single - 08R (north closed)",
+        "runways": {
+          "08R": {
+            "role": "A/D",
             "hdg": 83
           }
         },
         "primary_arr": "08R",
-        "primary_dep": "08L",
-        "declared_arr_rate": 46,
-        "declared_dep_rate": 30
+        "primary_dep": "08R",
+        "declared_arr_rate": 26,
+        "declared_dep_rate": 26,
+        "mode": "single_interleaved",
+        "mode_group": "East",
+        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h"
       },
       {
         "name": "26",
-        "label": "26 Direction",
+        "label": "West parallel - ARR 26R, DEP 26L",
         "runways": {
-          "26L": {
+          "26R": {
             "role": "A",
             "hdg": 263
           },
-          "26R": {
+          "26L": {
             "role": "D",
             "hdg": 263
           }
         },
-        "primary_arr": "26L",
-        "primary_dep": "26R",
+        "primary_arr": "26R",
+        "primary_dep": "26L",
         "declared_arr_rate": 46,
-        "declared_dep_rate": 30
+        "declared_dep_rate": 30,
+        "mode_group": "West",
+        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h"
+      },
+      {
+        "name": "26L",
+        "label": "West single - 26L (north closed)",
+        "runways": {
+          "26L": {
+            "role": "A/D",
+            "hdg": 263
+          }
+        },
+        "primary_arr": "26L",
+        "primary_dep": "26L",
+        "declared_arr_rate": 26,
+        "declared_dep_rate": 26,
+        "mode": "single_interleaved",
+        "mode_group": "West",
+        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h"
       }
     ],
     "_crossings": [
@@ -440,7 +478,8 @@
           "26L"
         ]
       ]
-    ]
+    ],
+    "_modes_source": "Modes: real-world YVR practice; no Vancouver vACC SOP yet (2026-12-18). Earlier 08/26 configs had arrival and departure runways swapped."
   },
   "CYYC": {
     "calm_wind_config": "35",
@@ -828,30 +867,8 @@
     "calm_wind_config": "24",
     "configs": [
       {
-        "name": "06",
-        "label": "06 Direction",
-        "runways": {
-          "05": {
-            "role": "A/D",
-            "hdg": 57
-          },
-          "06L": {
-            "role": "D",
-            "hdg": 57
-          },
-          "06R": {
-            "role": "A",
-            "hdg": 57
-          }
-        },
-        "primary_arr": "06R",
-        "primary_dep": "06L",
-        "declared_arr_rate": 46,
-        "declared_dep_rate": 30
-      },
-      {
         "name": "24",
-        "label": "24 Direction",
+        "label": "West triple - ARR 24L+23, DEP 24R+23",
         "runways": {
           "23": {
             "role": "A/D",
@@ -869,11 +886,113 @@
         "primary_arr": "24L",
         "primary_dep": "24R",
         "declared_arr_rate": 46,
-        "declared_dep_rate": 30
+        "declared_dep_rate": 30,
+        "mode_group": "West",
+        "source": "real-world: GTAA (torontopearson.com, runways) - 23 mixed, 24R departures, 24L arrivals; 24R preferred for departures"
+      },
+      {
+        "name": "24-dual",
+        "label": "West dual - 23 and 24R both mixed",
+        "runways": {
+          "23": {
+            "role": "A/D",
+            "hdg": 237
+          },
+          "24R": {
+            "role": "A/D",
+            "hdg": 237
+          }
+        },
+        "primary_arr": "23",
+        "primary_dep": "24R",
+        "declared_arr_rate": 46,
+        "declared_dep_rate": 40,
+        "mode_group": "West",
+        "source": "VATSIM observed 2026-12-17/18 (cyhz-rot-collector): all staffed tower hours ran 23 and 24R both mixed",
+        "_rates_note": "provisional: measured ROT 23 65 s / 24R 72 s gives ~25/hr each way per runway; departures off 23 and 24R are dependent, so capped at 46/40 until achieved rates are measured"
+      },
+      {
+        "name": "23",
+        "label": "West single - 23",
+        "runways": {
+          "23": {
+            "role": "A/D",
+            "hdg": 237
+          }
+        },
+        "primary_arr": "23",
+        "primary_dep": "23",
+        "declared_arr_rate": 26,
+        "declared_dep_rate": 26,
+        "mode": "single_interleaved",
+        "mode_group": "West",
+        "source": "real-world night / low-traffic single runway (NAV CANADA AIC 10/21 single runway operation)"
+      },
+      {
+        "name": "06",
+        "label": "East triple - ARR 06R+05, DEP 06L+05",
+        "runways": {
+          "05": {
+            "role": "A/D",
+            "hdg": 57
+          },
+          "06L": {
+            "role": "D",
+            "hdg": 57
+          },
+          "06R": {
+            "role": "A",
+            "hdg": 57
+          }
+        },
+        "primary_arr": "06R",
+        "primary_dep": "06L",
+        "declared_arr_rate": 46,
+        "declared_dep_rate": 30,
+        "mode_group": "East",
+        "source": "real-world mirror of the west triple (same strips)"
+      },
+      {
+        "name": "06-dual",
+        "label": "East dual - 05 and 06L both mixed",
+        "runways": {
+          "05": {
+            "role": "A/D",
+            "hdg": 57
+          },
+          "06L": {
+            "role": "A/D",
+            "hdg": 57
+          }
+        },
+        "primary_arr": "05",
+        "primary_dep": "06L",
+        "declared_arr_rate": 46,
+        "declared_dep_rate": 40,
+        "mode_group": "East",
+        "source": "mirror of the west dual",
+        "_rates_note": "provisional, as west dual"
+      },
+      {
+        "name": "05",
+        "label": "East single - 05",
+        "runways": {
+          "05": {
+            "role": "A/D",
+            "hdg": 57
+          }
+        },
+        "primary_arr": "05",
+        "primary_dep": "05",
+        "declared_arr_rate": 26,
+        "declared_dep_rate": 26,
+        "mode": "single_interleaved",
+        "mode_group": "East",
+        "source": "real-world night / low-traffic single runway (NAV CANADA AIC 10/21)"
       },
       {
         "name": "15",
-        "label": "15 Direction",
+        "label": "South - ARR 15R, DEP 15L",
         "exceptional": true,
         "runways": {
           "15R": {
@@ -888,11 +1007,12 @@
         "primary_arr": "15R",
         "primary_dep": "15L",
         "declared_arr_rate": 44,
-        "declared_dep_rate": 30
+        "declared_dep_rate": 30,
+        "mode_group": "North/South"
       },
       {
         "name": "33",
-        "label": "33 Direction",
+        "label": "North - ARR 33L, DEP 33R",
         "exceptional": true,
         "runways": {
           "33L": {
@@ -907,7 +1027,8 @@
         "primary_arr": "33L",
         "primary_dep": "33R",
         "declared_arr_rate": 44,
-        "declared_dep_rate": 30
+        "declared_dep_rate": 30,
+        "mode_group": "North/South"
       }
     ],
     "_crossings": [
@@ -942,7 +1063,19 @@
         ]
       ]
     ],
-    "preferred": "24L"
+    "preferred": "24L",
+    "_modes_source": "Modes: real-world GTAA/NAV CANADA practice and VATSIM observation; no Toronto vACC SOP yet (2026-12-18).",
+    "_cycle": {
+      "_note": "arr_rot_s measured on VATSIM (cyhz-rot-collector, 2026-12-17/18, median threshold-to-clear, n=36 each). 24L n=15: not yet.",
+      "23": {
+        "arr_rot_s": 65,
+        "measured": true
+      },
+      "24R": {
+        "arr_rot_s": 72,
+        "measured": true
+      }
+    }
   },
   "CYYT": {
     "_cat": {

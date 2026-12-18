@@ -58,6 +58,14 @@
 
         /* Controls: raised buttons - border, bottom edge, hover and press states. */
         .apt-controls { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; }
+        .mode-bar { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: center; margin: 0.15rem 0 0.4rem; }
+        .mode-grp { display: inline-flex; align-items: center; gap: 0.3rem; }
+        .mode-grp-l { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+        .btn.mode { font-size: 0.68rem; padding: 0.15rem 0.45rem; white-space: nowrap; }
+        .mode-bar .seg { flex-wrap: wrap; }
+        .btn.mode.bad:not(.on) { color: var(--text-dim); text-decoration: line-through; }
+        .btn.mode.bad.on { background: var(--warn-dim); border-color: var(--warn); }
+        .btn.mode:disabled { opacity: 1; cursor: default; }
         .btn { font-size: 0.7rem; font-weight: 600; color: var(--text-bright); background: var(--bg-elev-hi);
                border: 1px solid #3d4858; border-bottom: 2px solid #11161c; border-radius: 5px;
                padding: 0.2rem 0.6rem; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.45); }
@@ -263,11 +271,11 @@ function rwyAvailable(hw, xwAbs, wet) {
     return xwAbs <= (wet ? MAX_XW_WET : MAX_XW_DRY);
 }
 
-function autoPropose(icao) {
-    const st = aptState[icao]; if (!st) return;
+// The mode the wind and weather favour, without applying it (v0.7.132).
+function suggestConfig(icao) {
+    const st = aptState[icao]; if (!st) return null;
     const aptCfg = configsByApt[icao];
     const vmc = (st.rules === 'VFR' || st.rules === 'MVFR');
-    for (const r of Object.values(st.runways)) r.role = 'off';
     if (aptCfg && aptCfg.configs) {
         // Two-tier selection: try non-exceptional configs first. Exceptional
         // configs (e.g. CYYZ 15/33) only get picked if every non-exceptional
@@ -316,9 +324,69 @@ function autoPropose(icao) {
         };
         const preferred = aptCfg.configs.filter(c => !c.exceptional);
         const exceptional = aptCfg.configs.filter(c => c.exceptional);
-        const best = pick(preferred) || pick(exceptional);
-        if (best) { for (const [id, info] of Object.entries(best.runways)) { if (st.runways[id]) st.runways[id].role = info.role; } st.configName = best.label; st.selectedConfig = best; return; }
+        return pick(preferred) || pick(exceptional);
     }
+    return null;
+}
+
+function applyMode(icao, cfg) {
+    const st = aptState[icao];
+    for (const r of Object.values(st.runways)) r.role = 'off';
+    for (const [id, info] of Object.entries(cfg.runways)) { if (st.runways[id]) st.runways[id].role = info.role; }
+    st.configName = cfg.label; st.selectedConfig = cfg;
+}
+
+// Why a mode can't be used as things stand ('' = fine). ATC can still select it.
+function modeIssue(icao, cfg) {
+    const st = aptState[icao];
+    const vmc = (st.rules === 'VFR' || st.rules === 'MVFR');
+    if (cfg.requires?.dry && st.wet) return 'needs a dry runway';
+    if (cfg.requires?.vmc && !vmc) return 'needs VMC';
+    if (cfg.mode === 'lahso' && !lahsoInEffect(icao)) return 'LAHSO not in use';
+    const out = Object.keys(cfg.runways).filter(id => st.runways[id] && !st.runways[id].avail);
+    return out.length ? `${out.join(', ')} outside wind limits` : '';
+}
+
+// ATC selects a published mode as a unit.
+function setMode(icao, name) {
+    const cfg = (configsByApt[icao]?.configs || []).find(c => c.name === name);
+    if (!cfg) return;
+    applyMode(icao, cfg);
+    refreshCard(icao);
+}
+
+// Mode buttons: the airport's normal operating modes, grouped by flow.
+function modeBar(icao) {
+    const st = aptState[icao];
+    const cfgs = configsByApt[icao]?.configs || [];
+    if (cfgs.length < 2) return '';
+    const sug = suggestConfig(icao);
+    const cur = st.selectedConfig?.name;
+    const groups = [];
+    for (const c of cfgs) {
+        if (c.mode === 'lahso' && !lahsoMode[icao]) continue;
+        const g = c.mode_group || (c.exceptional ? 'Other' : '');
+        let grp = groups.find(x => x.g === g); if (!grp) groups.push(grp = { g, items: [] });
+        grp.items.push(c);
+    }
+    const btn = c => {
+        const issue = modeIssue(icao, c);
+        const short = c.short || c.label.split(' - ')[0].replace(/\s*\(.*?\)\s*/g, ' ').trim();
+        const tip = [c.label, issue ? 'NOT AVAILABLE: ' + issue : '', c.name === sug?.name ? 'Suggested for the current wind' : '',
+                     c.source ? 'Source: ' + c.source : '', c._rates_note || ''].filter(Boolean).join('\n');
+        return `<button class="btn mode${c.name === cur ? ' on' : ''}${issue ? ' bad' : ''}" title="${tip.replace(/"/g, '&quot;')}"
+                 onclick="setMode('${icao}', '${c.name}'); event.stopPropagation();">${short}${c.name === sug?.name ? ' ★' : ''}</button>`;
+    };
+    const custom = `<button class="btn mode${cur ? '' : ' on'}" disabled title="Runways set one by one (click a runway). Not a published mode.">Custom</button>`;
+    return `<div class="mode-bar">${groups.map(x => `<span class="mode-grp">${x.g ? `<span class="mode-grp-l">${x.g}</span>` : ''}<span class="seg">${x.items.map(btn).join('')}</span></span>`).join('')}${custom}</div>`;
+}
+
+function autoPropose(icao) {
+    const st = aptState[icao]; if (!st) return;
+    const aptCfg = configsByApt[icao];
+    for (const r of Object.values(st.runways)) r.role = 'off';
+    const best = suggestConfig(icao);
+    if (best) { applyMode(icao, best); return; }
     st.selectedConfig = null;
     const supplementary = new Set(aptCfg?._supplementary || []);
     let bestRwy = null, bestHw2 = -999;
@@ -463,9 +531,10 @@ function renderCard(icao) {
             <span class="apt-controls">
                 <span class="seg" id="sep-${icao}" style="display:none" title="Separation on a runway used for both arrivals and departures - ATC's choice. RWY SEP needs VMC."></span>
                 ${lahsoBtn}
-                <button class="btn" onclick="propose('${icao}')" title="Propose the best runway configuration for the current wind and weather">Auto config</button>
+                <button class="btn" onclick="propose('${icao}')" title="Apply the suggested mode (★) for the current wind and weather">Auto config</button>
             </span>
         </div>
+        ${modeBar(icao)}
         <div class="wind-line"><span class="val">${st.windDir}°M/${st.effectiveWind}kt</span>${st.gustSpd > st.windSpd ? ` G${st.gustSpd}` : ''} ${st.configName ? '| ' + st.configName : ''}</div>
         <div class="rwy-grid">${cards}</div>
         <div class="rate-box">

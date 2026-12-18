@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.131 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.132 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -392,6 +392,17 @@ button. A setup that falls outside wind limits stays and is flagged
 "ATC to review" — the page never moves a runway. Labels are flat tags,
 controls are raised buttons.
 
+**Operating modes (v0.7.132)**: each airport's configurations in
+`runway-configs.json` are shown as mode buttons, grouped by flow
+(`mode_group`), and ATC selects one as a unit. ★ marks the mode the wind
+favours (`suggestConfig`); a mode outside wind limits or its requirements is
+struck through but still selectable (ATC's call). Per-runway clicks give
+"Custom". Each mode carries `source` (and `_rates_note` when provisional).
+CYYZ and CYVR modes are real-world GTAA/YVR practice plus VATSIM observation —
+no Toronto/Vancouver vACC SOP yet. CYYZ: West triple (23 mixed, 24L arr, 24R
+dep), West dual (23 + 24R both mixed — what VATSIM towers ran 2026-12-17),
+West single 23, East mirrors, 15/33.
+
 **Measured ROT (v0.7.131)**: a runway end with `_cycle.<rwy>.measured: true` in
 `runway-configs.json` takes its single-runway A/D rate from the cycle
 (ROT + 20 s line-up + 2 NM at 140 kt, or + roll + margin under RWY SEP) instead
@@ -403,7 +414,7 @@ Other runways keep their declared rate until measured.
 - CYHZ: 14 has ILS (preferred arrival in IMC), 05/23 longer for heavy deps
 - CYOW: crossing runways 07/25 + 14/32 — dependent configs available
 - CYWG: crossing runways 18/36 + 13/31 — dependent + LAHSO configs
-- CYVR: north runway (08R/26L) normally arrivals, south (08L/26R) departures
+- CYVR: north runway 08L/26R mainly arrivals (closed 22-07 local), south runway 08R/26L departures and 24 h (real-world YVR). Configs before v0.7.132 had these swapped.
 
 ## OpLevel taxonomy (PERTI-compatible)
 
