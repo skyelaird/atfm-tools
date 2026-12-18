@@ -487,7 +487,27 @@
         ]
       ]
     ],
-    "_modes_source": "Modes: real-world YVR practice; no Vancouver vACC SOP yet (2026-12-18). Earlier 08/26 configs had arrival and departure runways swapped."
+    "_modes_source": "Modes: real-world YVR practice; no Vancouver vACC SOP yet (2026-12-18). Earlier 08/26 configs had arrival and departure runways swapped.",
+    "_mix": {
+      "arr": {
+        "M|C": 0.546,
+        "H|D": 0.306,
+        "M|B": 0.087,
+        "L|A": 0.045,
+        "J|D": 0.009
+      },
+      "dep": {
+        "M|C": 0.502,
+        "H|D": 0.337,
+        "M|B": 0.079,
+        "L|A": 0.04,
+        "J|D": 0.026,
+        "J|E": 0.011
+      },
+      "n_arr": 643,
+      "n_dep": 873,
+      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
+    }
   },
   "CYYC": {
     "calm_wind_config": "35",
@@ -580,7 +600,25 @@
           "17L"
         ]
       ]
-    ]
+    ],
+    "_mix": {
+      "arr": {
+        "M|C": 0.764,
+        "H|D": 0.164,
+        "M|B": 0.043,
+        "L|A": 0.021,
+        "H|E": 0.005
+      },
+      "dep": {
+        "M|C": 0.744,
+        "H|D": 0.151,
+        "M|B": 0.057,
+        "L|A": 0.037
+      },
+      "n_arr": 373,
+      "n_dep": 438,
+      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
+    }
   },
   "CYUL": {
     "calm_wind_config": "24",
@@ -643,7 +681,26 @@
           "24L"
         ]
       ]
-    ]
+    ],
+    "_mix": {
+      "arr": {
+        "M|C": 0.619,
+        "H|D": 0.275,
+        "M|B": 0.062,
+        "L|A": 0.025,
+        "J|E": 0.016
+      },
+      "dep": {
+        "M|C": 0.655,
+        "H|D": 0.235,
+        "M|B": 0.07,
+        "L|A": 0.022,
+        "J|E": 0.014
+      },
+      "n_arr": 680,
+      "n_dep": 1029,
+      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
+    }
   },
   "CYWG": {
     "calm_wind_config": "36",
@@ -1108,7 +1165,26 @@
         "06L"
       ]
     ],
-    "_close_pairs_note": "306 m (1,004 ft) apart: under the ICAO SOIR 760 m, one runway for wake; the dependency ends at the threshold, so the departure runway gets one departure per arrival gap on its partner."
+    "_close_pairs_note": "306 m (1,004 ft) apart: under the ICAO SOIR 760 m, one runway for wake; the dependency ends at the threshold, so the departure runway gets one departure per arrival gap on its partner.",
+    "_mix": {
+      "arr": {
+        "M|C": 0.614,
+        "H|D": 0.289,
+        "M|B": 0.061,
+        "J|E": 0.017,
+        "L|A": 0.016
+      },
+      "dep": {
+        "M|C": 0.588,
+        "H|D": 0.311,
+        "M|B": 0.062,
+        "J|E": 0.02,
+        "L|A": 0.014
+      },
+      "n_arr": 1592,
+      "n_dep": 2013,
+      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
+    }
   },
   "CYYT": {
     "_cat": {

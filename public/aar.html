@@ -758,7 +758,7 @@ function mixedRate(pairs, minGap) {
 function mixText(c) {
     const w = c.arr_mix?.wake_pct || {};
     const hj = Math.round((w.H || 0) + (w.J || 0));
-    const src = c.mix_source === 'parameter' ? 'mix parameter' : c.mix_source === 'hist' ? `mix ${c.mix_days} d` : `mix ${c.mix_source}`;
+    const src = c.mix_source === 'parameter' ? `${c.airport} mix` : c.mix_source === 'generic' ? 'generic mix' : c.mix_source === 'hist' ? `mix ${c.mix_days} d` : `mix ${c.mix_source}`;
     return `${src}: H ${Math.round(w.H || 0)}%${w.J ? ` J ${Math.round(w.J)}%` : ''}, MI ${c.arr_mix?.mix_index ?? '?'}`;
 }
 function effectiveSepRule(icao) {
@@ -962,7 +962,8 @@ async function computeRates(icao) {
     let achievableArr = 0, calmArr = 0, details = [];
     const arrRateByRwy = {};
     // Mix-aware rates (v0.7.135). /aar/calculate gives the airport's fleet mix -
-    // a historical parameter, not next hour's demand - as leader/follower pairs:
+    // its fingerprint where the mix matters, else a generic domestic mix; never
+    // next hour's demand - as leader/follower pairs:
     //   arrivals-only runway  one arrival per wake/radar gap (pairs at the wind)
     //   mixed runway (A/D)    each arrival pair stretched to at least the cycle
     //                         (ROT + line-up + 2 NM or roll + margin), one

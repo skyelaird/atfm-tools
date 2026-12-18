@@ -14,9 +14,12 @@ use DateTimeZone;
  * separation): the same runway gives a different rate with 5 % or 35 % heavies.
  * The mix is a per-airport parameter taken from history, not from the traffic
  * due in the next hour - capacity is not modulated with demand (Joel, 2026-12-18):
- *   _mix in data/runway-configs.json   the parameter, when set
+ *   _mix in data/runway-configs.json   the airport's fingerprint, set where the
+ *          mix matters (heavy share well above a domestic field's: CYYZ, CYVR,
+ *          CYUL, CYYC). bin/refresh-mix-param.py writes it from history.
+ *   GENERIC  a fixed domestic mix for every other airport
  *   hist   arrivals landed / departures airborne over the last N days (default 30),
- *          used when no _mix is set and to refresh it
+ *          only on request (?source=hist) - to refresh or compare a fingerprint
  *   manual wake shares given by the caller
  *
  * Wake is the letter the pilot filed (TYPE/W-EQUIP in the ICAO aircraft field),
@@ -29,6 +32,9 @@ use DateTimeZone;
  */
 final class FleetMix
 {
+    /** Fixed mix for airports without a fingerprint (about CYOW/CYWG, 30 d to 2026-12-18). */
+    public const GENERIC = ['M|C' => 0.78, 'H|D' => 0.12, 'M|B' => 0.06, 'L|A' => 0.04];
+
     private const SUPER = ['A388', 'A225'];
     private const HEAVY_EXTRA = ['B788', 'B78X', 'A332', 'A339', 'A338', 'A346', 'A345', 'B764', 'B762',
         'B77F', 'B744', 'B748', 'B74F', 'MD11', 'A306', 'A30B', 'A310', 'IL76', 'C17', 'A400', 'B703', 'DC10', 'KC10'];
@@ -108,7 +114,7 @@ final class FleetMix
         }
         $n = array_sum($counts);
         if ($n === 0) {
-            return ['buckets' => ['M|C' => 0.75, 'H|D' => 0.2, 'M|B' => 0.05], 'source' => 'generic', 'n' => 0, 'days' => null];
+            return ['buckets' => self::GENERIC, 'source' => 'generic', 'n' => 0, 'days' => null];
         }
         $b = [];
         foreach ($counts as $k => $c) $b[$k] = $c / $n;

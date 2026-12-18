@@ -3219,11 +3219,11 @@ final class Kernel
         //  AAR Calculator
         // ------------------------------------------------------------------
         $app->get('/api/v1/aar/calculate', function ($req, $res) {
-            // Mix-aware runway capacity inputs. The fleet mix is a per-airport
-            // parameter from history (_mix in runway-configs.json, else the last
-            // `days` days), never the traffic due next hour - capacity is not
-            // modulated with demand. See src/Allocator/FleetMix.php.
-            //   ?airport=CYYZ&headwind=10            the parameter (or history)
+            // Mix-aware runway capacity inputs. The fleet mix is a fixed per-airport
+            // fingerprint (_mix in runway-configs.json, where the mix matters) or a
+            // generic domestic mix - never the traffic due next hour: capacity is
+            // not modulated with demand. See src/Allocator/FleetMix.php.
+            //   ?airport=CYYZ&headwind=10            the fingerprint (or generic)
             //   &source=hist&days=30                 history, ignoring _mix (to refresh it)
             //   &mix[H]=30&mix[M]=70                 manual wake shares (L M H J),
             //                                        or approach categories (A-E)
@@ -3252,9 +3252,12 @@ final class Kernel
             if ($useParam) {
                 $am = ['buckets' => $param['arr'], 'source' => 'parameter', 'n' => $param['n_arr'] ?? null, 'days' => null];
                 $dm = ['buckets' => $param['dep'] ?? $param['arr'], 'source' => 'parameter', 'n' => $param['n_dep'] ?? null, 'days' => null];
-            } else {
+            } elseif ($manual || ($params['source'] ?? '') === 'hist') {
                 $am = $fm->mix($icao, 'arr', $days, $manual);
                 $dm = $fm->mix($icao, 'dep', $days, $manual);
+            } else {
+                // No fingerprint: the fixed domestic mix, not a rolling history.
+                $am = $dm = ['buckets' => \Atfm\Allocator\FleetMix::GENERIC, 'source' => 'generic', 'n' => null, 'days' => null];
             }
             $arrPairs = $fm->arrivalPairs($am['buckets'], $headwindKt);
             $calmPairs = $fm->arrivalPairs($am['buckets'], 0);
