@@ -416,6 +416,9 @@ final class VatsimIngestor
         // Update classification from flight plan
         $flight->aircraft_type  = $fp['aircraft_short'] ?? $flight->aircraft_type ?? null;
         $flight->aircraft_faa   = $fp['aircraft']       ?? $flight->aircraft_faa  ?? null;
+        if ($flight->aircraft_faa || $flight->aircraft_type) {
+            $flight->wake_category = \Atfm\Allocator\FleetMix::wakeOf($flight->aircraft_type, $flight->aircraft_faa);
+        }
         $flight->flight_rules   = $fp['flight_rules']   ?? $flight->flight_rules  ?? null;
         $flight->alt_icao       = strtoupper((string) ($fp['alternate'] ?? '')) ?: $flight->alt_icao;
         $flight->fp_route       = $fp['route']          ?? $flight->fp_route;

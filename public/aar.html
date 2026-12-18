@@ -748,6 +748,19 @@ function cycleSeconds(p, rule) {
     const twrProtect = p.to_roll_s + p.twr_margin_s;
     return p.arr_rot_s + p.lineup_s + (rule === 'IFR' ? ifrProtect : twrProtect);
 }
+// Rate from the fleet-mix pairs when every gap is at least minGap seconds.
+function mixedRate(pairs, minGap) {
+    if (!pairs || !pairs.length) return 3600 / minGap;
+    let e = 0, tp = 0;
+    for (const pr of pairs) { e += pr.p * Math.max(pr.gap_s, minGap); tp += pr.p; }
+    return e > 0 ? 3600 * tp / e : 3600 / minGap;
+}
+function mixText(c) {
+    const w = c.arr_mix?.wake_pct || {};
+    const hj = Math.round((w.H || 0) + (w.J || 0));
+    const src = c.mix_source === 'parameter' ? 'mix parameter' : c.mix_source === 'hist' ? `mix ${c.mix_days} d` : `mix ${c.mix_source}`;
+    return `${src}: H ${Math.round(w.H || 0)}%${w.J ? ` J ${Math.round(w.J)}%` : ''}, MI ${c.arr_mix?.mix_index ?? '?'}`;
+}
 function effectiveSepRule(icao) {
     // Mode is ATC's choice, not the weather's:
     //   IFR SEP (default): IFR departure before arrival on the same runway, arrival
@@ -948,33 +961,40 @@ async function computeRates(icao) {
 
     let achievableArr = 0, calmArr = 0, details = [];
     const arrRateByRwy = {};
-    // Mixed runways (A/D) in a multi-runway config: the SEP switch scales
-    // each A/D runway's share by its cycle ratio (2 NM vs tower runway sep).
-    // adGain = movements/hr gained by the A/D runways under the TWR rule,
-    // added to the declared figures, which are taken as the 2 NM figures.
+    // Mix-aware rates (v0.7.135). /aar/calculate gives the airport's fleet mix -
+    // a historical parameter, not next hour's demand - as leader/follower pairs:
+    //   arrivals-only runway  one arrival per wake/radar gap (pairs at the wind)
+    //   mixed runway (A/D)    each arrival pair stretched to at least the cycle
+    //                         (ROT + line-up + 2 NM or roll + margin), one
+    //                         departure per gap
+    //   departures-only       successive departures 60 s, 120 s behind a heavy
+    //                         (adr); a departure runway in a close pair with an
+    //                         arrival runway (_close_pairs: one runway for wake,
+    //                         dependency ends at the threshold) gets one
+    //                         departure per arrival gap
+    // adGain = movements/hr the A/D runways gain under the TWR rule.
     const sep = effectiveSepRule(icao);
     const adIdents = arrRwys.filter(([, r]) => r.role === 'A/D').map(([id]) => id);
     let adGain = 0;
+    let calc0 = null;
+    try { calc0 = await (await fetch(`/api/v1/aar/calculate?airport=${icao}&headwind=0`)).json(); } catch (e) {}
+    st.mix = calc0;
     for (const [ident, r] of arrRwys) {
         try {
-            // Fetch wind-adjusted and calm (zero headwind) rates in parallel
-            const [res, resCal] = await Promise.all([
-                fetch(`/api/v1/aar/calculate?airport=${icao}&headwind=${r.hw}`),
-                fetch(`/api/v1/aar/calculate?airport=${icao}&headwind=0`),
-            ]);
-            const d = await res.json();
-            const dCal = await resCal.json();
-            // Interleaved A/D single-runway loses ~40% of slots to deps (FAA
-            // Ch.10 §7: mixed ops reduce arrival capacity to give dep windows).
-            const adFactor = r.role === 'A/D' ? 0.6 : 1;
-            let sepRatio = 1;
+            const d = await (await fetch(`/api/v1/aar/calculate?airport=${icao}&headwind=${r.hw}`)).json();
+            const windFactor = calc0 && calc0.aar > 0 ? Math.min(1, d.aar / calc0.aar) : 1;
+            let rate, calmRate;
             if (r.role === 'A/D') {
                 const p = cycleParams(icao, ident);
-                sepRatio = cycleSeconds(p, 'IFR') / cycleSeconds(p, sep.rule);
+                const cyc = cycleSeconds(p, sep.rule);
+                calmRate = mixedRate(calc0.arr_pairs, cyc);
+                const ifrRate = mixedRate(calc0.arr_pairs, cycleSeconds(p, 'IFR'));
+                adGain += Math.round(calmRate) - Math.round(ifrRate);
+                rate = calmRate * windFactor;
+            } else {
+                rate = d.aar; calmRate = calc0.aar;
             }
-            const rate = Math.round(d.aar * adFactor * sepRatio);
-            const calmRate = Math.round(dCal.aar * adFactor * sepRatio);
-            adGain += calmRate - Math.round(dCal.aar * adFactor);
+            rate = Math.round(rate); calmRate = Math.round(calmRate);
             achievableArr += rate; calmArr += calmRate;
             arrRateByRwy[ident] = rate;
             details.push(`${ident}:${rate}A`);
@@ -1020,14 +1040,16 @@ async function computeRates(icao) {
         // its rate from the cycle itself; otherwise the declared rate is the IFR
         // figure and the separation rule scales it (v0.7.131).
         const measured = !!p.measured;
-        const arrBase = measured ? 3600 / tRule : (declaredArr !== null ? declaredArr * tIfr / tRule : modelRate);
-        const depBase = measured ? 3600 / tRule : (declaredDep !== null ? declaredDep * tIfr / tRule : modelRate);
+        const mixRate = calc0 ? mixedRate(calc0.arr_pairs, tRule) : 3600 / tRule;
+        const arrBase = measured ? mixRate : (declaredArr !== null ? declaredArr * tIfr / tRule : modelRate);
+        const depBase = measured ? mixRate : (declaredDep !== null ? declaredDep * tIfr / tRule : modelRate);
         const arr1 = Math.round(arrBase * windFactor);
         const dep1 = Math.round(depBase * windFactor);
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
         details.push(`${sep.rule === 'IFR' ? 'IFR SEP (2 NM)' : 'RWY SEP'}${sep.forced ? ' — RWY SEP set but field IMC' : ''}`);
-        details.push(`cycle ${Math.round(tRule)}s${p.isDefault ? ' (default)' : ''}${measured ? ` (ROT ${p.arr_rot_s}s measured)` : ''} → ${Math.round(3600 / tRule)}/hr${measured ? '' : ' model'}`);
+        details.push(`cycle ${Math.round(tRule)}s${p.isDefault ? ' (default)' : ''}${measured ? ` (ROT ${p.arr_rot_s}s measured)` : ''} → ${Math.round(measured ? mixRate : 3600 / tRule)}/hr${measured ? ' with mix' : ' model'}`);
+        if (calc0) details.push(mixText(calc0));
         if (declaredArr !== null && !measured) details.push(`declared ${declaredArr}/${declaredDep} = IFR`);
         if (windFactor < 1) details.push(`wind ×${windFactor.toFixed(2)}`);
         const calmSingle = Math.round(arrBase);
@@ -1054,27 +1076,27 @@ async function computeRates(icao) {
         details.push(`${adIdents.join(',')} mixed: ${sep.rule === 'IFR' ? 'IFR SEP' : 'RWY SEP'}${sep.forced ? ' (field IMC)' : ''}${adGain ? ` +${adGain}` : ''}`);
     }
 
-    // ADR: the declared rate whenever a configuration is selected (auto or
-    // a manual selection that matches one). Declared single-runway configs
-    // already give that runway's balanced mixed-mode capacity (RATES-
-    // VALIDATION §0: CYHZ 14/32 18/18, 05/23 22/22, ...).
-    //
-    // Fallback (no matching configuration): a dedicated departure runway
-    // gets 20/hr; an A/D runway alternates arrival-departure, so it gets
-    // one departure per arrival gap — ADR = that runway's arrival rate.
-    // The 0.6 factor above already opened those gaps. (Before v0.7.83 the
-    // fallback also took 40% of the time again and capped A/D at 12/hr,
-    // and it overrode declared single-runway configs, giving e.g. 22/12.)
+    // ADR from the model (see the arrival loop). A declared rate is the
+    // facility's published figure and caps the model; a rate marked
+    // declared_estimate (ours, no SOP yet) is shown but does not cap.
+    const capDecl = cfg && !cfg.declared_estimate;
+    const closePairs = configsByApt[icao]?._close_pairs || [];
     let totalDep = 0;
-    if (declaredDep !== null) {
-        totalDep = declaredDep + adGain;   // A/D alternates: one dep per arrival gained
-        for (const [ident, r] of depRwys) details.push(`${ident}:${r.role === 'A/D' ? 'mixed' : 'D'}`);
-    } else {
-        for (const [ident, r] of depRwys) {
-            const rate = r.role === 'D' ? 20 : (arrRateByRwy[ident] ?? 0);
-            totalDep += rate; details.push(`${ident}:${rate}D`);
+    for (const [ident, r] of depRwys) {
+        let rate;
+        if (r.role === 'A/D') {
+            rate = arrRateByRwy[ident] ?? 0;          // one departure per arrival gap
+            details.push(`${ident}:mixed`);
+        } else {
+            const pair = closePairs.find(pr => pr.includes(ident));
+            const partner = pair && pair.find(x => x !== ident && st.runways[x]?.role === 'A');
+            const adr = calc0?.adr || 20;
+            rate = partner ? Math.min(adr, arrRateByRwy[partner] ?? adr) : adr;
+            details.push(`${ident}:${rate}D${partner ? ` (close pair ${partner})` : ''}`);
         }
+        totalDep += rate;
     }
+    if (capDecl && declaredDep !== null) totalDep = Math.min(totalDep, declaredDep + adGain);
     // Crossing-runway dep penalty. Two deps on crossing strips can't both
     // launch independently — delivery drops to ~75% of independent sum.
     if (depCrossingActive) {
@@ -1086,7 +1108,8 @@ async function computeRates(icao) {
     // publish above their declared rate even if wx supports more.
     // Cap calm rate by declared — physics doesn't know about ROT/exit geometry,
     // so wake-sep calm can exceed what the runway actually supports.
-    const declaredArrSep = declaredArr !== null ? declaredArr + adGain : null;
+    const declaredArrSep = (capDecl && declaredArr !== null) ? declaredArr + adGain : null;
+    if (calc0) details.push(mixText(calc0));
     const calmCapped = (declaredArrSep !== null) ? Math.min(declaredArrSep, calmArr) : calmArr;
     const opArr = (declaredArrSep !== null) ? Math.min(declaredArrSep, achievableArr) : achievableArr;
     const aarCell = document.getElementById(`aar-${icao}`);

@@ -401,7 +401,8 @@
         "declared_dep_rate": 30,
         "mode_group": "East",
         "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
-        "_rates_note": "Declared 46/30 kept pending data. Sanity check: one arrivals-only runway is 30/hr IFR, 40 VFR in FAA rules of thumb (the page's wake model gives 39); one departures-only runway 58-60/hr - so 30 departures looks low. 08L/08R are 5,700 ft apart (independent)."
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. 08L/08R are 5,700 ft apart - independent. ",
+        "declared_estimate": true
       },
       {
         "name": "08R",
@@ -418,7 +419,9 @@
         "declared_dep_rate": 26,
         "mode": "single_interleaved",
         "mode_group": "East",
-        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h"
+        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
+        "declared_estimate": true,
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. "
       },
       {
         "name": "26",
@@ -439,7 +442,8 @@
         "declared_dep_rate": 30,
         "mode_group": "West",
         "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
-        "_rates_note": "Declared 46/30 kept pending data. Sanity check: one arrivals-only runway is 30/hr IFR, 40 VFR in FAA rules of thumb (the page's wake model gives 39); one departures-only runway 58-60/hr - so 30 departures looks low. 08L/08R are 5,700 ft apart (independent)."
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. 08L/08R are 5,700 ft apart - independent. ",
+        "declared_estimate": true
       },
       {
         "name": "26L",
@@ -456,7 +460,9 @@
         "declared_dep_rate": 26,
         "mode": "single_interleaved",
         "mode_group": "West",
-        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h"
+        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
+        "declared_estimate": true,
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. "
       }
     ],
     "_crossings": [
@@ -891,7 +897,8 @@
         "declared_dep_rate": 65,
         "mode_group": "West",
         "source": "real-world: GTAA (torontopearson.com, runways) - 23 mixed, 24R departures, 24L arrivals; 24R preferred for departures",
-        "_rates_note": "IFR. 24L/24R are 306 m (1,004 ft) apart: below the 760 m ICAO SOIR (Doc 9643) minimum for segregated parallel ops and far short of the stagger that would reduce it, so the pair is one runway for wake and the dependency ends at the threshold - a 24R departure rolls as the 24L arrival crosses the threshold. One departure per arrival gap: ~39 each way at the CYYZ wake mix (91 s, page wake model). Plus 23 mixed at its measured cycle, 26 each way. Heavy departures off 24R (2 min) will take some off. Was 46/30 to 2026-12-18, then 52/52 (pair as one mixed runway, ROT in the cycle)."
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. 24L/24R (06R/06L) close pair: see _close_pairs_note. ",
+        "declared_estimate": true
       },
       {
         "name": "24-dual",
@@ -912,7 +919,8 @@
         "declared_dep_rate": 51,
         "mode_group": "West",
         "source": "VATSIM observed 2026-12-17/18 (cyhz-rot-collector): all staffed tower hours ran 23 and 24R both mixed",
-        "_rates_note": "IFR. 23 and 24R are about 10,900 ft apart - independent - each mixed at its measured cycle (23: 26, 24R: 25 each way). FAA rules of thumb: 30+30 per mixed runway. Was 44/40 to 2026-12-18 (wrongly treated as dependent)."
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. ",
+        "declared_estimate": true
       },
       {
         "name": "23",
@@ -929,7 +937,9 @@
         "declared_dep_rate": 26,
         "mode": "single_interleaved",
         "mode_group": "West",
-        "source": "real-world night / low-traffic single runway (NAV CANADA AIC 10/21 single runway operation)"
+        "source": "real-world night / low-traffic single runway (NAV CANADA AIC 10/21 single runway operation)",
+        "declared_estimate": true,
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. "
       },
       {
         "name": "06",
@@ -954,7 +964,8 @@
         "declared_dep_rate": 65,
         "mode_group": "East",
         "source": "real-world mirror of the west triple (same strips)",
-        "_rates_note": "IFR. 06R/06L are 306 m (1,004 ft) apart: below the 760 m ICAO SOIR (Doc 9643) minimum for segregated parallel ops and far short of the stagger that would reduce it, so the pair is one runway for wake and the dependency ends at the threshold - a 06L departure rolls as the 06R arrival crosses the threshold. One departure per arrival gap: ~39 each way at the CYYZ wake mix (91 s, page wake model). Plus 05 mixed at its measured cycle, 26 each way. Heavy departures off 06L (2 min) will take some off. Was 46/30 to 2026-12-18, then 52/52 (pair as one mixed runway, ROT in the cycle)."
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. 24L/24R (06R/06L) close pair: see _close_pairs_note. ",
+        "declared_estimate": true
       },
       {
         "name": "06-dual",
@@ -975,7 +986,8 @@
         "declared_dep_rate": 51,
         "mode_group": "East",
         "source": "mirror of the west dual",
-        "_rates_note": "IFR. 23 and 24R are about 10,900 ft apart - independent - each mixed at its measured cycle (23: 26, 24R: 25 each way). FAA rules of thumb: 30+30 per mixed runway. Was 44/40 to 2026-12-18 (wrongly treated as dependent)."
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. ",
+        "declared_estimate": true
       },
       {
         "name": "05",
@@ -992,7 +1004,9 @@
         "declared_dep_rate": 26,
         "mode": "single_interleaved",
         "mode_group": "East",
-        "source": "real-world night / low-traffic single runway (NAV CANADA AIC 10/21)"
+        "source": "real-world night / low-traffic single runway (NAV CANADA AIC 10/21)",
+        "declared_estimate": true,
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. "
       },
       {
         "name": "15",
@@ -1012,7 +1026,9 @@
         "primary_dep": "15L",
         "declared_arr_rate": 44,
         "declared_dep_rate": 30,
-        "mode_group": "North/South"
+        "mode_group": "North/South",
+        "declared_estimate": true,
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. "
       },
       {
         "name": "33",
@@ -1032,7 +1048,9 @@
         "primary_dep": "33R",
         "declared_arr_rate": 44,
         "declared_dep_rate": 30,
-        "mode_group": "North/South"
+        "mode_group": "North/South",
+        "declared_estimate": true,
+        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. "
       }
     ],
     "_crossings": [
@@ -1079,7 +1097,18 @@
         "arr_rot_s": 72,
         "measured": true
       }
-    }
+    },
+    "_close_pairs": [
+      [
+        "24L",
+        "24R"
+      ],
+      [
+        "06R",
+        "06L"
+      ]
+    ],
+    "_close_pairs_note": "306 m (1,004 ft) apart: under the ICAO SOIR 760 m, one runway for wake; the dependency ends at the threshold, so the departure runway gets one departure per arrival gap on its partner."
   },
   "CYYT": {
     "_cat": {

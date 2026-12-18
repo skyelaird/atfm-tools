@@ -3219,140 +3219,78 @@ final class Kernel
         //  AAR Calculator
         // ------------------------------------------------------------------
         $app->get('/api/v1/aar/calculate', function ($req, $res) {
+            // Mix-aware runway capacity inputs. The fleet mix is a per-airport
+            // parameter from history (_mix in runway-configs.json, else the last
+            // `days` days), never the traffic due next hour - capacity is not
+            // modulated with demand. See src/Allocator/FleetMix.php.
+            //   ?airport=CYYZ&headwind=10            the parameter (or history)
+            //   &source=hist&days=30                 history, ignoring _mix (to refresh it)
+            //   &mix[H]=30&mix[M]=70                 manual wake shares (L M H J),
+            //                                        or approach categories (A-E)
             $params = $req->getQueryParams();
             $icao = strtoupper($params['airport'] ?? '');
             $headwindKt = (int) ($params['headwind'] ?? 0);
-
-            // Load approach category + wake separation data
-            $wakeData = json_decode(
-                file_get_contents(__DIR__ . '/../../data/wake-separation.json'),
-                true
-            );
+            $days = max(1, min(180, (int) ($params['days'] ?? 30)));
+            $fm = new \Atfm\Allocator\FleetMix(__DIR__ . '/../../data/wake-separation.json');
+            $wakeData = json_decode(file_get_contents(__DIR__ . '/../../data/wake-separation.json'), true);
             $appCats = $wakeData['approach_categories'];
-            $sepMatrix = $wakeData['separation_nm'];
 
-            // Build type → approach category mapping
-            $typeToAppCat = [];
-            foreach ($appCats as $cat => $info) {
-                foreach ($info['examples'] as $type) {
-                    $typeToAppCat[$type] = $cat;
+            $manual = null;
+            if (isset($params['mix']) && is_array($params['mix'])) {
+                $apToWake = [];
+                foreach ($appCats as $c => $i) $apToWake[$c] = $i['wake'];
+                $manual = [];
+                foreach ($params['mix'] as $k => $v) {
+                    $k = strtoupper((string) $k);
+                    $w = in_array($k, ['L', 'M', 'H', 'J'], true) ? $k : ($apToWake[$k] ?? null);
+                    if ($w) $manual[$w] = ($manual[$w] ?? 0) + (float) $v;
                 }
             }
-
-            // Build the mix from query params: mix[A]=5&mix[C]=60&mix[D]=30
-            $mixParam = $params['mix'] ?? null;
-            $mix = [];
-            $mixSource = 'default';
-
-            if ($mixParam && is_array($mixParam)) {
-                $total = array_sum($mixParam);
-                if ($total > 0) {
-                    foreach ($mixParam as $cat => $pct) {
-                        $mix[strtoupper($cat)] = (float) $pct / $total;
-                    }
-                    $mixSource = 'manual';
-                }
+            $cfgs = json_decode((string) file_get_contents(__DIR__ . '/../../data/runway-configs.json'), true);
+            $param = $cfgs[$icao]['_mix'] ?? null;
+            $useParam = !$manual && $param && ($params['source'] ?? '') !== 'hist';
+            if ($useParam) {
+                $am = ['buckets' => $param['arr'], 'source' => 'parameter', 'n' => $param['n_arr'] ?? null, 'days' => null];
+                $dm = ['buckets' => $param['dep'] ?? $param['arr'], 'source' => 'parameter', 'n' => $param['n_dep'] ?? null, 'days' => null];
+            } else {
+                $am = $fm->mix($icao, 'arr', $days, $manual);
+                $dm = $fm->mix($icao, 'dep', $days, $manual);
             }
+            $arrPairs = $fm->arrivalPairs($am['buckets'], $headwindKt);
+            $calmPairs = $fm->arrivalPairs($am['buckets'], 0);
+            $depPairs = $fm->departurePairs($dm['buckets']);
+            $aar = \Atfm\Allocator\FleetMix::rate($arrPairs);
+            $adr = \Atfm\Allocator\FleetMix::rate($depPairs);
 
-            // If no manual mix, compute from recent arrivals
-            if (empty($mix) && $icao) {
-                $since = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-7 days');
-                $typeCounts = Flight::where('ades', $icao)
-                    ->whereNotNull('aldt')
-                    ->where('aldt', '>=', $since->format('Y-m-d H:i:s'))
-                    ->whereNotNull('aircraft_type')
-                    ->selectRaw('aircraft_type, COUNT(*) as cnt')
-                    ->groupBy('aircraft_type')
-                    ->pluck('cnt', 'aircraft_type')
-                    ->toArray();
-
-                $catCounts = [];
-                foreach ($typeCounts as $type => $count) {
-                    $cat = $typeToAppCat[$type] ?? 'C';
-                    $catCounts[$cat] = ($catCounts[$cat] ?? 0) + $count;
-                }
-                $total = array_sum($catCounts);
-                if ($total > 0) {
-                    foreach ($catCounts as $cat => $count) {
-                        $mix[$cat] = $count / $total;
-                    }
-                    $mixSource = 'historical_7d';
-                }
-            }
-
-            // Fallback
-            if (empty($mix)) {
-                $mix = ['B' => 0.10, 'C' => 0.65, 'D' => 0.25];
-                $mixSource = 'generic';
-            }
-
-            // GS on final for each approach cat (Vat - headwind)
-            $gs = [];
-            foreach ($appCats as $cat => $info) {
-                $gs[$cat] = max($info['vat_kt'] - $headwindKt, 70);
-            }
-
-            // Weighted average inter-arrival gap in minutes.
-            // Separation comes from WAKE category (looked up via approach cat).
-            $activeCats = array_keys(array_filter($mix, fn($p) => $p > 0));
-
-            $avgGapMin = 0;
-            foreach ($activeCats as $leader) {
-                foreach ($activeCats as $follower) {
-                    $pairProb = ($mix[$leader] ?? 0) * ($mix[$follower] ?? 0);
-                    if ($pairProb <= 0) continue;
-                    $leaderWake = $appCats[$leader]['wake'] ?? 'M';
-                    $followerWake = $appCats[$follower]['wake'] ?? 'M';
-                    $sepNm = $sepMatrix[$leaderWake][$followerWake] ?? 3;
-                    $gapMin = ($sepNm / $gs[$follower]) * 60;
-                    $avgGapMin += $pairProb * $gapMin;
-                }
-            }
-            if ($avgGapMin <= 0) $avgGapMin = 2;
-            $aar = (int) round(60 / $avgGapMin);
-
-            // Calm wind AAR for comparison
-            $calmGapMin = 0;
-            foreach ($activeCats as $leader) {
-                foreach ($activeCats as $follower) {
-                    $pairProb = ($mix[$leader] ?? 0) * ($mix[$follower] ?? 0);
-                    if ($pairProb <= 0) continue;
-                    $leaderWake = $appCats[$leader]['wake'] ?? 'M';
-                    $followerWake = $appCats[$follower]['wake'] ?? 'M';
-                    $sepNm = $sepMatrix[$leaderWake][$followerWake] ?? 3;
-                    $calmGapMin += $pairProb * ($sepNm / $appCats[$follower]['vat_kt']) * 60;
-                }
-            }
-            $aarCalm = $calmGapMin > 0 ? (int) round(60 / $calmGapMin) : $aar;
-
-            // Per-category detail
+            // Approach-category shares, kept for older consumers.
+            $catPct = [];
+            foreach ($am['buckets'] as $k => $p) { $c = explode('|', $k)[1]; $catPct[$c] = ($catPct[$c] ?? 0) + $p; }
             $catDetail = [];
             foreach ($appCats as $cat => $info) {
                 $catDetail[] = [
-                    'cat'       => $cat,
-                    'label'     => $info['label'],
-                    'vat_kt'    => $info['vat_kt'],
-                    'gs_kt'     => $gs[$cat],
-                    'wake'      => $info['wake'],
-                    'mix_pct'   => round(($mix[$cat] ?? 0) * 100, 1),
-                    'examples'  => array_slice($info['examples'], 0, 4),
+                    'cat' => $cat, 'label' => $info['label'], 'vat_kt' => $info['vat_kt'],
+                    'gs_kt' => max($info['vat_kt'] - $headwindKt, 70), 'wake' => $info['wake'],
+                    'mix_pct' => round(($catPct[$cat] ?? 0) * 100, 1),
+                    'examples' => array_slice($info['examples'], 0, 4),
                 ];
             }
 
-            // CORS-enabled: public read-only rate lookup, consumed by
-            // external tools (e.g. CZQM-vACC RunwayAdvisor) so both
-            // systems display the same physics-derived AAR for the
-            // same (airport × wind) input. Allow-Origin: * is safe
-            // here — no cookies, no PII, no mutation.
             return self::json($res, [
                 'airport'        => $icao,
                 'headwind_kt'    => $headwindKt,
-                'aar'            => $aar,
-                'aar_calm'       => $aarCalm,
-                'avg_gap_sec'    => round($avgGapMin * 60),
-                'mix_source'     => $mixSource,
+                'aar'            => (int) round($aar),
+                'aar_calm'       => (int) round(\Atfm\Allocator\FleetMix::rate($calmPairs)),
+                'avg_gap_sec'    => $aar > 0 ? (int) round(3600 / $aar) : null,
+                'adr'            => (int) round($adr),
+                'mix_source'     => $am['source'],
+                'mix_n'          => $am['n'],
+                'mix_days'       => $am['days'],
+                'arr_mix'        => \Atfm\Allocator\FleetMix::summary($am['buckets']) + ['buckets' => $am['buckets']],
+                'dep_mix'        => \Atfm\Allocator\FleetMix::summary($dm['buckets']) + ['buckets' => $dm['buckets'], 'n' => $dm['n']],
+                'arr_pairs'      => $arrPairs,
+                'dep_pairs'      => $depPairs,
                 'categories'     => $catDetail,
-                'separation_nm'  => $sepMatrix,
+                'separation_nm'  => $wakeData['separation_nm'],
             ])->withHeader('Access-Control-Allow-Origin', '*')
               ->withHeader('Access-Control-Allow-Methods', 'GET')
               ->withHeader('Cache-Control', 'public, max-age=60');
