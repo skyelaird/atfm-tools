@@ -887,11 +887,11 @@
         },
         "primary_arr": "24L",
         "primary_dep": "24R",
-        "declared_arr_rate": 52,
-        "declared_dep_rate": 52,
+        "declared_arr_rate": 65,
+        "declared_dep_rate": 65,
         "mode_group": "West",
         "source": "real-world: GTAA (torontopearson.com, runways) - 23 mixed, 24R departures, 24L arrivals; 24R preferred for departures",
-        "_rates_note": "IFR. 23 (05) mixed at its measured cycle (ROT 65 s + 20 s + 2 NM) = 26 each way; the 24L/24R (06R/06L) pair is 1,000 ft apart, so its arrivals and departures are dependent and run like one mixed runway, ~26 each way. FAA rules of thumb (IFR mixed, one runway): 30+30. Was 46/30 to 2026-12-18."
+        "_rates_note": "IFR. 24L/24R are 306 m (1,004 ft) apart: below the 760 m ICAO SOIR (Doc 9643) minimum for segregated parallel ops and far short of the stagger that would reduce it, so the pair is one runway for wake and the dependency ends at the threshold - a 24R departure rolls as the 24L arrival crosses the threshold. One departure per arrival gap: ~39 each way at the CYYZ wake mix (91 s, page wake model). Plus 23 mixed at its measured cycle, 26 each way. Heavy departures off 24R (2 min) will take some off. Was 46/30 to 2026-12-18, then 52/52 (pair as one mixed runway, ROT in the cycle)."
       },
       {
         "name": "24-dual",
@@ -950,11 +950,11 @@
         },
         "primary_arr": "06R",
         "primary_dep": "06L",
-        "declared_arr_rate": 52,
-        "declared_dep_rate": 52,
+        "declared_arr_rate": 65,
+        "declared_dep_rate": 65,
         "mode_group": "East",
         "source": "real-world mirror of the west triple (same strips)",
-        "_rates_note": "IFR. 23 (05) mixed at its measured cycle (ROT 65 s + 20 s + 2 NM) = 26 each way; the 24L/24R (06R/06L) pair is 1,000 ft apart, so its arrivals and departures are dependent and run like one mixed runway, ~26 each way. FAA rules of thumb (IFR mixed, one runway): 30+30. Was 46/30 to 2026-12-18."
+        "_rates_note": "IFR. 06R/06L are 306 m (1,004 ft) apart: below the 760 m ICAO SOIR (Doc 9643) minimum for segregated parallel ops and far short of the stagger that would reduce it, so the pair is one runway for wake and the dependency ends at the threshold - a 06L departure rolls as the 06R arrival crosses the threshold. One departure per arrival gap: ~39 each way at the CYYZ wake mix (91 s, page wake model). Plus 05 mixed at its measured cycle, 26 each way. Heavy departures off 06L (2 min) will take some off. Was 46/30 to 2026-12-18, then 52/52 (pair as one mixed runway, ROT in the cycle)."
       },
       {
         "name": "06-dual",
