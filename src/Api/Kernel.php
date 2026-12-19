@@ -3698,6 +3698,7 @@ final class Kernel
                     'runways' => $rw,
                     'sep'     => ($body['setup']['sep'] ?? 'IFR') === 'RWY' ? 'RWY' : 'IFR',
                     'lahso'   => (bool) ($body['setup']['lahso'] ?? false),
+                    'prof'    => in_array($body['setup']['prof'] ?? 'M', ['H', 'M', 'O'], true) ? $body['setup']['prof'] : 'M',
                     'manual'  => (bool) ($body['setup']['manual'] ?? false),
                 ];
             }
