@@ -133,8 +133,11 @@ final class FleetMix
     }
 
     /** Arrival leader→follower pairs: probability and time gap (s) at the given headwind. */
-    public function arrivalPairs(array $buckets, int $headwindKt): array
+    public function arrivalPairs(array $buckets, int $headwindKt, ?float $minNm = null): array
     {
+        // $minNm: the unit's minimum on final where wake doesn't set a larger
+        // figure (CZVR YVR TCU 5.1: 2.5 NM on a dedicated arrival runway).
+        // Replaces the 3 NM radar entries only; wake distances stand.
         $pairs = [];
         foreach ($buckets as $lk => $lp) {
             [$lw] = explode('|', $lk);
@@ -142,6 +145,7 @@ final class FleetMix
                 [$fw, $fc] = explode('|', $fk);
                 $gs = max(($this->appCats[$fc]['vat_kt'] ?? 135) - $headwindKt, 70);
                 $nm = $this->sepNm[$lw][$fw] ?? 3;
+                if ($minNm !== null && $nm == 3) $nm = $minNm;
                 $pairs[] = ['p' => round($lp * $fp, 5), 'gap_s' => round($nm / $gs * 3600, 1)];
             }
         }

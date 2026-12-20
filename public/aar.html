@@ -366,7 +366,9 @@ function suggestConfig(icao) {
             if (!inLimits(cfg)) continue;
             const hw = st.runways[cfg.primary_arr].hw;
             const isCalmCfg = aptCfg.calm_wind_config ? cfg.name === aptCfg.calm_wind_config : cfg.primary_arr === preferredId;
-            const calm = isCalmCfg ? (st.effectiveWind < 5 ? 100 : 0.2) : 0;   // calm: preferred runway; else a tie-break
+            // calm: under 5 kt (MATS), or up to _calm_max_kt where the unit says so (CZVR: 5 kt or less)
+            const calmWind = st.effectiveWind < 5 || (aptCfg._calm_max_kt != null && st.effectiveWind <= aptCfg._calm_max_kt);
+            const calm = isCalmCfg ? (calmWind ? 100 : 0.2) : 0;   // calm: preferred runway; else a tie-break
             const score = calm + hw * 0.5 + (cfg.declared_arr_rate || 0) * 0.01;
             if (score > bestScore) { bestScore = score; best = cfg; }
         }

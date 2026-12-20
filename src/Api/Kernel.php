@@ -3259,8 +3259,9 @@ final class Kernel
                 // No fingerprint: the fixed domestic mix, not a rolling history.
                 $am = $dm = ['buckets' => \Atfm\Allocator\FleetMix::GENERIC, 'source' => 'generic', 'n' => null, 'days' => null];
             }
-            $arrPairs = $fm->arrivalPairs($am['buckets'], $headwindKt);
-            $calmPairs = $fm->arrivalPairs($am['buckets'], 0);
+            $minNm = isset($cfgs[$icao]['_arr_min_nm']) ? (float) $cfgs[$icao]['_arr_min_nm'] : null;
+            $arrPairs = $fm->arrivalPairs($am['buckets'], $headwindKt, $minNm);
+            $calmPairs = $fm->arrivalPairs($am['buckets'], 0, $minNm);
             $depPairs = $fm->departurePairs($dm['buckets']);
             $aar = \Atfm\Allocator\FleetMix::rate($arrPairs);
             $adr = \Atfm\Allocator\FleetMix::rate($depPairs);

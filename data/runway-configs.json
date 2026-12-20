@@ -414,7 +414,7 @@
     "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYVR": {
-    "calm_wind_config": "08",
+    "calm_wind_config": "26",
     "_supplementary": [
       "13",
       "31"
@@ -438,8 +438,8 @@
         "declared_arr_rate": 46,
         "declared_dep_rate": 30,
         "mode_group": "East",
-        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
-        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. 08L/08R are 5,700 ft apart - independent. ",
+        "source": "CZVR YVR TWR SOP 6.1 (preferred arrival 08L/26R, departure 08R/26L)",
+        "_rates_note": "Rates from the model (fleet-mix parameter, 2.5 NM minimum on the arrival runway per CZVR TCU SOP 5.1, departures independent per TWR 6.6). declared_* are our estimates, references only.",
         "declared_estimate": true
       },
       {
@@ -457,9 +457,9 @@
         "declared_dep_rate": 26,
         "mode": "single_interleaved",
         "mode_group": "East",
-        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
+        "source": "CZVR YVR TWR SOP 6.1 (preferred arrival 08L/26R, departure 08R/26L)",
         "declared_estimate": true,
-        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. "
+        "_rates_note": "North runway closed: south runway mixed ops; CZVR SOP plans 5 MIT (TCU 5.1) for one departure per arrival. Rates from the cycle model; declared_* are references only."
       },
       {
         "name": "26",
@@ -479,8 +479,8 @@
         "declared_arr_rate": 46,
         "declared_dep_rate": 30,
         "mode_group": "West",
-        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
-        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. 08L/08R are 5,700 ft apart - independent. ",
+        "source": "CZVR YVR TWR SOP 6.1 (preferred arrival 08L/26R, departure 08R/26L)",
+        "_rates_note": "Rates from the model (fleet-mix parameter, 2.5 NM minimum on the arrival runway per CZVR TCU SOP 5.1, departures independent per TWR 6.6). declared_* are our estimates, references only.",
         "declared_estimate": true
       },
       {
@@ -498,9 +498,9 @@
         "declared_dep_rate": 26,
         "mode": "single_interleaved",
         "mode_group": "West",
-        "source": "real-world: YVR - north runway (08L/26R) mainly arrivals and closed 22-07 local; south runway (08R/26L) in use 24 h",
+        "source": "CZVR YVR TWR SOP 6.1 (preferred arrival 08L/26R, departure 08R/26L)",
         "declared_estimate": true,
-        "_rates_note": "Rates come from the model (fleet-mix parameter, measured ROT where we have it): no vACC SOP figure yet, so declared_arr_rate/declared_dep_rate are our estimates - used to rank modes, never as a cap. "
+        "_rates_note": "North runway closed: south runway mixed ops; CZVR SOP plans 5 MIT (TCU 5.1) for one departure per arrival. Rates from the cycle model; declared_* are references only."
       }
     ],
     "_crossings": [
@@ -525,7 +525,7 @@
         ]
       ]
     ],
-    "_modes_source": "Modes: real-world YVR practice; no Vancouver vACC SOP yet (2026-12-18). Earlier 08/26 configs had arrival and departure runways swapped.",
+    "_modes_source": "Modes per CZVR vACC YVR TWR SOP (rev 2.2, 2024-12-30) and YVR TCU SOP: preferred arrival 08L/26R, departure 08R/26L; calm wind (5 kt or less) 26R arrivals / 26L departures (TWR 6.1); 13/31 only if the crosswind on the main runways exceeds 20 kt; dedicated arrival runway 2.5 NM minimum on final, mixed-ops runway 5 MIT and 160 kt to 4 DME so one departure goes between every arrival (TCU 5.1, TWR 4). Departures on 08R/26L are independent of 08L/26R arrivals when a radar controller is online (TWR 6.6) - assumed for planning; otherwise IFR/IFR operations are dependent (TWR 6.3).",
     "_mix": {
       "arr": {
         "M|C": 0.546,
@@ -564,7 +564,9 @@
         "26L": 487
       }
     },
-    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle.",
+    "_calm_max_kt": 5,
+    "_arr_min_nm": 2.5
   },
   "CYYC": {
     "calm_wind_config": "35",
