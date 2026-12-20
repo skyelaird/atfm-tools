@@ -110,6 +110,8 @@
         .role-badge-AD { background: var(--accent-dim); color: var(--accent); }
         .role-badge-off { background: var(--bg-elev-hi); color: var(--text-dim); }
 
+        .rwy-card .rwy-rsc { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin-top: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rwy-card .rwy-rsc.wet { color: var(--info); }
         .rwy-card .wind-comps { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; }
         .wind-comp {
             flex: 1 1 2.6rem; min-width: 0; display: flex; align-items: center; gap: 0.2rem;
@@ -267,6 +269,30 @@ function isWet(m) {
     return m.wx_codes.some(wx => PRECIP_CODES.some(p => (wx.repr || wx.value || '').toUpperCase().includes(p)));
 }
 
+// Runway condition reports (NAV CANADA RSC NOTAMs, public/rsc/<ICAO>.json from
+// bin/ingest-navcanada-notams.php). A current RSC decides whether that runway
+// is wet for the MATS limits (v0.7.148): RWYCC 6 in every third = dry, any
+// third 5 or lower = wet. Without a current RSC the METAR decides, as before.
+const MON = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
+function parseRsc(j) {
+    const out = {}; if (!j || !Array.isArray(j.runways)) return out;
+    const now = new Date();
+    for (const line of j.runways) {
+        const m = String(line).match(/^RSC (\d{2}[LCR]?) (\d)\/(\d)\/(\d)\s*(.*?)\.?\s*VALID (\w{3}) (\d{1,2}) \d{4} - (\w{3}) (\d{1,2}) (\d{2})(\d{2})/);
+        if (!m) continue;
+        const [, rwy, a, b, c, desc, , , mon2, d2, hh, mm] = m;
+        let validTo = new Date(Date.UTC(now.getUTCFullYear(), MON[mon2] ?? now.getUTCMonth(), +d2, +hh, +mm));
+        if (validTo - now > 180 * 864e5) validTo.setUTCFullYear(validTo.getUTCFullYear() - 1);   // Dec -> Jan wrap
+        if (validTo < now) continue;                                                          // expired
+        const codes = [+a, +b, +c];
+        out[rwy] = { codes, desc: desc.trim(), wet: Math.min(...codes) < 6, text: String(line), notam: j.notam || '' };
+    }
+    return out;
+}
+function rscShort(r) {
+    const d = r.desc.replace(/ PCT /g, '% ').replace(/\bAND\b/g, '+');
+    return `${r.codes.join('/')} ${d.length > 26 ? d.slice(0, 25) + '…' : d}`;
+}
 function rwyAvailable(hw, xwAbs, wet) {
     if (hw < -MAX_TAILWIND) return false;
     return xwAbs <= (wet ? MAX_XW_WET : MAX_XW_DRY);
@@ -347,8 +373,8 @@ function suggestConfig(icao) {
     const chosen = pick(qual.filter(c => !c.exceptional)) || pick(qual.filter(c => c.exceptional));
     if (chosen) return chosen;
     // 3. Least worst on wind.
-    const xwLimit = st.wet ? MAX_XW_WET : MAX_XW_DRY;
     const worst = (cfg) => { const r = st.runways[cfg.primary_arr];
+        const xwLimit = r.wet ? MAX_XW_WET : MAX_XW_DRY;
         return Math.max(0, -r.hw - MAX_TAILWIND) * 2 + Math.max(0, r.xwAbs - xwLimit); };
     let lw = null, lwScore = 1e9;
     for (const cfg of qual) {
@@ -429,8 +455,8 @@ function autoPropose(icao) {
     // airport over a few knots of extra crosswind — pick the "least worst"
     // runway. Score: minimize tailwind + crosswind excess over limits.
     // Skip supplementary/exceptional runways first, then fall back to any.
-    const xwLimit = st.wet ? MAX_XW_WET : MAX_XW_DRY;
     const scoreRwy = (r) => {
+        const xwLimit = r.wet ? MAX_XW_WET : MAX_XW_DRY;
         const tailwindExcess = Math.max(0, -r.hw - MAX_TAILWIND); // kt over 5kt tailwind
         const xwExcess = Math.max(0, r.xwAbs - xwLimit);          // kt over crosswind limit
         return tailwindExcess * 2 + xwExcess; // tailwind weighted 2x (worse for stopping)
@@ -546,6 +572,7 @@ function renderCard(icao) {
                 <div class="wind-comp ${hwClass(r.hw)}"><span class="arrow">${hwArrow}</span>${hwAbs}</div>
                 <div class="wind-comp ${xwClass(r.xwAbs)}"><span class="arrow">↔</span>${r.xwAbs}</div>
             </div>
+            ${r.rsc ? `<div class="rwy-rsc ${r.rsc.wet ? 'wet' : ''}" title="${r.rsc.text}">${rscShort(r.rsc)}</div>` : ''}
         </div>`;
     }
 
@@ -558,7 +585,7 @@ function renderCard(icao) {
         <div class="apt-header">
             <span class="apt-icao">${icao}</span>
             <span class="badge ${wxCls}">${st.rules}</span>
-            <span class="badge ${st.wet ? 'badge-wet' : 'badge-dry'}">${st.wet ? 'WET' : 'DRY'}</span>
+            <span class="badge ${st.wet ? 'badge-wet' : 'badge-dry'}" title="${st.wetSource === 'RSC' ? 'From the runway condition reports' + (st.rscNotam ? ' (NOTAM ' + st.rscNotam + ')' : '') + ' - per runway on each card' : 'From the METAR: no current runway condition report'}">${st.wet ? 'WET' : 'DRY'}${st.wetSource === 'RSC' ? ' (RSC)' : ''}</span>
             ${lahsoTag}
             <span class="apt-controls">
                 <span class="seg" id="sep-${icao}" style="display:none" title="Separation on a runway used for both arrivals and departures - ATC's choice. RWY SEP needs VMC."></span>
@@ -1274,15 +1301,18 @@ async function loadAll() {
     let savedSetup = {};
     try { savedSetup = await (await fetch('/api/v1/active-config')).json() || {}; } catch (e) { /* none: propose */ }
     const metars = await Promise.all(AIRPORTS.map(async icao => {
-        try { const r = await fetch(`/api/v1/metar/${icao}`); return { icao, data: r.ok ? await r.json() : null }; }
-        catch (e) { return { icao, data: null }; }
+        let data = null, rsc = {};
+        try { const r = await fetch(`/api/v1/metar/${icao}`); data = r.ok ? await r.json() : null; } catch (e) {}
+        try { const r = await fetch(`/rsc/${icao}.json`, { cache: 'no-cache' }); if (r.ok) rsc = parseRsc(await r.json()); } catch (e) {}
+        return { icao, data, rsc };
     }));
-    for (const { icao, data: m } of metars) {
+    for (const { icao, data: m, rsc } of metars) {
         if (!m) { aptState[icao] = null; continue; }
         const windDirTrue = parseInt(m.wind_direction?.value || 0), windSpd = parseInt(m.wind_speed?.value || 0);
         const windDir = (windDirTrue + (icao in MAG_VAR ? MAG_VAR[icao] : 18) + 360) % 360;
         const gustSpd = parseInt(m.wind_gust?.value || windSpd), effectiveWind = Math.max(windSpd, gustSpd);
-        const wet = isWet(m), rules = m.flight_rules || '?';
+        const metarWet = isWet(m), rules = m.flight_rules || '?';
+        const hasRsc = Object.keys(rsc).length > 0;
         // Ceiling in hundreds of ft — lowest BKN/OVC layer. VV (vertical
         // visibility / indefinite ceiling) counts too. Needed to pick
         // required approach CAT — not the AVWX rules classification
@@ -1304,14 +1334,17 @@ async function loadAll() {
         for (const t of (thresholdsByApt[icao] || thresholdsFromConfigs(icao))) {
             if (vfrOnly.has(t.ident)) continue;
             const wc = windComponents(windDir, effectiveWind, t.hdg), xwAbs = Math.abs(wc.crosswind);
+            const rr = rsc[t.ident] || null, wet = rr ? rr.wet : metarWet;
             const xwLimit = wet ? MAX_XW_WET : MAX_XW_DRY, avail = rwyAvailable(wc.headwind, xwAbs, wet);
             let unavailReason = '';
             if (!avail) { const rs = []; if (wc.headwind < -MAX_TAILWIND) rs.push(`TW ${Math.abs(wc.headwind)}kt (max ${MAX_TAILWIND})`); if (xwAbs > xwLimit) rs.push(`XW ${xwAbs}kt (max ${xwLimit}${wet?' wet':''})`); unavailReason = rs.join(', '); }
-            rwys[t.ident] = { hdg: t.hdg, hw: wc.headwind, xw: wc.crosswind, xwAbs, avail, unavailReason, role: 'off' };
+            rwys[t.ident] = { hdg: t.hdg, hw: wc.headwind, xw: wc.crosswind, xwAbs, avail, unavailReason, role: 'off', wet, rsc: rr };
         }
         const rvrFt = metarRvr(m.raw);
         const visSm = (m.visibility && m.visibility.value != null) ? parseFloat(m.visibility.value) : null;
-        aptState[icao] = { windDir, windSpd, gustSpd, effectiveWind, wet, rules, ceilingHundreds, rvrFt, visSm, runways: rwys, metar: m.raw || '', configName: '' };
+        // Airport-level WET tag: from the RSCs when there are any, else the METAR.
+        const wet = hasRsc ? Object.values(rwys).some(r => r.wet) : metarWet;
+        aptState[icao] = { windDir, windSpd, gustSpd, effectiveWind, wet, wetSource: hasRsc ? 'RSC' : 'METAR', rscNotam: Object.values(rsc)[0]?.notam || '', rules, ceilingHundreds, rvrFt, visSm, runways: rwys, metar: m.raw || '', configName: '' };
         if (!applySetup(icao, savedSetup[icao]?.setup) && !applySetup(icao, prevSetup[icao])) autoPropose(icao);
     }
     grid.innerHTML = '';
