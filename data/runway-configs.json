@@ -200,7 +200,26 @@
         "arr_rot_s": 90,
         "measured": true
       }
-    }
+    },
+    "_xing": {
+      "05": {
+        "14": 2998,
+        "32": 2998
+      },
+      "14": {
+        "05": 1156,
+        "23": 1156
+      },
+      "23": {
+        "14": 91,
+        "32": 91
+      },
+      "32": {
+        "05": 1187,
+        "23": 1187
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYOW": {
     "_vfr_only": [
@@ -373,7 +392,26 @@
           "32"
         ]
       ]
-    ]
+    ],
+    "_xing": {
+      "07": {
+        "14": 578,
+        "32": 578
+      },
+      "14": {
+        "07": 2054,
+        "25": 2054
+      },
+      "25": {
+        "14": 1855,
+        "32": 1855
+      },
+      "32": {
+        "07": 990,
+        "25": 990
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYVR": {
     "calm_wind_config": "08",
@@ -507,7 +545,26 @@
       "n_dep": 873,
       "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
     },
-    "_proficiency": "S"
+    "_proficiency": "S",
+    "_xing": {
+      "08R": {
+        "13": 1383,
+        "31": 1383
+      },
+      "13": {
+        "08R": 1735,
+        "26L": 1735
+      },
+      "26L": {
+        "13": 1899,
+        "31": 1899
+      },
+      "31": {
+        "08R": 487,
+        "26L": 487
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYYC": {
     "calm_wind_config": "35",
@@ -617,7 +674,26 @@
       "n_arr": 373,
       "n_dep": 438,
       "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
-    }
+    },
+    "_xing": {
+      "11": {
+        "17R": 1216,
+        "35L": 1216
+      },
+      "17R": {
+        "11": 1127,
+        "29": 1127
+      },
+      "29": {
+        "17R": 1216,
+        "35L": 1216
+      },
+      "35L": {
+        "11": 2734,
+        "29": 2734
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYUL": {
     "calm_wind_config": "24",
@@ -925,7 +1001,26 @@
           "36"
         ]
       ]
-    ]
+    ],
+    "_xing": {
+      "13": {
+        "18": 1351,
+        "36": 1351
+      },
+      "18": {
+        "13": 2361,
+        "31": 2361
+      },
+      "31": {
+        "18": 1296,
+        "36": 1296
+      },
+      "36": {
+        "13": 990,
+        "31": 990
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYYZ": {
     "calm_wind_config": "24",
@@ -1184,7 +1279,38 @@
       "n_dep": 2013,
       "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
     },
-    "_proficiency": "S"
+    "_proficiency": "S",
+    "_xing": {
+      "05": {
+        "15L": 2600,
+        "15R": 1534,
+        "33L": 1534,
+        "33R": 2600
+      },
+      "15L": {
+        "05": 351,
+        "23": 351
+      },
+      "15R": {
+        "05": 150,
+        "23": 150
+      },
+      "23": {
+        "15L": 536,
+        "15R": 1603,
+        "33L": 1603,
+        "33R": 536
+      },
+      "33L": {
+        "05": 2260,
+        "23": 2260
+      },
+      "33R": {
+        "05": 3016,
+        "23": 3016
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYYT": {
     "_cat": {
@@ -1259,7 +1385,26 @@
         "declared_arr_rate": 19,
         "declared_dep_rate": 19
       }
-    ]
+    ],
+    "_xing": {
+      "10": {
+        "34": 1602,
+        "16": 1602
+      },
+      "16": {
+        "10": 182,
+        "28": 182
+      },
+      "28": {
+        "34": 989,
+        "16": 989
+      },
+      "34": {
+        "10": 1945,
+        "28": 1945
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). Little Navmap MSFS 2024 DB, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYFC": {
     "_source": "CZQM Runway Advisor tables (v0.7.128)",
@@ -1324,7 +1469,26 @@
         "declared_arr_rate": 18,
         "declared_dep_rate": 18
       }
-    ]
+    ],
+    "_xing": {
+      "09": {
+        "15": 1847,
+        "33": 1847
+      },
+      "15": {
+        "09": 1034,
+        "27": 1034
+      },
+      "27": {
+        "15": 586,
+        "33": 586
+      },
+      "33": {
+        "09": 788,
+        "27": 788
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). Little Navmap MSFS 2024 DB, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYQM": {
     "_lahso": {
@@ -1442,7 +1606,26 @@
         }
       }
     ],
-    "calm_wind_config": "24"
+    "calm_wind_config": "24",
+    "_xing": {
+      "06": {
+        "29": 140,
+        "11": 140
+      },
+      "11": {
+        "24": 97,
+        "06": 97
+      },
+      "24": {
+        "29": 2913,
+        "11": 2913
+      },
+      "29": {
+        "24": 2343,
+        "06": 2343
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). Little Navmap MSFS 2024 DB, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYSJ": {
     "_source": "CZQM Runway Advisor tables (v0.7.128)",
@@ -1572,7 +1755,26 @@
         "declared_arr_rate": 20,
         "declared_dep_rate": 20
       }
-    ]
+    ],
+    "_xing": {
+      "03": {
+        "13": 3042,
+        "31": 3042
+      },
+      "13": {
+        "21": 1983,
+        "03": 1983
+      },
+      "21": {
+        "13": 69,
+        "31": 69
+      },
+      "31": {
+        "21": 727,
+        "03": 727
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). Little Navmap MSFS 2024 DB, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYZX": {
     "_source": "CZQM Runway Advisor tables (v0.7.128)",
@@ -1637,7 +1839,26 @@
         "declared_arr_rate": 18,
         "declared_dep_rate": 18
       }
-    ]
+    ],
+    "_xing": {
+      "08": {
+        "12": 333,
+        "30": 333
+      },
+      "12": {
+        "08": 275,
+        "26": 275
+      },
+      "26": {
+        "12": 2102,
+        "30": 2102
+      },
+      "30": {
+        "08": 2156,
+        "26": 2156
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). Little Navmap MSFS 2024 DB, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "CYYR": {
     "_source": "CZQM Runway Advisor tables (v0.7.128)",
@@ -1702,7 +1923,26 @@
         "declared_arr_rate": 20,
         "declared_dep_rate": 20
       }
-    ]
+    ],
+    "_xing": {
+      "08": {
+        "33": 3019,
+        "15": 3019
+      },
+      "15": {
+        "26": 2358,
+        "08": 2358
+      },
+      "26": {
+        "33": 341,
+        "15": 341
+      },
+      "33": {
+        "26": 566,
+        "08": 566
+      }
+    },
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). Little Navmap MSFS 2024 DB, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
   },
   "LFVP": {
     "_source": "CZQM Runway Advisor tables (v0.7.128)",

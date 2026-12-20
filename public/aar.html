@@ -826,6 +826,79 @@ function mixedRate(pairs, minGap) {
     for (const pr of pairs) { e += pr.p * Math.max(pr.gap_s, minGap); tp += pr.p; }
     return e > 0 ? 3600 * tp / e : 3600 / minGap;
 }
+// ---------- Intersecting runways (v0.7.157, MATS 2.13 TWR) ----------
+// "Separation on Intersecting Runways" is the rule in VMC ("don't collide at the
+// intersection", Joel):
+//   arrival before departure  the arrival has passed the intersection, taxied off,
+//                             or completed its landing roll short of it (taxi
+//                             speed, won't enter) before the departure starts rolling
+//   departure before arrival  the departure has passed the intersection (or turned)
+//                             before the arrival crosses the landing threshold
+//   successive arrivals       first passed / taxied off / stopped short before the
+//                             second crosses its threshold
+//   successive departures     first passed the intersection (or turned) before the
+//                             second starts rolling
+// IFR SEP adds "IFR Departures Before Arrivals: Intersecting Runways": the
+// departure crosses the intersection before the arrival is 2 NM from the threshold;
+// the take-off direction differs by 45 deg or more from the reciprocal of the
+// arrival's track. IFR arrivals on both runways are converging instrument
+// approaches - a unit directive and surveillance separation until one lands, so
+// one stream. LAHSO (arrival restricted from entering the other runway) lets the
+// two run independently. Geometry: _xing in runway-configs.json.
+const XING = { touchdown_m: 450, decel: 1.5, taxi_ms: 15, accel: 2.1, vr_ms: 77, climb_ms: 82 };
+// Seconds from crossing the threshold until the arrival no longer blocks an
+// intersection d m down the runway.
+function xArrClearS(d, gsKt, rotS) {
+    const v = Math.max(gsKt, 70) * 0.5144, X = XING;
+    const t0 = Math.min(d, X.touchdown_m) / v;
+    if (d <= X.touchdown_m) return Math.min(t0, rotS);
+    const rem = d - X.touchdown_m;
+    const dDec = (v * v - X.taxi_ms ** 2) / (2 * X.decel), tDec = (v - X.taxi_ms) / X.decel;
+    // reached taxi speed before the intersection: landing roll complete, holds short
+    const t = rem <= dDec ? t0 + (v - Math.sqrt(v * v - 2 * X.decel * rem)) / X.decel : t0 + tDec;
+    return Math.min(t, rotS);
+}
+// Seconds from brake release until a departure is past a point d m down the runway.
+function xDepPassS(d) {
+    const X = XING, dR = X.vr_ms ** 2 / (2 * X.accel);
+    return d <= dR ? Math.sqrt(2 * d / X.accel) : X.vr_ms / X.accel + (d - dR) / X.climb_ms;
+}
+function xDist(icao, from, to) {
+    const x = configsByApt[icao]?._xing?.[from];
+    return x && x[to] !== undefined ? x[to] : null;
+}
+// Arrivals on aR, departures on dR (crossing). Seconds per arrival-departure pair.
+function xingCycle(icao, aR, dR, rule, hw, hdgA, hdgD) {
+    const dA = xDist(icao, aR, dR), dD = xDist(icao, dR, aR);
+    if (dA === null || dD === null) return null;
+    const p = cycleParams(icao, aR);
+    const gs = Math.max(p.final_kt - Math.max(0, hw), 70);
+    const tA = xArrClearS(dA, gs, p.arr_rot_s), tD = xDepPassS(dD);
+    let gate = 0, warn = '';
+    if (rule === 'IFR') {
+        gate = p.ifr_nm / gs * 3600;
+        if (hdgA != null && hdgD != null) {
+            const off = Math.abs(((hdgD - (hdgA + 180)) % 360 + 540) % 360 - 180);
+            if (off < 45) warn = `${dR} departs ${Math.round(off)}° off ${aR}'s reciprocal (IFR needs 45°)`;
+        }
+    }
+    return { s: tA + p.lineup_s + tD + gate, tA, tD, gate, dA, dD, warn };
+}
+// Two crossing arrival runways, VMC: one each way per (clear X + clear Y).
+function xingDualArrS(icao, a, b, hwA, hwB) {
+    const dA = xDist(icao, a, b), dB = xDist(icao, b, a);
+    if (dA === null || dB === null) return null;
+    const pa = cycleParams(icao, a), pb = cycleParams(icao, b);
+    return xArrClearS(dA, pa.final_kt - Math.max(0, hwA), pa.arr_rot_s)
+         + xArrClearS(dB, pb.final_kt - Math.max(0, hwB), pb.arr_rot_s);
+}
+// Two crossing departure runways: one each way per (pass X + pass Y + 2 releases).
+function xingDualDepS(icao, a, b) {
+    const dA = xDist(icao, a, b), dB = xDist(icao, b, a);
+    if (dA === null || dB === null) return null;
+    return xDepPassS(dA) + xDepPassS(dB) + 2 * CYCLE_DEFAULTS.lineup_s;
+}
+
 function mixText(c) {
     const w = c.arr_mix?.wake_pct || {};
     const hj = Math.round((w.H || 0) + (w.J || 0));
@@ -1100,25 +1173,60 @@ async function computeRates(icao) {
         } catch (e) {}
     }
 
-    // Crossing-runway dependency penalty. When two active arrival (or A/D)
-    // runways are on physically crossing strips (e.g. CYYC 11:A + 17L:A
-    // pre-parallels era, CYWG 18:A + 13:A), they can't both operate at
-    // independent rates — intersections impose mandatory holds. Historical
-    // FAA/TC data: crossing-arr pairs deliver ~60% of independent sum.
-    // We detect any active arr-eligible pair in the airport's crossings
-    // list and apply a 0.6 multiplier once (not per-pair, to avoid
-    // over-penalising triples). Same treatment applied to dep sum below.
-    const crossings = configsByApt[icao]?._crossings || [];
-    const activeArrIdents = new Set(arrRwys.map(([id]) => id));
-    const activeDepIdents = new Set(depRwys.map(([id]) => id));
-    const arrCrossingActive = crossings.some(([a, b]) =>
-        activeArrIdents.has(a) && activeArrIdents.has(b));
-    const depCrossingActive = crossings.some(([a, b]) =>
-        activeDepIdents.has(a) && activeDepIdents.has(b));
-    if (arrCrossingActive) {
-        achievableArr = Math.round(achievableArr * 0.6);
-        calmArr = Math.round(calmArr * 0.6);
-        details.push('(-40% crossing dep)');
+    // Intersecting runways (v0.7.157): the MATS rules replace the old flat
+    // -40 % / -25 % factors (which never fired: _crossings held lists of ends).
+    const lahsoX = lahsoInEffect(icao);
+    const pureA = arrRwys.filter(([, r]) => r.role === 'A').map(([id]) => id);
+    const pureD = depRwys.filter(([, r]) => r.role === 'D').map(([id]) => id);
+    const depCapX = {}, xingIdents = [];
+    for (const a of pureA) for (const dR of pureD) {
+        if (xDist(icao, a, dR) === null) continue;
+        if (lahsoX) { details.push(`${a}×${dR}: LAHSO, independent`); continue; }
+        const ra = st.runways[a], rd = st.runways[dR];
+        const xc = xingCycle(icao, a, dR, sep.rule, ra.hw, ra.hdg, rd.hdg);
+        const xc0 = xingCycle(icao, a, dR, sep.rule, 0, ra.hdg, rd.hdg);
+        if (!xc) continue;
+        xingIdents.push(a, dR);
+        const rate = Math.round(mixedRate(pairsByRwy[a] || calc0?.arr_pairs, xc.s));
+        const rate0 = Math.round(mixedRate(calc0?.arr_pairs, xc0.s));
+        if (rate < (arrRateByRwy[a] ?? Infinity)) {
+            const k = details.indexOf(`${a}:${arrRateByRwy[a]}A`);
+            if (k >= 0) details[k] = `${a}:${rate}A (${arrRateByRwy[a]} without ${dR})`;
+            achievableArr += rate - arrRateByRwy[a]; arrRateByRwy[a] = rate;
+        }
+        if (rate0 < (arrCalmByRwy[a] ?? Infinity)) { calmArr += rate0 - arrCalmByRwy[a]; arrCalmByRwy[a] = rate0; }
+        // departures per arrival gap: the first after the cycle, then one per 60 s
+        // while each still passes the intersection before the next arrival's gate
+        const win = 3600 / arrRateByRwy[a] - xc.s;
+        const perGap = win > 0 ? Math.floor(win / 60) + 1 : 1;
+        depCapX[dR] = Math.min(depCapX[dR] ?? Infinity, Math.round(arrRateByRwy[a] * perGap));
+        details.push(`${a} arr × ${dR} dep: cycle ${Math.round(xc.s)}s (${a} clear of ${dR} ${Math.round(xc.tA)}s + ${CYCLE_DEFAULTS.lineup_s}s + ${dR} past ${Math.round(xc.tD)}s${xc.gate ? ` + 2 NM ${Math.round(xc.gate)}s` : ''}), ${perGap} dep per arrival gap${xc.warn ? ` ⚠ ${xc.warn}` : ''}`);
+    }
+    for (let i = 0; i < pureA.length; i++) for (let j = i + 1; j < pureA.length; j++) {
+        const a = pureA[i], b = pureA[j];
+        if (xDist(icao, a, b) === null) continue;
+        if (lahsoX) { details.push(`${a}×${b}: LAHSO, independent`); continue; }
+        const ownSum = arrRateByRwy[a] + arrRateByRwy[b], ownSum0 = arrCalmByRwy[a] + arrCalmByRwy[b];
+        let cap, cap0, why;
+        if (sep.rule === 'IFR') {
+            // converging instrument approaches: unit directive, one stream
+            cap = Math.max(arrRateByRwy[a], arrRateByRwy[b]); cap0 = Math.max(arrCalmByRwy[a], arrCalmByRwy[b]);
+            why = 'IFR: converging approaches, one stream';
+        } else {
+            const t = xingDualArrS(icao, a, b, st.runways[a].hw, st.runways[b].hw), t0 = xingDualArrS(icao, a, b, 0, 0);
+            cap = Math.round(7200 / t); cap0 = Math.round(7200 / t0);
+            why = `alternating ${Math.round(t / 2)}s`;
+        }
+        if (cap < ownSum) {
+            const k = cap / ownSum;
+            for (const x of [a, b]) { const n = Math.round(arrRateByRwy[x] * k); achievableArr += n - arrRateByRwy[x]; arrRateByRwy[x] = n; }
+        }
+        if (cap0 < ownSum0) {
+            const k = cap0 / ownSum0;
+            for (const x of [a, b]) { const n = Math.round(arrCalmByRwy[x] * k); calmArr += n - arrCalmByRwy[x]; arrCalmByRwy[x] = n; }
+        }
+        xingIdents.push(a, b);
+        details.push(`${a}×${b} arrivals: ${why} → ${Math.min(cap, ownSum)}/hr`);
     }
 
     // Single runway used for both: the cycle model sets the rates (v0.7.84).
@@ -1126,7 +1234,7 @@ async function computeRates(icao) {
     // it by the cycle ratio. With no declared rate, the model rate is used.
     // Wind still reduces it in proportion (achievable vs calm above).
     const sepBtn = document.getElementById(`sep-${icao}`);
-    showSepBtn(sepBtn, sep, adIdents, icao);
+    showSepBtn(sepBtn, sep, [...new Set([...adIdents, ...xingIdents])], icao);
     const singleAD = arrRwys.length === 1 && depRwys.length === 1
                      && arrRwys[0][0] === depRwys[0][0] && arrRwys[0][1].role === 'A/D';
     if (singleAD) {
@@ -1186,6 +1294,7 @@ async function computeRates(icao) {
     const capDecl = false;
     const closePairs = configsByApt[icao]?._close_pairs || [];
     let totalDep = 0;
+    const depRateById = {};
     for (const [ident, r] of depRwys) {
         let rate;
         if (r.role === 'A/D') {
@@ -1196,15 +1305,21 @@ async function computeRates(icao) {
             const partner = pair && pair.find(x => x !== ident && st.runways[x]?.role === 'A');
             const adr = calc0?.adr || 20;
             rate = partner ? Math.min(adr, arrRateByRwy[partner] ?? adr) : adr;
+            if (depCapX[ident] !== undefined) rate = Math.min(rate, depCapX[ident]);  // one per crossing arrival gap
             details.push(`${ident}:${rate}D${partner ? ` (close pair ${partner})` : ''}`);
         }
+        depRateById[ident] = rate;
         totalDep += rate;
     }
-    // Crossing-runway dep penalty. Two deps on crossing strips can't both
-    // launch independently — delivery drops to ~75% of independent sum.
-    if (depCrossingActive) {
-        totalDep = Math.round(totalDep * 0.75);
-        details.push('(-25% dep cross)');
+    // Two crossing departure runways: one each way per (pass + pass + 2 releases).
+    for (let i = 0; i < pureD.length; i++) for (let j = i + 1; j < pureD.length; j++) {
+        const a = pureD[i], b = pureD[j];
+        const t = xingDualDepS(icao, a, b);
+        if (t === null) continue;
+        const cap = Math.round(7200 / t);
+        const own = depRateById[a] + depRateById[b];
+        if (cap < own) { totalDep += cap - own; }
+        details.push(`${a}×${b} departures: alternating ${Math.round(t / 2)}s → ${Math.min(cap, own)}/hr`);
     }
 
     // Operational AAR = min(declared, achievable). FAA facilities never
