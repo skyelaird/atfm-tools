@@ -1103,9 +1103,10 @@ async function computeRates(icao) {
         const mixRate = calc0 ? mixedRate(calc0.arr_pairs, tRule) : 3600 / tRule;
         const arrBase = measured ? mixRate : (declaredArr !== null ? declaredArr * tIfr / tRule : modelRate);
         const depBase = measured ? mixRate : (declaredDep !== null ? declaredDep * tIfr / tRule : modelRate);
-        // Model rates get the proficiency factor; a facility's declared rate is
-        // already a practical figure and doesn't.
-        const pf = measured ? profFactor(icao) : 1;
+        // Every rate here is theory - model or declared (our declared figures are
+        // estimates or old advisor tables, not a facility's practical rate) - so
+        // the proficiency factor applies to all of them (v0.7.147).
+        const pf = profFactor(icao);
         const arr1 = Math.round(arrBase * windFactor * pf);
         const dep1 = Math.round(depBase * windFactor * pf);
         details.length = 0;
@@ -1173,16 +1174,18 @@ async function computeRates(icao) {
     // so wake-sep calm can exceed what the runway actually supports.
     const declaredArrSep = (capDecl && declaredArr !== null) ? declaredArr + adGain : null;
     if (calc0) details.push(mixText(calc0));
-    // Proficiency: the model is theory; planning rate = theory x factor. A
-    // facility's declared rate is practical already, so it caps after.
-    const pf = profFactor(icao);
-    const thArr = achievableArr, thDep = totalDep;
-    achievableArr = Math.round(achievableArr * pf); calmArr = Math.round(calmArr * pf);
-    totalDep = Math.round(totalDep * pf);
-    if (pf < 1) details.push(`theory ${thArr}/${thDep} × ${pf} ${PROF[profLevel(icao)].tip.split(' (')[0].toLowerCase()}`);
+    // Theory first: the model, capped by a declared rate where there is one.
+    // Then proficiency: planning rate = theory x factor, for every airport -
+    // a declared rate is a theoretical ceiling too (v0.7.147; before, the cap
+    // came after the factor and swallowed it, so the buttons did nothing).
     if (capDecl && declaredDep !== null) totalDep = Math.min(totalDep, declaredDep + adGain);
-    const calmCapped = (declaredArrSep !== null) ? Math.min(declaredArrSep, calmArr) : calmArr;
-    const opArr = (declaredArrSep !== null) ? Math.min(declaredArrSep, achievableArr) : achievableArr;
+    const thArr = (declaredArrSep !== null) ? Math.min(declaredArrSep, achievableArr) : achievableArr;
+    const thCalm = (declaredArrSep !== null) ? Math.min(declaredArrSep, calmArr) : calmArr;
+    const thDep = totalDep;
+    const pf = profFactor(icao);
+    const opArr = Math.round(thArr * pf), calmCapped = Math.round(thCalm * pf);
+    totalDep = Math.round(thDep * pf);
+    if (pf < 1) details.push(`theory ${thArr}/${thDep} × ${pf} ${PROF[profLevel(icao)].tip.split(' (')[0].toLowerCase()}`);
     const aarCell = document.getElementById(`aar-${icao}`);
     if (aarCell) {
         aarCell.textContent = `${opArr}/hr`;
