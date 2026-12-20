@@ -744,39 +744,123 @@
     "configs": [
       {
         "name": "24",
-        "label": "24 Direction",
+        "label": "West - ARR 24R, DEP 24L",
         "runways": {
-          "24L": {
+          "24R": {
             "role": "A",
             "hdg": 237
           },
-          "24R": {
+          "24L": {
             "role": "D",
             "hdg": 237
           }
         },
-        "primary_arr": "24L",
-        "primary_dep": "24R",
+        "primary_arr": "24R",
+        "primary_dep": "24L",
+        "mode_group": "West",
         "declared_arr_rate": 42,
-        "declared_dep_rate": 30
+        "declared_dep_rate": 30,
+        "source": "Real-world YUL: noise-abatement runway priority (CFS) - departures 24L first, 24R second, 06L/06R third; arrivals 24R (or 28) first; north flow lands 06L, departs 06R. No CZUL vACC SOP on file (2026-12-20).",
+        "_rates_note": "Rates from the model (CYUL fleet-mix fingerprint, VATSIM default ROT); declared_* are references only. Parallels ~5,290 ft apart: independent (MATS 4,300 ft).",
+        "declared_estimate": true
+      },
+      {
+        "name": "24-dual",
+        "label": "West dual arrivals - 24R + 24L, DEP 24L",
+        "runways": {
+          "24R": {
+            "role": "A",
+            "hdg": 237
+          },
+          "24L": {
+            "role": "A/D",
+            "hdg": 237
+          }
+        },
+        "primary_arr": "24R",
+        "primary_dep": "24L",
+        "mode_group": "West",
+        "exceptional": true,
+        "source": "Real-world YUL: noise-abatement runway priority (CFS) - departures 24L first, 24R second, 06L/06R third; arrivals 24R (or 28) first; north flow lands 06L, departs 06R. No CZUL vACC SOP on file (2026-12-20).",
+        "_rates_note": "Rates from the model (CYUL fleet-mix fingerprint, VATSIM default ROT); declared_* are references only. Parallels ~5,290 ft apart: independent (MATS 4,300 ft).",
+        "declared_estimate": true
+      },
+      {
+        "name": "24R",
+        "label": "West single - 24R",
+        "runways": {
+          "24R": {
+            "role": "A/D",
+            "hdg": 237
+          }
+        },
+        "primary_arr": "24R",
+        "primary_dep": "24R",
+        "mode_group": "West",
+        "mode": "single_interleaved",
+        "source": "Real-world YUL: noise-abatement runway priority (CFS) - departures 24L first, 24R second, 06L/06R third; arrivals 24R (or 28) first; north flow lands 06L, departs 06R. No CZUL vACC SOP on file (2026-12-20).",
+        "_rates_note": "Rates from the model (CYUL fleet-mix fingerprint, VATSIM default ROT); declared_* are references only. Parallels ~5,290 ft apart: independent (MATS 4,300 ft).",
+        "declared_estimate": true
       },
       {
         "name": "06",
-        "label": "06 Direction",
+        "label": "East - ARR 06L, DEP 06R",
         "runways": {
           "06L": {
-            "role": "D",
+            "role": "A",
             "hdg": 57
           },
           "06R": {
-            "role": "A",
+            "role": "D",
             "hdg": 57
           }
         },
-        "primary_arr": "06R",
-        "primary_dep": "06L",
+        "primary_arr": "06L",
+        "primary_dep": "06R",
+        "mode_group": "East",
         "declared_arr_rate": 42,
-        "declared_dep_rate": 30
+        "declared_dep_rate": 30,
+        "source": "Real-world YUL: noise-abatement runway priority (CFS) - departures 24L first, 24R second, 06L/06R third; arrivals 24R (or 28) first; north flow lands 06L, departs 06R. No CZUL vACC SOP on file (2026-12-20).",
+        "_rates_note": "Rates from the model (CYUL fleet-mix fingerprint, VATSIM default ROT); declared_* are references only. Parallels ~5,290 ft apart: independent (MATS 4,300 ft).",
+        "declared_estimate": true
+      },
+      {
+        "name": "06-dual",
+        "label": "East dual arrivals - 06L + 06R, DEP 06R",
+        "runways": {
+          "06L": {
+            "role": "A",
+            "hdg": 57
+          },
+          "06R": {
+            "role": "A/D",
+            "hdg": 57
+          }
+        },
+        "primary_arr": "06L",
+        "primary_dep": "06R",
+        "mode_group": "East",
+        "exceptional": true,
+        "source": "Real-world YUL: noise-abatement runway priority (CFS) - departures 24L first, 24R second, 06L/06R third; arrivals 24R (or 28) first; north flow lands 06L, departs 06R. No CZUL vACC SOP on file (2026-12-20).",
+        "_rates_note": "Rates from the model (CYUL fleet-mix fingerprint, VATSIM default ROT); declared_* are references only. Parallels ~5,290 ft apart: independent (MATS 4,300 ft).",
+        "declared_estimate": true
+      },
+      {
+        "name": "06L",
+        "label": "East single - 06L",
+        "runways": {
+          "06L": {
+            "role": "A/D",
+            "hdg": 57
+          }
+        },
+        "primary_arr": "06L",
+        "primary_dep": "06L",
+        "mode_group": "East",
+        "mode": "single_interleaved",
+        "source": "Real-world YUL: noise-abatement runway priority (CFS) - departures 24L first, 24R second, 06L/06R third; arrivals 24R (or 28) first; north flow lands 06L, departs 06R. No CZUL vACC SOP on file (2026-12-20).",
+        "_rates_note": "Rates from the model (CYUL fleet-mix fingerprint, VATSIM default ROT); declared_* are references only. Parallels ~5,290 ft apart: independent (MATS 4,300 ft).",
+        "declared_estimate": true
       }
     ],
     "_crossings": [
@@ -819,7 +903,8 @@
       "n_arr": 680,
       "n_dep": 1029,
       "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
-    }
+    },
+    "_modes_source": "v0.7.168 (Joel OK 2026-12-20): runways were swapped (24L arr / 24R dep, 06R arr / 06L dep); now per the real-world YUL priority. Dual-arrival modes exceptional (ATC's choice, never suggested)."
   },
   "CYWG": {
     "calm_wind_config": "36",
