@@ -225,7 +225,6 @@ const MAG_VAR = { CYVR: -15, CYYC: -13, CYWG: -3, CYYZ: 10, CYOW: 13, CYUL: 13, 
 // Any other airport: 18, the CZQM controller convention.
 // METAR: /api/v1/metar - VATSIM (what vATIS broadcasts), AVWX backup server-side.
 // Same source and decoder as the CZQM Runway Advisor (v0.7.126).
-const PRECIP_CODES = ['RA','SN','DZ','TS','SH','FZ','GR','GS','PL','IC','UP'];
 const MAX_TAILWIND = 5;
 const MAX_XW_DRY = 30;
 const MAX_XW_WET = 15;
@@ -264,10 +263,6 @@ function windComponents(windDir, windSpd, rwyHdg) {
     return { headwind: Math.round(windSpd * Math.cos(angle)), crosswind: Math.round(windSpd * Math.sin(angle)) };
 }
 
-function isWet(m) {
-    if (!m || !m.wx_codes) return false;
-    return m.wx_codes.some(wx => PRECIP_CODES.some(p => (wx.repr || wx.value || '').toUpperCase().includes(p)));
-}
 
 // Runway condition reports (NAV CANADA RSC NOTAMs, public/rsc/<ICAO>.json from
 // bin/ingest-navcanada-notams.php). A current RSC decides whether that runway
@@ -586,7 +581,7 @@ function renderCard(icao) {
         <div class="apt-header">
             <span class="apt-icao">${icao}</span>
             <span class="badge ${wxCls}">${st.rules}</span>
-            <span class="badge ${st.wet ? 'badge-wet' : 'badge-dry'}" title="${st.wetSource === 'RSC' ? 'From the runway condition reports' + (st.rscNotam ? ' (NOTAM ' + st.rscNotam + ')' : '') + ' - per runway on each card' : 'From the METAR: no current runway condition report'}">${st.wet ? 'WET' : 'DRY'}${st.wetSource === 'RSC' ? ' (RSC)' : ''}</span>
+            <span class="badge ${st.wet ? 'badge-wet' : 'badge-dry'}" title="${st.wetSource === 'RSC' ? 'From the runway condition reports' + (st.rscNotam ? ' (NOTAM ' + st.rscNotam + ')' : '') + ' - per runway on each card; a runway without one is taken as RWYCC 6' : 'No current runway condition report: taken as RWYCC 6 (dry)'}">${st.wet ? 'WET' : 'DRY'}${st.wetSource === 'RSC' ? ' (RSC)' : ' (no RSC)'}</span>
             ${lahsoTag}
             <span class="apt-controls">
                 <span class="seg" id="sep-${icao}" style="display:none" title="Separation on a runway used for both arrivals and departures - ATC's choice. RWY SEP needs VMC."></span>
@@ -833,20 +828,30 @@ function mixText(c) {
     const src = c.mix_source === 'parameter' ? `${c.airport} mix` : c.mix_source === 'generic' ? 'generic mix' : c.mix_source === 'hist' ? `mix ${c.mix_days} d` : `mix ${c.mix_source}`;
     return `${src}: H ${Math.round(w.H || 0)}%${w.J ? ` J ${Math.round(w.J)}%` : ''}, MI ${c.arr_mix?.mix_index ?? '?'}`;
 }
-// Controller proficiency (CTP practice, per airport): the model gives theory -
-// minimum spacing delivered every time; the planning rate is theory x factor.
-// ATC/FMP sets it for who is working the airport. Measured delivery
-// (cyhz-rot-collector spacing_summary.py) is the check on the choice.
-const PROF = { H: { f: 0.95, label: 'HIGH 95%', tip: 'High proficiency (CTP 95%)' },
-               M: { f: 0.80, label: 'MED 80%',  tip: 'Medium proficiency (CTP about 80%)' },
-               O: { f: 0.75, label: 'OCC 75%',  tip: 'Occasional controllers (CTP 75%)' } };
+// Controller proficiency = how routinely the controller hits the spacing target
+// (Joel, 2026-12-20). The model is theory - the target delivered exactly every
+// time. Planning adds a delivery buffer to every interval between movements on a
+// runway: interval = target + buffer (v0.7.150; before, rate x CTP %, which also
+// stretched ROT, line-up and roll - parts the controller doesn't control).
+// Buffers are CTP's tiers converted at a 3 NM target (95 / 80 / 75 %) and are
+// what cyhz-rot-collector spacing_summary.py measures (median excess, NM).
+const FINAL_KT_BUF = 140;
+const PROF = { H: { nm: 0.15, label: 'HIGH +0.15', tip: 'High proficiency: +0.15 NM delivery buffer (CTP 95%)' },
+               M: { nm: 0.75, label: 'MED +0.75',  tip: 'Medium proficiency: +0.75 NM delivery buffer (CTP about 80%)' },
+               O: { nm: 1.0,  label: 'OCC +1.0',   tip: 'Occasional controllers: +1.0 NM delivery buffer (CTP 75%)' } };
 function profLevel(icao) { return PROF[profMode[icao]] ? profMode[icao] : (configsByApt[icao]?._proficiency || 'M'); }
-function profFactor(icao) { return PROF[profLevel(icao)].f; }
+function profBufS(icao) { return PROF[profLevel(icao)].nm / FINAL_KT_BUF * 3600; }
+// Rate after the buffer: total `rate` over `n` runways, each interval + bufS.
+function withBuffer(rate, bufS, n = 1) {
+    if (!rate || rate <= 0) return 0;
+    n = Math.max(1, n);
+    return n * 3600 / (3600 * n / rate + bufS);
+}
 function setProf(icao, lv) { if (!PROF[lv]) return; profMode[icao] = lv; saveUiState(); refreshCard(icao); }
 function profBtns(icao) {
     const cur = profLevel(icao);
     return Object.entries(PROF).map(([k, v]) =>
-        `<button class="btn${k === cur ? ' on' : ''}" title="${v.tip} - planning rate = model x ${v.f}" onclick="setProf('${icao}','${k}')">${v.label}</button>`).join('');
+        `<button class="btn${k === cur ? ' on' : ''}" title="${v.tip} - added to every interval between movements" onclick="setProf('${icao}','${k}')">${v.label}</button>`).join('');
 }
 function effectiveSepRule(icao) {
     // Mode is ATC's choice, not the weather's:
@@ -1133,10 +1138,10 @@ async function computeRates(icao) {
         const depBase = measured ? mixRate : (declaredDep !== null ? declaredDep * tIfr / tRule : modelRate);
         // Every rate here is theory - model or declared (our declared figures are
         // estimates or old advisor tables, not a facility's practical rate) - so
-        // the proficiency factor applies to all of them (v0.7.147).
-        const pf = profFactor(icao);
-        const arr1 = Math.round(arrBase * windFactor * pf);
-        const dep1 = Math.round(depBase * windFactor * pf);
+        // the delivery buffer applies to all of them.
+        const bufS = profBufS(icao);
+        const arr1 = Math.round(withBuffer(arrBase * windFactor, bufS));
+        const dep1 = Math.round(withBuffer(depBase * windFactor, bufS));
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
         details.push(`${sep.rule === 'IFR' ? 'IFR SEP (2 NM)' : 'RWY SEP'}${sep.forced ? ' — RWY SEP set but field IMC' : ''}`);
@@ -1144,8 +1149,8 @@ async function computeRates(icao) {
         if (calc0) details.push(mixText(calc0));
         if (declaredArr !== null && !measured) details.push(`declared ${declaredArr}/${declaredDep} = IFR`);
         if (windFactor < 1) details.push(`wind ×${windFactor.toFixed(2)}`);
-        if (pf < 1) details.push(`theory ${Math.round(arrBase * windFactor)}/${Math.round(depBase * windFactor)} × ${pf} ${PROF[profLevel(icao)].tip.split(' (')[0].toLowerCase()}`);
-        const calmSingle = Math.round(arrBase * pf);
+        details.push(`theory ${Math.round(arrBase * windFactor)}/${Math.round(depBase * windFactor)}, +${PROF[profLevel(icao)].nm} NM delivery buffer`);
+        const calmSingle = Math.round(withBuffer(arrBase, bufS));
         const aarCell = document.getElementById(`aar-${icao}`);
         if (aarCell) {
             aarCell.textContent = `${arr1}/hr`;
@@ -1210,10 +1215,11 @@ async function computeRates(icao) {
     const thArr = (declaredArrSep !== null) ? Math.min(declaredArrSep, achievableArr) : achievableArr;
     const thCalm = (declaredArrSep !== null) ? Math.min(declaredArrSep, calmArr) : calmArr;
     const thDep = totalDep;
-    const pf = profFactor(icao);
-    const opArr = Math.round(thArr * pf), calmCapped = Math.round(thCalm * pf);
-    totalDep = Math.round(thDep * pf);
-    if (pf < 1) details.push(`theory ${thArr}/${thDep} × ${pf} ${PROF[profLevel(icao)].tip.split(' (')[0].toLowerCase()}`);
+    const bufS = profBufS(icao);
+    const nArr = Math.max(1, arrRwys.length), nDep = Math.max(1, depRwys.length);
+    const opArr = Math.round(withBuffer(thArr, bufS, nArr)), calmCapped = Math.round(withBuffer(thCalm, bufS, nArr));
+    totalDep = Math.round(withBuffer(thDep, bufS, nDep));
+    details.push(`theory ${thArr}/${thDep}, +${PROF[profLevel(icao)].nm} NM delivery buffer`);
     const aarCell = document.getElementById(`aar-${icao}`);
     if (aarCell) {
         aarCell.textContent = `${opArr}/hr`;
@@ -1312,7 +1318,7 @@ async function loadAll() {
         const windDirTrue = parseInt(m.wind_direction?.value || 0), windSpd = parseInt(m.wind_speed?.value || 0);
         const windDir = (windDirTrue + (icao in MAG_VAR ? MAG_VAR[icao] : 18) + 360) % 360;
         const gustSpd = parseInt(m.wind_gust?.value || windSpd), effectiveWind = Math.max(windSpd, gustSpd);
-        const metarWet = isWet(m), rules = m.flight_rules || '?';
+        const rules = m.flight_rules || '?';
         const hasRsc = Object.keys(rsc).length > 0;
         // Ceiling in hundreds of ft — lowest BKN/OVC layer. VV (vertical
         // visibility / indefinite ceiling) counts too. Needed to pick
@@ -1335,7 +1341,7 @@ async function loadAll() {
         for (const t of (thresholdsByApt[icao] || thresholdsFromConfigs(icao))) {
             if (vfrOnly.has(t.ident)) continue;
             const wc = windComponents(windDir, effectiveWind, t.hdg), xwAbs = Math.abs(wc.crosswind);
-            const rr = rsc[t.ident] || null, wet = rr ? rr.wet : metarWet;
+            const rr = rsc[t.ident] || null, wet = rr ? rr.wet : false;     // no RSC: assume RWYCC 6 (Joel)
             // RWYCC 0 in any third: no runway operations (GRF) - not a candidate.
             const rwycc0 = !!rr && Math.min(...rr.codes) === 0;
             const xwLimit = wet ? MAX_XW_WET : MAX_XW_DRY, avail = !rwycc0 && rwyAvailable(wc.headwind, xwAbs, wet);
@@ -1346,8 +1352,8 @@ async function loadAll() {
         const rvrFt = metarRvr(m.raw);
         const visSm = (m.visibility && m.visibility.value != null) ? parseFloat(m.visibility.value) : null;
         // Airport-level WET tag: from the RSCs when there are any, else the METAR.
-        const wet = hasRsc ? Object.values(rwys).some(r => r.wet) : metarWet;
-        aptState[icao] = { windDir, windSpd, gustSpd, effectiveWind, wet, wetSource: hasRsc ? 'RSC' : 'METAR', rscNotam: Object.values(rsc)[0]?.notam || '', rules, ceilingHundreds, rvrFt, visSm, runways: rwys, metar: m.raw || '', configName: '' };
+        const wet = Object.values(rwys).some(r => r.wet);
+        aptState[icao] = { windDir, windSpd, gustSpd, effectiveWind, wet, wetSource: hasRsc ? 'RSC' : 'none', rscNotam: Object.values(rsc)[0]?.notam || '', rules, ceilingHundreds, rvrFt, visSm, runways: rwys, metar: m.raw || '', configName: '' };
         if (!applySetup(icao, savedSetup[icao]?.setup) && !applySetup(icao, prevSetup[icao])) autoPropose(icao);
     }
     grid.innerHTML = '';

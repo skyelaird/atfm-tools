@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.149 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.150 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -375,7 +375,7 @@ true wind; runway headings in DB are magnetic.
 
 **Wind limits**: MAX_TAILWIND 5kt, MAX_XW_DRY 30kt (MATS), MAX_XW_WET 15kt.
 
-**Wet or dry, per runway (v0.7.148, Joel)**: a current RSC (`public/rsc/<ICAO>.json`, NAV CANADA NOTAMs) decides whether that runway is wet for the MATS limits — RWYCC 6 in every third = dry, any third 5 or lower = wet (15 kt crosswind limit, no LAHSO). Without a current RSC the METAR precipitation decides, as before. Each runway card shows its RSC (codes + contaminant, full text on hover); the airport tag reads WET/DRY (RSC) or plain WET/DRY when it came from the METAR. A runway with RWYCC 0 in any third is not a candidate (no runway operations under GRF). RSCs don't change rates (no evidence VATSIM ROT follows real-world contamination).
+**Wet or dry, per runway (v0.7.148, Joel)**: a current RSC (`public/rsc/<ICAO>.json`, NAV CANADA NOTAMs) decides whether that runway is wet for the MATS limits — RWYCC 6 in every third = dry, any third 5 or lower = wet (15 kt crosswind limit, no LAHSO). Without a current RSC the runway is taken as RWYCC 6, dry (Joel; the METAR no longer decides, v0.7.150). Each runway card shows its RSC (codes + contaminant, full text on hover); the airport tag reads WET/DRY (RSC), or DRY (no RSC). A runway with RWYCC 0 in any third is not a candidate (no runway operations under GRF). RSCs don't change rates (no evidence VATSIM ROT follows real-world contamination).
 
 **Runway selection (v0.7.143, Joel 2026-12-20)** — `suggestConfig`, suggestion only:
 1. **Ceiling** picks the ends that qualify (visibility/RVR not used): ≥200 ft every end (all CZQM ends have an RNAV Z, LPV 200 ft = ILS CAT I; Baro-VNAV-only aircraft say unable); 100–199 ft CAT II ends (CYHZ 23; CYYT 10/28 are CAT IIIA); <100 ft CAT IIIA (CYYT, RVR 600, no ceiling limit). None qualifies → lowest-minima ends, flagged "below minima". Capability = `_cat` per end, else the configs' ILS CAT flags, else 1.
@@ -412,7 +412,7 @@ West single 23, East mirrors, 15/33. Rates sanity-checked against FAA AC 150/506
 
 **Fleet mix (v0.7.135–138)**: rates come from the fleet mix as leader/follower wake pairs (`src/Allocator/FleetMix.php`, `/api/v1/aar/calculate`). The mix is a **fixed per-airport fingerprint** (`_mix` in runway-configs.json: CYYZ, CYVR, CYUL, CYYC, where heavies are ~17–32 %), else a fixed generic domestic mix — **never next hour's demand: capacity is not modulated with demand** (Joel). Refresh deliberately with `bin/refresh-mix-param.py` and commit (`?source=hist&days=N` to compare). Arrivals-only runway = wake gaps; mixed runway = gaps stretched to the ROT cycle; departures-only = 60 s / 120 s behind H / 180 s behind J; `_close_pairs` = one departure per partner arrival gap. Wake comes from the filed ICAO aircraft field (`flights.wake_category`, set at ingest). Configs marked `declared_estimate` (CYYZ, CYVR: no vACC SOP) rank modes but don't cap the model; real declared rates still cap.
 
-**Controller proficiency (v0.7.139)**: planning rate = model (theory: minima every time) × a per-airport factor ATC/FMP picks on the AAR page — HIGH 95 % / MED 80 % (default, or `_proficiency` in runway-configs.json) / OCC 75 % (CTP practice; Joel used 90 % IRL). Saved with the setup (`prof`). Applied to every rate (v0.7.147): theory = model capped by any declared rate, then × factor — our declared figures are estimates or old advisor tables, not a facility's practical rate. Before 0.7.147 the declared cap came after the factor and swallowed it, so the buttons did nothing at most airports. Never pad the minima to stand in for proficiency. Measured delivery vs minimum: `spacing_summary.py` in cyhz-rot-collector.
+**Controller proficiency (v0.7.150, Joel)** = how routinely the controller hits the spacing target. The model is theory (target delivered exactly, every time); planning adds a **delivery buffer to every interval** between movements on a runway: HIGH +0.15 NM / MED +0.75 NM (default, or `_proficiency`) / OCC +1.0 NM, at 140 kt (CTP's 95 / 80 / 75 % converted at a 3 NM target). Applied per runway (`withBuffer(rate, bufS, nRunways)`), after any declared cap, to arrivals and departures. Replaced rate × CTP % (v0.7.139–149), which also stretched ROT, line-up and roll. Saved with the setup (`prof`: H/M/O). Never pad the minima to stand in for proficiency. The buffer is what `spacing_summary.py` in cyhz-rot-collector measures (median excess NM in queues) — measured values replace the tiers per airport.
 
 **Measured ROT (v0.7.131)**: a runway end with `_cycle.<rwy>.measured: true` in
 `runway-configs.json` takes its single-runway A/D rate from the cycle
