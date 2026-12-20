@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.165 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.166 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -438,7 +438,7 @@ Other runways keep their declared rate until measured.
 - CYOW: crossing runways 07/25 + 14/32 — dependent configs available
 - CYWG: crossing runways 18/36 + 13/31 — dependent + LAHSO configs
 - CYVR: north runway 08L/26R mainly arrivals (closed 22-07 local), south runway 08R/26L departures and 24 h (real-world YVR). Configs before v0.7.132 had these swapped.
-- CYVR per **CZVR vACC SOPs** (v0.7.163; Joel's copies in `OneDrive\Games\VATSIM\CZVR`: YVR TWR rev 2.2, YVR TCU): preferred arrival 08L/26R, departure 08R/26L; **calm wind (5 kt or less) = 26R arr / 26L dep** (`calm_wind_config: 26`, `_calm_max_kt: 5`; was 08); 13/31 only if main-runway crosswind > 20 kt; **2.5 NM minimum on a dedicated arrival runway** (`_arr_min_nm`, replaces the 3 NM radar entries in the wake table, wake distances stand); mixed-ops runway 5 MIT + 160 kt to 4 DME = one departure per arrival; departures independent of the parallel's arrivals when a radar controller is online (TWR 6.6, assumed), otherwise IFR/IFR dependent (6.3).
+- CYVR per **CZVR vACC SOPs** (v0.7.163; Joel's copies in `OneDrive\Games\VATSIM\CZVR`: YVR TWR rev 2.2, YVR TCU): preferred arrival 08L/26R, departure 08R/26L; **calm wind (5 kt or less) = 26R arr / 26L dep** (`calm_wind_config: 26`, `_calm_max_kt: 5`; was 08); 13/31 only if main-runway crosswind > 20 kt; **2.5 NM minimum on a dedicated arrival runway** (`_arr_min_nm`, replaces the 3 NM radar entries in the wake table, wake distances stand); mixed-ops runway 5 MIT + 160 kt to 4 DME = one departure per arrival; departures independent of the parallel's arrivals when a radar controller is online (TWR 6.6, assumed), otherwise IFR/IFR dependent (6.3). Modes `08-mix` / `26-mix` (v0.7.166): north-runway arrivals + south runway mixed (the SOP's mixed-ops runway, 5 MIT to let departures out) — an arrival bank, `exceptional` so never suggested; vIFF scenarios CZ-VR-08MI/MV, 26MI/MV. Parallel runways used to offload or for a pilot request are not modes (Joel).
 
 ## OpLevel taxonomy (PERTI-compatible)
 

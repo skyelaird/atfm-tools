@@ -443,6 +443,27 @@
         "declared_estimate": true
       },
       {
+        "name": "08-mix",
+        "label": "East - ARR 08L + 08R mixed",
+        "runways": {
+          "08L": {
+            "role": "A",
+            "hdg": 83
+          },
+          "08R": {
+            "role": "A/D",
+            "hdg": 83
+          }
+        },
+        "primary_arr": "08L",
+        "primary_dep": "08R",
+        "mode_group": "East",
+        "exceptional": true,
+        "source": "CZVR YVR TCU SOP 5.1 / TWR SOP 4: mixed-ops south runway - 5 MIT and 160 kt to 4 DME so one departure goes between arrivals",
+        "_rates_note": "Arrival bank: north runway arrivals (2.5 NM) plus the south runway mixed. Rates from the model; exceptional = never suggested, ATC's choice.",
+        "declared_estimate": true
+      },
+      {
         "name": "08R",
         "label": "East single - 08R (north closed)",
         "runways": {
@@ -481,6 +502,27 @@
         "mode_group": "West",
         "source": "CZVR YVR TWR SOP 6.1 (preferred arrival 08L/26R, departure 08R/26L)",
         "_rates_note": "Rates from the model (fleet-mix parameter, 2.5 NM minimum on the arrival runway per CZVR TCU SOP 5.1, departures independent per TWR 6.6). declared_* are our estimates, references only.",
+        "declared_estimate": true
+      },
+      {
+        "name": "26-mix",
+        "label": "West - ARR 26R + 26L mixed",
+        "runways": {
+          "26R": {
+            "role": "A",
+            "hdg": 263
+          },
+          "26L": {
+            "role": "A/D",
+            "hdg": 263
+          }
+        },
+        "primary_arr": "26R",
+        "primary_dep": "26L",
+        "mode_group": "West",
+        "exceptional": true,
+        "source": "CZVR YVR TCU SOP 5.1 / TWR SOP 4: mixed-ops south runway - 5 MIT and 160 kt to 4 DME so one departure goes between arrivals",
+        "_rates_note": "Arrival bank: north runway arrivals (2.5 NM) plus the south runway mixed. Rates from the model; exceptional = never suggested, ATC's choice.",
         "declared_estimate": true
       },
       {
