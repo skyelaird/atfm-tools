@@ -9,8 +9,8 @@ namespace Atfm\Ingestion;
  *
  * The AAR page and the CZQM Runway Advisor used to read different reports
  * (AVWX vs VATSIM), so the same airport could get two different answers.
- * Both now read this: the VATSIM METAR - the report vATIS broadcasts - with
- * AVWX only as a backup when AVWX_TOKEN is set in the server .env. The key
+ * Both now read this: the VATSIM METAR - the report vATIS broadcasts - then
+ * NOAA aviationweather.gov, then AVWX when AVWX_TOKEN is set in the server .env. The key
  * never reaches a browser.
  *
  * decode() returns the subset of AVWX's JSON shape the pages read, so a page
@@ -52,6 +52,17 @@ final class MetarFeed
             if (str_starts_with($line, $icao . ' ')) {
                 $raw = $line;
                 $source = 'VATSIM';
+            }
+        }
+        // Second source: NOAA aviationweather.gov (no key). Same real-world report
+        // VATSIM relays; used when metar.vatsim.net fails (v0.7.151 - CYOW went
+        // blank on the AAR page while VATSIM's endpoint wasn't answering us).
+        if ($raw === null) {
+            $noaa = self::http('https://aviationweather.gov/api/data/metar?ids=' . $icao . '&format=raw');
+            $line = trim((string) preg_replace('/^(METAR|SPECI)\s+/', '', trim(strtok((string) $noaa, "\n") ?: '')));
+            if (str_starts_with($line, $icao . ' ')) {
+                $raw = $line;
+                $source = 'NOAA';
             }
         }
         $token = $_ENV['AVWX_TOKEN'] ?? getenv('AVWX_TOKEN') ?: '';

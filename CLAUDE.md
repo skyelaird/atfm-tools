@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.150 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.151 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -363,7 +363,7 @@ writes the result to the DB.
 ## AAR page (`public/aar.html`)
 
 Wind-aware runway configuration selector. Fetches live METAR from
-`/api/v1/metar/{ICAO}` (VATSIM, AVWX backup server-side via `AVWX_TOKEN` in .env;
+`/api/v1/metar/{ICAO}` (VATSIM, then NOAA aviationweather.gov, then AVWX if `AVWX_TOKEN` is in .env;
 same source and decoder as the Runway Advisor, `src/Ingestion/MetarFeed.php`),
 computes headwind/crosswind per runway, proposes optimal config.
 
