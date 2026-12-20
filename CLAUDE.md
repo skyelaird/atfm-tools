@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.145 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.146 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -377,7 +377,7 @@ true wind; runway headings in DB are magnetic.
 
 **Runway selection (v0.7.143, Joel 2026-12-20)** — `suggestConfig`, suggestion only:
 1. **Ceiling** picks the ends that qualify (visibility/RVR not used): ≥200 ft every end (all CZQM ends have an RNAV Z, LPV 200 ft = ILS CAT I; Baro-VNAV-only aircraft say unable); 100–199 ft CAT II ends (CYHZ 23; CYYT 10/28 are CAT IIIA); <100 ft CAT IIIA (CYYT, RVR 600, no ceiling limit). None qualifies → lowest-minima ends, flagged "below minima". Capability = `_cat` per end, else the configs' ILS CAT flags, else 1.
-2. **Wind** within MATS limits among those: the calm-wind runway (= preferred runway, `calm_wind_config`) whenever it is within the limits — VMC/IMC don't matter; calm = under 5 kt, where it always is (Joel) — else most headwind; declared rate only breaks ties.
+2. **Wind** within MATS limits among those: the calm-wind runway (= preferred runway, `calm_wind_config`) whenever it is within the limits — VMC/IMC don't matter; calm = under 5 kt, where it always is (Joel) — else most headwind; declared rate only breaks ties. CYYT, CYFC, CYSJ, CYQX, CYZX, CYYR and LFVP have no calm-wind runway by design (Joel, 2026-12-20): most headwind decides there.
 3. **Least worst** on wind (tailwind excess ×2) when none is within limits — wind only unless ceiling < 200 ft, i.e. still only among ends that qualify on ceiling.
 The old points system (ILS +3 in IMC, CAT II +10) is gone.
 
