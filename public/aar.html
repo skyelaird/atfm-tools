@@ -306,10 +306,13 @@ function rwyAvailable(hw, xwAbs, wet, windKt = 99) {
 //        below 100 ft             CAT IIIA ends (CYYT 10/28: RVR 600, no ceiling limit)
 //      Visibility/RVR is not used. If no end qualifies, the ends with the
 //      lowest minima are used and flagged "below minima".
-//   2. Among those, wind within the MATS limits: the calm-wind runway (= the
-//      preferred runway, calm_wind_config) whenever it is within the limits,
-//      whatever the weather - under 5 kt it always is; otherwise the most
-//      headwind; the declared rate only breaks ties.
+//   2. Among those, wind within the MATS limits (MATS 2.13 TWR, Assigning
+//      Runways): under 5 kt the calm-wind runway (= the preferred runway,
+//      calm_wind_config); 5 kt or more, the runway most closely aligned into
+//      the wind - the most headwind (v0.7.162: before, the calm-wind runway won
+//      at any wind while within limits, e.g. CYWG 36 on a 2 kt tailwind and
+//      16 kt crosswind with 31 taking 11 kt of headwind). The calm-wind runway,
+//      then the declared rate, only break ties.
 //   3. None within the wind limits: least worst on wind (tailwind excess
 //      counts double) - still only among the ends that qualify on ceiling.
 // Capability per end: _cat in runway-configs.json, else the configs' ILS CAT
@@ -363,8 +366,8 @@ function suggestConfig(icao) {
             if (!inLimits(cfg)) continue;
             const hw = st.runways[cfg.primary_arr].hw;
             const isCalmCfg = aptCfg.calm_wind_config ? cfg.name === aptCfg.calm_wind_config : cfg.primary_arr === preferredId;
-            const calm = isCalmCfg ? 100 : 0;              // preferred runway wins while within limits
-            const score = calm + Math.max(0, hw) * 0.5 + (cfg.declared_arr_rate || 0) * 0.01;
+            const calm = isCalmCfg ? (st.effectiveWind < 5 ? 100 : 0.2) : 0;   // calm: preferred runway; else a tie-break
+            const score = calm + hw * 0.5 + (cfg.declared_arr_rate || 0) * 0.01;
             if (score > bestScore) { bestScore = score; best = cfg; }
         }
         return best;

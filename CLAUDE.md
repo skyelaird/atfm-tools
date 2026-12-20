@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.161 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.162 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -381,7 +381,7 @@ true wind; runway headings in DB are magnetic.
 
 **Runway selection (v0.7.143, Joel 2026-12-20)** — `suggestConfig`, suggestion only:
 1. **Ceiling** picks the ends that qualify (visibility/RVR not used): ≥200 ft every end (all CZQM ends have an RNAV Z, LPV 200 ft = ILS CAT I; Baro-VNAV-only aircraft say unable); 100–199 ft CAT II ends (CYHZ 23; CYYT 10/28 are CAT IIIA); <100 ft CAT IIIA (CYYT, RVR 600, no ceiling limit). None qualifies → lowest-minima ends, flagged "below minima". Capability = `_cat` per end, else the configs' ILS CAT flags, else 1.
-2. **Wind** within MATS limits among those: the calm-wind runway (= preferred runway, `calm_wind_config`) whenever it is within the limits — VMC/IMC don't matter; calm = under 5 kt, where it always is (Joel) — else most headwind; declared rate only breaks ties. CYYT, CYFC, CYSJ, CYQX, CYZX, CYYR and LFVP have no calm-wind runway by design (Joel, 2026-12-20): most headwind decides there.
+2. **Wind** within MATS limits among those (MATS 2.13 TWR Assigning Runways): under 5 kt the calm-wind runway (= preferred runway, `calm_wind_config`), VMC/IMC don't matter; **5 kt or more, most closely aligned into the wind = most headwind** (v0.7.162, Joel: "CYWG/CYYC pick is bad" — the calm-wind runway had been winning at any wind while within limits: CYWG 36 on a 2 kt tailwind with 31 at 11 kt headwind, CYYC 35 on a 5 kt tailwind). Calm-wind runway, then declared rate, only break ties. CYYT, CYFC, CYSJ, CYQX, CYZX, CYYR and LFVP have no calm-wind runway by design (Joel, 2026-12-20): most headwind decides there.
 3. **Least worst** on wind (tailwind excess ×2) when none is within limits — wind only unless ceiling < 200 ft, i.e. still only among ends that qualify on ceiling.
 The old points system (ILS +3 in IMC, CAT II +10) is gone.
 
