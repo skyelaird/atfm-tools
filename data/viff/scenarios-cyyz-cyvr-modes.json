@@ -719,6 +719,134 @@
     "CZ-VR-08RV",
     "CZ-VR-26LI"
    ]
+  },
+  {
+   "id": "CZ-VR-08MI",
+   "active": false,
+   "description": "CYVR East arrival bank: 08L arr + 08R mixed - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%, CZVR SOP mixed-ops 5 MIT",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     60,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     24,
+     "DEP",
+     "08R"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-08",
+    "CZ-VR-26",
+    "CZ-VR-08RI",
+    "CZ-VR-08RV",
+    "CZ-VR-26LI",
+    "CZ-VR-26LV",
+    "CZ-VR-08MV",
+    "CZ-VR-26MI",
+    "CZ-VR-26MV"
+   ]
+  },
+  {
+   "id": "CZ-VR-08MV",
+   "active": false,
+   "description": "CYVR East arrival bank: 08L arr + 08R mixed - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%, CZVR SOP mixed-ops 5 MIT",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     64,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     27,
+     "DEP",
+     "08R"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-08",
+    "CZ-VR-26",
+    "CZ-VR-08RI",
+    "CZ-VR-08RV",
+    "CZ-VR-26LI",
+    "CZ-VR-26LV",
+    "CZ-VR-08MI",
+    "CZ-VR-26MI",
+    "CZ-VR-26MV"
+   ]
+  },
+  {
+   "id": "CZ-VR-26MI",
+   "active": false,
+   "description": "CYVR West arrival bank: 26R arr + 26L mixed - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%, CZVR SOP mixed-ops 5 MIT",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     60,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     24,
+     "DEP",
+     "26L"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-08",
+    "CZ-VR-26",
+    "CZ-VR-08RI",
+    "CZ-VR-08RV",
+    "CZ-VR-26LI",
+    "CZ-VR-26LV",
+    "CZ-VR-08MI",
+    "CZ-VR-08MV",
+    "CZ-VR-26MV"
+   ]
+  },
+  {
+   "id": "CZ-VR-26MV",
+   "active": false,
+   "description": "CYVR West arrival bank: 26R arr + 26L mixed - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%, CZVR SOP mixed-ops 5 MIT",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     64,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     27,
+     "DEP",
+     "26L"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-08",
+    "CZ-VR-26",
+    "CZ-VR-08RI",
+    "CZ-VR-08RV",
+    "CZ-VR-26LI",
+    "CZ-VR-26LV",
+    "CZ-VR-08MI",
+    "CZ-VR-08MV",
+    "CZ-VR-26MI"
+   ]
   }
  ]
 }
