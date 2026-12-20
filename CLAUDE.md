@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.140 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.141 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -387,9 +387,15 @@ LAHSO are ATC's choices. Weather only drives status tags (MVFR, WET, LAHSO WX)
 and greys out choices that conditions don't allow (RWY SEP and LAHSO need VMC;
 LAHSO also dry). The choice is saved on the server in `airports.active_setup`
 with the active config and adopted on load, on the 5-min METAR refresh and by
-every other browser; Auto config runs only when nothing is saved or on the
-button. A setup that falls outside wind limits stays and is flagged
-"ATC to review" — the page never moves a runway. Labels are flat tags,
+every other browser. **Only a controller's click pins the runways** (v0.7.141):
+a mode or runway click saves `by: ATC` + `chosen_at`, held for 3 h from the
+click (`ATC_HOLD_H`; re-saving the page doesn't extend it). Anything else —
+auto setups, old saves without `by`, an expired ATC choice — is re-proposed
+from the wind on every load and METAR refresh; Auto config hands the runways
+back to the wind. Separation, LAHSO and proficiency are always kept. Before
+0.7.141 every page load re-saved whatever auto had picked as if ATC had, so
+CZQM advisor airports sat on 10–14 kt tailwinds. An ATC choice that falls
+outside wind limits stays and is flagged "ATC to review". Labels are flat tags,
 controls are raised buttons.
 
 **Operating modes (v0.7.132)**: each airport's configurations in

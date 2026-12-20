@@ -353,6 +353,8 @@ function setMode(icao, name) {
     const cfg = (configsByApt[icao]?.configs || []).find(c => c.name === name);
     if (!cfg) return;
     applyMode(icao, cfg);
+    markAtc(icao);
+    aptState[icao].configName += ` — set by ATC ${atcChosen[icao].substring(11, 16)}Z`;
     refreshCard(icao);
 }
 
@@ -387,7 +389,7 @@ function autoPropose(icao) {
     const aptCfg = configsByApt[icao];
     for (const r of Object.values(st.runways)) r.role = 'off';
     const best = suggestConfig(icao);
-    if (best) { applyMode(icao, best); return; }
+    if (best) { applyMode(icao, best); st.configName += ' — auto, follows the wind'; return; }
     st.selectedConfig = null;
     const supplementary = new Set(aptCfg?._supplementary || []);
     let bestRwy = null, bestHw2 = -999;
@@ -594,6 +596,7 @@ function toggleRwy(icao, ident) {
     if (!st.runways[ident].avail && !noneInLimits) return;
     const r = st.runways[ident];
     r.role = ROLE_CYCLE[(ROLE_CYCLE.indexOf(r.role) + 1) % ROLE_CYCLE.length];
+    markAtc(icao);
 
     // Activating one end turns off the opposite end (same physical strip)
     if (r.role !== 'off') {
@@ -631,7 +634,8 @@ function matchDeclaredConfig(icao) {
     return null;
 }
 
-function propose(icao) { autoPropose(icao); refreshCard(icao); }
+// Auto config hands the runways back to the wind.
+function propose(icao) { delete atcChosen[icao]; autoPropose(icao); refreshCard(icao); }
 
 async function refreshCard(icao) {
     const card = document.querySelector(`[data-card="${icao}"]`);
@@ -715,6 +719,14 @@ const rwySepMode = uiStateInit.rwySepMode || {};  // icao -> 'IFR' (default) | '
 // conditions exist (VMC and dry - the LAHSO WX tag); the LAHSO button is what
 // lets Auto config pick a LAHSO configuration and lets its declared rates apply.
 // Turning it on or off never moves a runway.
+// Runway choice: ATC's (a click on a mode or runway) or auto (follows the
+// wind). Only an ATC choice is kept, and only for ATC_HOLD_H hours from the
+// click - re-saving the page doesn't extend it. Auto setups and old saves
+// without `by` are re-proposed on every load and METAR refresh (v0.7.141).
+const ATC_HOLD_H = 3;
+const atcChosen = {};                                 // icao -> ISO time of ATC's runway choice
+function atcHoldValid(iso) { const t = Date.parse(iso || ''); return !isNaN(t) && Date.now() - t < ATC_HOLD_H * 3600e3; }
+function markAtc(icao) { atcChosen[icao] = new Date().toISOString(); }
 const profMode  = uiStateInit.profMode  || {};    // icao -> 'H' | 'M' | 'O' (controller proficiency)
 const lahsoMode = uiStateInit.lahsoMode || {};    // icao -> true when ATC runs LAHSO
 function lahsoWx(st) { return !!st && !st.wet && (st.rules === 'VFR' || st.rules === 'MVFR'); }
@@ -1203,23 +1215,30 @@ function currentSetup(icao) {
     const runways = {};
     for (const [id, r] of Object.entries(st.runways)) if (r.role !== 'off') runways[id] = r.role;
     return { runways, sep: rwySepMode[icao] === 'RWY' ? 'RWY' : 'IFR', lahso: !!lahsoMode[icao], prof: profLevel(icao),
+             by: atcChosen[icao] ? 'ATC' : 'auto', chosen_at: atcChosen[icao] || null,
              manual: /manual/i.test(st.configName || '') };
 }
+// Settings (separation, LAHSO, proficiency) are always adopted. The runways
+// only when ATC chose them within the last ATC_HOLD_H hours; otherwise this
+// returns false and the caller proposes from the wind.
 function applySetup(icao, setup) {
     const st = aptState[icao];
-    if (!st || !setup || !setup.runways) return false;
-    const ids = Object.keys(setup.runways).filter(id => st.runways[id]);
-    if (!ids.length) return false;
+    if (!st || !setup) return false;
     rwySepMode[icao] = setup.sep === 'RWY' ? 'RWY' : 'IFR';
     if (setup.lahso) lahsoMode[icao] = true; else delete lahsoMode[icao];
     if (PROF[setup.prof]) profMode[icao] = setup.prof;
+    if (setup.by !== 'ATC' || !atcHoldValid(setup.chosen_at) || !setup.runways) { delete atcChosen[icao]; return false; }
+    const ids = Object.keys(setup.runways).filter(id => st.runways[id]);
+    if (!ids.length) { delete atcChosen[icao]; return false; }
+    atcChosen[icao] = setup.chosen_at;
     for (const r of Object.values(st.runways)) r.role = 'off';
     for (const id of ids) st.runways[id].role = setup.runways[id];
     const match = matchDeclaredConfig(icao);
     const overLimits = ids.some(id => !st.runways[id].avail);
     st.selectedConfig = match;
     st.configName = (match ? match.label : ids.join('/')) + (setup.manual ? ' (manual)' : '')
-                  + (overLimits ? ' — outside wind limits, ATC to review' : '');
+                  + ` — set by ATC ${setup.chosen_at.substring(11, 16)}Z`
+                  + (overLimits ? ', outside wind limits: ATC to review' : '');
     return true;
 }
 
