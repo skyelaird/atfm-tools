@@ -839,9 +839,9 @@ function mixedRate(pairs, minGap) {
 //   successive departures     first passed the intersection (or turned) before the
 //                             second starts rolling
 // IFR SEP adds "IFR Departures Before Arrivals: Intersecting Runways": the
-// departure crosses the intersection before the arrival is 2 NM from the threshold;
-// the take-off direction differs by 45 deg or more from the reciprocal of the
-// arrival's track. IFR arrivals on both runways are converging instrument
+// departure crosses the intersection before the arrival is 2 NM from the threshold
+// (its other conditions, e.g. 45 deg off the arrival's reciprocal, are the
+// controller's on the day, not capacity planning - Joel). IFR arrivals on both runways are converging instrument
 // approaches - a unit directive and surveillance separation until one lands, so
 // one stream. LAHSO (arrival restricted from entering the other runway) lets the
 // two run independently. Geometry: _xing in runway-configs.json.
@@ -874,14 +874,9 @@ function xingCycle(icao, aR, dR, rule, hw, hdgA, hdgD) {
     const p = cycleParams(icao, aR);
     const gs = Math.max(p.final_kt - Math.max(0, hw), 70);
     const tA = xArrClearS(dA, gs, p.arr_rot_s), tD = xDepPassS(dD);
-    let gate = 0, warn = '';
-    if (rule === 'IFR') {
-        gate = p.ifr_nm / gs * 3600;
-        if (hdgA != null && hdgD != null) {
-            const off = Math.abs(((hdgD - (hdgA + 180)) % 360 + 540) % 360 - 180);
-            if (off < 45) warn = `${dR} departs ${Math.round(off)}° off ${aR}'s reciprocal (IFR needs 45°)`;
-        }
-    }
+    // Capacity is planned hours ahead: the rule is generalised (clear of the
+    // intersection, plus the 2 NM gate under IFR SEP), not applied per clause.
+    const gate = rule === 'IFR' ? p.ifr_nm / gs * 3600 : 0, warn = '';
     return { s: tA + p.lineup_s + tD + gate, tA, tD, gate, dA, dD, warn };
 }
 // Two crossing arrival runways, VMC: one each way per (clear X + clear Y).
