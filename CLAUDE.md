@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.152 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.153 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -413,6 +413,8 @@ West single 23, East mirrors, 15/33. Rates sanity-checked against FAA AC 150/506
 **Fleet mix (v0.7.135–138)**: rates come from the fleet mix as leader/follower wake pairs (`src/Allocator/FleetMix.php`, `/api/v1/aar/calculate`). The mix is a **fixed per-airport fingerprint** (`_mix` in runway-configs.json: CYYZ, CYVR, CYUL, CYYC, where heavies are ~17–32 %), else a fixed generic domestic mix — **never next hour's demand: capacity is not modulated with demand** (Joel). Refresh deliberately with `bin/refresh-mix-param.py` and commit (`?source=hist&days=N` to compare). Arrivals-only runway = wake gaps; mixed runway = gaps stretched to the ROT cycle; departures-only = 60 s / 120 s behind H / 180 s behind J; `_close_pairs` = one departure per partner arrival gap. Wake comes from the filed ICAO aircraft field (`flights.wake_category`, set at ingest). Configs marked `declared_estimate` (CYYZ, CYVR: no vACC SOP) rank modes but don't cap the model; real declared rates still cap.
 
 **Controller proficiency (v0.7.150–152, Joel)** = how routinely the controller hits the spacing target. The model is theory (target delivered exactly, every time); planning adds a **delivery buffer to every interval** between movements on a runway. Buttons use CTP's VATSIM Capability Ratio (VCR, CTP *Airport Capacity Assessment Process*): **95 % = +0.15 NM, 90 % = +0.35 NM, 80 % = +0.75 NM** at 140 kt (VCR converted at a 3 NM target; CTP's 70 % remote/developing tier doesn't apply here). Defaults: CYYZ and CYVR 90 % (`_proficiency: "S"`), everything else 80 %. Only a level ATC/FMP clicks is saved (`prof` + `prof_set` in the setup); auto-saved setups don't override the default, and nothing is kept per browser. Applied per runway (`withBuffer(rate, bufS, nRunways)`), after any declared cap, to arrivals and departures alike. Never pad the minima to stand in for proficiency. The buffer is what `spacing_summary.py` in cyhz-rot-collector measures (median excess NM in queues) — measured values replace the tiers per airport. CTP's full formula for reference: slots = (TH × VCR × OCR × ADJ − domestic reserve) / (1 − no-show rate); TH = flat 30/hr per runway, OCR = operational complexity derates (shared runway 75 %, dual dependent parallels 85 %, triples 75 %, crossing departures 50–75 %, short runway prorate).
+
+**Theory, v0.7.153 (Joel: "numbers look low")**: three margins were stacked. (1) Single runways without a measured ROT used the declared rate (old advisor tables, e.g. CYHZ 05 22/22) — a practical figure, not theory; (2) a wind factor from the arrivals-only wake model then scaled the whole cycle, though headwind only slows the 2 NM part; (3) then the delivery buffer. Now: theory is always the cycle model — ROT (measured, else the VATSIM default **70 s**, median of the 8 measured ends; was 58, a real-world figure) + line-up + 2 NM at the headwind-reduced ground speed, with the mix's wake gaps where longer — then the buffer. Declared rates are references only (shown, never capping). CYHZ 05 at 15 kt headwind: 18 → ~21/hr each way at 80 %.
 
 **Measured ROT (v0.7.131)**: a runway end with `_cycle.<rwy>.measured: true` in
 `runway-configs.json` takes its single-runway A/D rate from the cycle

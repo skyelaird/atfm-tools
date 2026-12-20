@@ -758,7 +758,7 @@ const mitCache    = {};                             // icao -> last fetched /met
 // in runway-configs.json as  "_cycle": {"14": {"arr_rot_s": 55, ...}}  and
 // runway ends with high-speed exits in  "_hse": ["06L", ...].
 const CYCLE_DEFAULTS = {
-    arr_rot_s: 58,      // touchdown to clear, perpendicular exits only
+    arr_rot_s: 70,      // touchdown to clear; VATSIM median of the measured ends (CYHZ 23/14, CYYZ 23/24L/24R, CYVR 08L/08R/26R: 65-90 s), v0.7.153 - was 58, a real-world figure
     arr_rot_hse_s: 48,  // same, with a high-speed exit
     lineup_s: 20,       // enter, line up, takeoff clearance after the arrival vacates
     to_roll_s: 36,      // brake release to airborne, narrowbody
@@ -810,8 +810,11 @@ function cycleParams(icao, rwy) {
     p.isDefault = !own;
     return p;
 }
-function cycleSeconds(p, rule) {
-    const ifrProtect = Math.max(p.ifr_nm / p.final_kt * 3600, p.to_roll_s + p.twr_margin_s);
+// hw = headwind on final (kt): it slows the 2 NM part of the cycle only - not
+// ROT, line-up or roll (v0.7.153; before, a wind factor scaled the whole cycle).
+function cycleSeconds(p, rule, hw = 0) {
+    const gs = Math.max(p.final_kt - Math.max(0, hw), 70);
+    const ifrProtect = Math.max(p.ifr_nm / gs * 3600, p.to_roll_s + p.twr_margin_s);
     const twrProtect = p.to_roll_s + p.twr_margin_s;
     return p.arr_rot_s + p.lineup_s + (rule === 'IFR' ? ifrProtect : twrProtect);
 }
@@ -1055,7 +1058,7 @@ async function computeRates(icao) {
     const declaredDep = cfg?.declared_dep_rate || null;
 
     let achievableArr = 0, calmArr = 0, details = [];
-    const arrRateByRwy = {};
+    const arrRateByRwy = {}, pairsByRwy = {};
     // Mix-aware rates (v0.7.135). /aar/calculate gives the airport's fleet mix -
     // its fingerprint where the mix matters, else a generic domestic mix; never
     // next hour's demand - as leader/follower pairs:
@@ -1077,16 +1080,15 @@ async function computeRates(icao) {
     st.mix = calc0;
     for (const [ident, r] of arrRwys) {
         try {
-            const d = await (await fetch(`/api/v1/aar/calculate?airport=${icao}&headwind=${r.hw}`)).json();
-            const windFactor = calc0 && calc0.aar > 0 ? Math.min(1, d.aar / calc0.aar) : 1;
+            const d = await (await fetch(`/api/v1/aar/calculate?airport=${icao}&headwind=${Math.max(0, r.hw)}`)).json();
+            pairsByRwy[ident] = d.arr_pairs;
             let rate, calmRate;
             if (r.role === 'A/D') {
                 const p = cycleParams(icao, ident);
-                const cyc = cycleSeconds(p, sep.rule);
-                calmRate = mixedRate(calc0.arr_pairs, cyc);
+                calmRate = mixedRate(calc0.arr_pairs, cycleSeconds(p, sep.rule));
                 const ifrRate = mixedRate(calc0.arr_pairs, cycleSeconds(p, 'IFR'));
                 adGain += Math.round(calmRate) - Math.round(ifrRate);
-                rate = calmRate * windFactor;
+                rate = mixedRate(d.arr_pairs, cycleSeconds(p, sep.rule, r.hw));
             } else {
                 rate = d.aar; calmRate = calc0.aar;
             }
@@ -1129,31 +1131,28 @@ async function computeRates(icao) {
     if (singleAD) {
         const rwyId = arrRwys[0][0];
         const p = cycleParams(icao, rwyId);
-        const tRule = cycleSeconds(p, sep.rule), tIfr = cycleSeconds(p, 'IFR');
-        const modelRate = Math.floor(3600 / tRule);
-        const windFactor = calmArr > 0 ? Math.min(1, achievableArr / calmArr) : 1;
-        // A runway with a measured ROT (runway-configs _cycle measured:true) takes
-        // its rate from the cycle itself; otherwise the declared rate is the IFR
-        // figure and the separation rule scales it (v0.7.131).
+        // Theory is always the cycle model (v0.7.153): ROT (measured, else the
+        // VATSIM default) + line-up + the 2 NM at the headwind-reduced ground
+        // speed, with the fleet mix's wake gaps where they are longer. The
+        // declared rates (old advisor tables) were practical figures, so taking
+        // them as theory and then adding wind and the delivery buffer counted the
+        // same margins twice; they are shown for reference only.
+        const hw = st.runways[rwyId].hw;
+        const tRule = cycleSeconds(p, sep.rule, hw), tCalm = cycleSeconds(p, sep.rule);
         const measured = !!p.measured;
-        const mixRate = calc0 ? mixedRate(calc0.arr_pairs, tRule) : 3600 / tRule;
-        const arrBase = measured ? mixRate : (declaredArr !== null ? declaredArr * tIfr / tRule : modelRate);
-        const depBase = measured ? mixRate : (declaredDep !== null ? declaredDep * tIfr / tRule : modelRate);
-        // Every rate here is theory - model or declared (our declared figures are
-        // estimates or old advisor tables, not a facility's practical rate) - so
-        // the delivery buffer applies to all of them.
+        const pairsHw = pairsByRwy[rwyId] || calc0?.arr_pairs;
+        const arrBase = mixedRate(pairsHw, tRule), depBase = arrBase;
         const bufS = profBufS(icao);
-        const arr1 = Math.round(withBuffer(arrBase * windFactor, bufS));
-        const dep1 = Math.round(withBuffer(depBase * windFactor, bufS));
+        const arr1 = Math.round(withBuffer(arrBase, bufS));
+        const dep1 = Math.round(withBuffer(depBase, bufS));
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
         details.push(`${sep.rule === 'IFR' ? 'IFR SEP (2 NM)' : 'RWY SEP'}${sep.forced ? ' — RWY SEP set but field IMC' : ''}`);
-        details.push(`cycle ${Math.round(tRule)}s${p.isDefault ? ' (default)' : ''}${measured ? ` (ROT ${p.arr_rot_s}s measured)` : ''} → ${Math.round(measured ? mixRate : 3600 / tRule)}/hr${measured ? ' with mix' : ' model'}`);
+        details.push(`cycle ${Math.round(tRule)}s (ROT ${p.arr_rot_s}s ${measured ? 'measured' : 'VATSIM default'}${hw > 0 ? `, ${hw} kt headwind` : ''}) → ${Math.round(arrBase)}/hr`);
         if (calc0) details.push(mixText(calc0));
-        if (declaredArr !== null && !measured) details.push(`declared ${declaredArr}/${declaredDep} = IFR`);
-        if (windFactor < 1) details.push(`wind ×${windFactor.toFixed(2)}`);
-        details.push(`theory ${Math.round(arrBase * windFactor)}/${Math.round(depBase * windFactor)}, VCR ${PROF[profLevel(icao)].label} (+${PROF[profLevel(icao)].nm} NM delivery buffer)`);
-        const calmSingle = Math.round(withBuffer(arrBase, bufS));
+        if (declaredArr !== null) details.push(`declared ${declaredArr}/${declaredDep} (reference)`);
+        details.push(`theory ${Math.round(arrBase)}/${Math.round(depBase)}, VCR ${PROF[profLevel(icao)].label} (+${PROF[profLevel(icao)].nm} NM delivery buffer)`);
+        const calmSingle = Math.round(withBuffer(mixedRate(calc0?.arr_pairs, tCalm), bufS));
         const aarCell = document.getElementById(`aar-${icao}`);
         if (aarCell) {
             aarCell.textContent = `${arr1}/hr`;
@@ -1180,7 +1179,10 @@ async function computeRates(icao) {
     // ADR from the model (see the arrival loop). A declared rate is the
     // facility's published figure and caps the model; a rate marked
     // declared_estimate (ours, no SOP yet) is shown but does not cap.
-    const capDecl = cfg && !cfg.declared_estimate;
+    // Declared rates are references only (v0.7.153): the old advisor tables were
+    // practical figures, and capping theory with them before the delivery buffer
+    // counted the same margin twice.
+    const capDecl = false;
     const closePairs = configsByApt[icao]?._close_pairs || [];
     let totalDep = 0;
     for (const [ident, r] of depRwys) {
