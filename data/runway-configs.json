@@ -1439,7 +1439,8 @@
           "vmc": true
         }
       }
-    ]
+    ],
+    "calm_wind_config": "24"
   },
   "CYSJ": {
     "_source": "CZQM Runway Advisor tables (v0.7.128)",
