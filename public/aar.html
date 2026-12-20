@@ -110,8 +110,6 @@
         .role-badge-AD { background: var(--accent-dim); color: var(--accent); }
         .role-badge-off { background: var(--bg-elev-hi); color: var(--text-dim); }
 
-        .rwy-card .rwy-maestro { font-family: var(--mono); font-size: 0.68rem; color: var(--accent); margin-top: 0.2rem; white-space: nowrap; }
-        .rwy-card .rwy-maestro:empty { display: none; }
         .rwy-card .rwy-rsc { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); margin-top: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .rwy-card .rwy-rsc.wet { color: var(--info); }
         .rwy-card .wind-comps { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; }
@@ -571,7 +569,6 @@ function renderCard(icao) {
                 <div class="wind-comp ${xwClass(r.xwAbs)}"><span class="arrow">↔</span>${r.xwAbs}</div>
             </div>
             ${r.rsc ? `<div class="rwy-rsc ${r.rsc.wet ? 'wet' : ''}" title="${r.rsc.text}">${rscShort(r.rsc)}</div>` : ''}
-            <div class="rwy-maestro" id="maestro-${icao}-${ident}"></div>
         </div>`;
     }
 
@@ -850,21 +847,6 @@ const PROF = { H: { nm: 0.15, label: '95%', tip: 'VCR 95%: elite vACC, many cont
                M: { nm: 0.75, label: '80%', tip: 'VCR 80%: rarely works busy traffic - +0.75 NM delivery buffer' } };
 function profLevel(icao) { return PROF[profMode[icao]] ? profMode[icao] : (PROF[configsByApt[icao]?._proficiency] ? configsByApt[icao]._proficiency : 'M'); }
 function profBufS(icao) { return PROF[profLevel(icao)].nm / FINAL_KT_BUF * 3600; }
-// MAESTRO "Change Rates" value for an arrival runway: seconds between arrivals
-// at the planning rate (theory + delivery buffer), NM at 140 kt as MAESTRO shows.
-// Calm wind: MAESTRO's runway intervals are static settings (Joel) - the wind
-// is MAESTRO's business, not baked into the interval.
-function showMaestro(icao, perRwy) {
-    const st = aptState[icao]; if (!st) return;
-    for (const id of Object.keys(st.runways)) {
-        const el2 = document.getElementById(`maestro-${icao}-${id}`); if (!el2) continue;
-        const r = perRwy[id];
-        if (!r) { el2.textContent = ''; el2.title = ''; continue; }
-        const sec = Math.round(3600 / r);
-        el2.textContent = `MAESTRO ${sec} s · ${(sec * 140 / 3600).toFixed(1)} NM`;
-        el2.title = `Seconds between arrivals for MAESTRO (Change Rates / MAESTROsettings RUNWAY line): ${Math.round(r)} arr/h at the planning rate - theory + delivery buffer, calm wind`;
-    }
-}
 // Rate after the buffer: total `rate` over `n` runways, each interval + bufS.
 function withBuffer(rate, bufS, n = 1) {
     if (!rate || rate <= 0) return 0;
@@ -1163,7 +1145,6 @@ async function computeRates(icao) {
         const bufS = profBufS(icao);
         const arr1 = Math.round(withBuffer(arrBase, bufS));
         const dep1 = Math.round(withBuffer(depBase, bufS));
-        showMaestro(icao, { [rwyId]: withBuffer(mixedRate(calc0?.arr_pairs, tCalm), bufS) });
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
         details.push(`${sep.rule === 'IFR' ? 'IFR SEP (2 NM)' : 'RWY SEP'}${sep.forced ? ' — RWY SEP set but field IMC' : ''}`);
@@ -1242,7 +1223,6 @@ async function computeRates(icao) {
     const bufS = profBufS(icao);
     const nArr = Math.max(1, arrRwys.length), nDep = Math.max(1, depRwys.length);
     const opArr = Math.round(withBuffer(thArr, bufS, nArr)), calmCapped = Math.round(withBuffer(thCalm, bufS, nArr));
-    showMaestro(icao, Object.fromEntries(arrRwys.map(([id]) => [id, withBuffer(arrCalmByRwy[id] || 0, bufS)]).filter(([, v]) => v > 0)));
     totalDep = Math.round(withBuffer(thDep, bufS, nDep));
     details.push(`theory ${thArr}/${thDep}, VCR ${PROF[profLevel(icao)].label} (+${PROF[profLevel(icao)].nm} NM delivery buffer)`);
     const aarCell = document.getElementById(`aar-${icao}`);
