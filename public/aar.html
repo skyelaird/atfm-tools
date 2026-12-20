@@ -281,8 +281,9 @@ function rwyAvailable(hw, xwAbs, wet) {
 //        below 100 ft             CAT IIIA ends (CYYT 10/28: RVR 600, no ceiling limit)
 //      Visibility/RVR is not used. If no end qualifies, the ends with the
 //      lowest minima are used and flagged "below minima".
-//   2. Among those, wind within the ATC limits: the calm-wind runway when the
-//      wind is calm (00000KT - VMC/IMC don't matter), otherwise the most
+//   2. Among those, wind within the MATS limits: the calm-wind runway (= the
+//      preferred runway, calm_wind_config) whenever it is within the limits,
+//      whatever the weather - under 5 kt it always is; otherwise the most
 //      headwind; the declared rate only breaks ties.
 //   3. None within the wind limits: least worst on wind (tailwind excess
 //      counts double) - still only among the ends that qualify on ceiling.
@@ -326,7 +327,6 @@ function suggestConfig(icao) {
     }
     // 2. Wind within limits; non-exceptional modes first.
     const preferredId = aptCfg._preferred || aptCfg.preferred || null;
-    const calmWind = !st.effectiveWind;                 // calm means calm: 00000KT, no gust
     const inLimits = (cfg) => {
         if (!st.runways[cfg.primary_arr].avail) return false;
         if (cfg.primary_dep && cfg.primary_dep !== cfg.primary_arr) { const d = st.runways[cfg.primary_dep]; if (!d || !d.avail) return false; }
@@ -338,7 +338,7 @@ function suggestConfig(icao) {
             if (!inLimits(cfg)) continue;
             const hw = st.runways[cfg.primary_arr].hw;
             const isCalmCfg = aptCfg.calm_wind_config ? cfg.name === aptCfg.calm_wind_config : cfg.primary_arr === preferredId;
-            const calm = (calmWind && isCalmCfg) ? 10 : 0;
+            const calm = isCalmCfg ? 100 : 0;              // preferred runway wins while within limits
             const score = calm + Math.max(0, hw) * 0.5 + (cfg.declared_arr_rate || 0) * 0.01;
             if (score > bestScore) { bestScore = score; best = cfg; }
         }
