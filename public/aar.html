@@ -1480,7 +1480,9 @@ async function loadAll() {
         const rvrFt = metarRvr(m.raw);
         const visSm = (m.visibility && m.visibility.value != null) ? parseFloat(m.visibility.value) : null;
         // Airport-level WET tag: from the RSCs when there are any, else the METAR.
-        const wet = Object.values(rwys).some(r => r.wet);
+        // Airport tag: wet if a usable runway is wet - a runway with RWYCC 0 is out of
+        // use, not a reason to call the field wet (v0.7.161; CYYR 15/33 0/0/0, 08/26 6/6/6).
+        const wet = Object.values(rwys).some(r => r.wet && !r.rwycc0);
         aptState[icao] = { windDir, windSpd, gustSpd, effectiveWind, wet, wetSource: hasRsc ? 'RSC' : 'none', rscNotam: Object.values(rsc)[0]?.notam || '', rules, ceilingHundreds, rvrFt, visSm, runways: rwys, metar: m.raw || '', configName: '' };
         if (!applySetup(icao, savedSetup[icao]?.setup) && !applySetup(icao, prevSetup[icao])) autoPropose(icao);
     }
