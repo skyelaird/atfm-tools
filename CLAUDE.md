@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.168 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.169 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -579,6 +579,20 @@ docs/
   per-pilot authorisation (`AUTH_STRICT=true` flips `Auth\Gate` from
   permissive to own-CID-or-controlling-ATC). Turn that on before any
   session where slot integrity matters.
+- **FLAGGED (Joel, 2026-12-20, thinking about it): atfm-tools as CZQM's vIFF "regional system".**
+  ECFMP is Europe only (no CZ FIRs), so vIFF's "Create in your ECFMP system" leaves
+  CZQM with manual vIFF STAM/event creation. vIFF lists Hong Kong (vathk.com) and
+  VCL (vclvacc.net) as regional systems. Hong Kong's `/flowcontrol` (VATSIM login;
+  page code public, `assets/flowcontrol-*.js`) is a minimal ECFMP clone: same
+  flow-measure fields as ECFMP v1 (`id, ident, event_id, reason, starttime, endtime,
+  measure{type,value}, filters[{type,value}], notified_flight_information_regions,
+  withdrawn_at`), types MDI / per_hour / ground_stop / mandatory_route, filters
+  ADEP/ADES/level/waypoint, `POST /api/flowmeasure` (+ `/delete`); event_id hard-coded,
+  no notified FIRs. Their VHHK01 shows in vIFF's STAM list. Our version would be: a
+  flow_measures table + FMP form (reuse the dashboard restriction dialog) + a public
+  ECFMP-format list; ECFMP MDI values are SECONDS (vIFF displays minutes: 120 -> "2").
+  Open: how vIFF registers a regional feed (URL, polling, key) - ask Roger. VCL's tool
+  is behind their Control Center login (not seen).
 - **Per-flight uncertainty model for Westbound 2027** — Monte Carlo per
   flight, not curve-level smoothing. Design in `docs/w27-uncertainty-model.md`;
   σ_grid inputs now real (`docs/wind-skill-2026-spring.md`).
