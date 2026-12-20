@@ -375,7 +375,7 @@ function suggestConfig(icao) {
     // 3. Least worst on wind.
     const worst = (cfg) => { const r = st.runways[cfg.primary_arr];
         const xwLimit = r.wet ? MAX_XW_WET : MAX_XW_DRY;
-        return Math.max(0, -r.hw - MAX_TAILWIND) * 2 + Math.max(0, r.xwAbs - xwLimit); };
+        return (r.rwycc0 ? 1000 : 0) + Math.max(0, -r.hw - MAX_TAILWIND) * 2 + Math.max(0, r.xwAbs - xwLimit); };
     let lw = null, lwScore = 1e9;
     for (const cfg of qual) {
         const sc = worst(cfg) + (cfg.exceptional ? 0.5 : 0) - (cfg.declared_arr_rate || 0) * 0.001;
@@ -457,6 +457,7 @@ function autoPropose(icao) {
     // Skip supplementary/exceptional runways first, then fall back to any.
     const scoreRwy = (r) => {
         const xwLimit = r.wet ? MAX_XW_WET : MAX_XW_DRY;
+        if (r.rwycc0) return 1000;
         const tailwindExcess = Math.max(0, -r.hw - MAX_TAILWIND); // kt over 5kt tailwind
         const xwExcess = Math.max(0, r.xwAbs - xwLimit);          // kt over crosswind limit
         return tailwindExcess * 2 + xwExcess; // tailwind weighted 2x (worse for stopping)
@@ -1335,10 +1336,12 @@ async function loadAll() {
             if (vfrOnly.has(t.ident)) continue;
             const wc = windComponents(windDir, effectiveWind, t.hdg), xwAbs = Math.abs(wc.crosswind);
             const rr = rsc[t.ident] || null, wet = rr ? rr.wet : metarWet;
-            const xwLimit = wet ? MAX_XW_WET : MAX_XW_DRY, avail = rwyAvailable(wc.headwind, xwAbs, wet);
+            // RWYCC 0 in any third: no runway operations (GRF) - not a candidate.
+            const rwycc0 = !!rr && Math.min(...rr.codes) === 0;
+            const xwLimit = wet ? MAX_XW_WET : MAX_XW_DRY, avail = !rwycc0 && rwyAvailable(wc.headwind, xwAbs, wet);
             let unavailReason = '';
-            if (!avail) { const rs = []; if (wc.headwind < -MAX_TAILWIND) rs.push(`TW ${Math.abs(wc.headwind)}kt (max ${MAX_TAILWIND})`); if (xwAbs > xwLimit) rs.push(`XW ${xwAbs}kt (max ${xwLimit}${wet?' wet':''})`); unavailReason = rs.join(', '); }
-            rwys[t.ident] = { hdg: t.hdg, hw: wc.headwind, xw: wc.crosswind, xwAbs, avail, unavailReason, role: 'off', wet, rsc: rr };
+            if (!avail) { const rs = []; if (rwycc0) rs.push('RWYCC 0 (RSC)'); if (wc.headwind < -MAX_TAILWIND) rs.push(`TW ${Math.abs(wc.headwind)}kt (max ${MAX_TAILWIND})`); if (xwAbs > xwLimit) rs.push(`XW ${xwAbs}kt (max ${xwLimit}${wet?' wet':''})`); unavailReason = rs.join(', '); }
+            rwys[t.ident] = { hdg: t.hdg, hw: wc.headwind, xw: wc.crosswind, xwAbs, avail, unavailReason, role: 'off', wet, rsc: rr, rwycc0 };
         }
         const rvrFt = metarRvr(m.raw);
         const visSm = (m.visibility && m.visibility.value != null) ? parseFloat(m.visibility.value) : null;

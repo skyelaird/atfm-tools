@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.148 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.149 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -375,7 +375,7 @@ true wind; runway headings in DB are magnetic.
 
 **Wind limits**: MAX_TAILWIND 5kt, MAX_XW_DRY 30kt (MATS), MAX_XW_WET 15kt.
 
-**Wet or dry, per runway (v0.7.148, Joel)**: a current RSC (`public/rsc/<ICAO>.json`, NAV CANADA NOTAMs) decides whether that runway is wet for the MATS limits — RWYCC 6 in every third = dry, any third 5 or lower = wet (15 kt crosswind limit, no LAHSO). Without a current RSC the METAR precipitation decides, as before. Each runway card shows its RSC (codes + contaminant, full text on hover); the airport tag reads WET/DRY (RSC) or plain WET/DRY when it came from the METAR. RSCs don't change rates (no evidence VATSIM ROT follows real-world contamination).
+**Wet or dry, per runway (v0.7.148, Joel)**: a current RSC (`public/rsc/<ICAO>.json`, NAV CANADA NOTAMs) decides whether that runway is wet for the MATS limits — RWYCC 6 in every third = dry, any third 5 or lower = wet (15 kt crosswind limit, no LAHSO). Without a current RSC the METAR precipitation decides, as before. Each runway card shows its RSC (codes + contaminant, full text on hover); the airport tag reads WET/DRY (RSC) or plain WET/DRY when it came from the METAR. A runway with RWYCC 0 in any third is not a candidate (no runway operations under GRF). RSCs don't change rates (no evidence VATSIM ROT follows real-world contamination).
 
 **Runway selection (v0.7.143, Joel 2026-12-20)** — `suggestConfig`, suggestion only:
 1. **Ceiling** picks the ends that qualify (visibility/RVR not used): ≥200 ft every end (all CZQM ends have an RNAV Z, LPV 200 ft = ILS CAT I; Baro-VNAV-only aircraft say unable); 100–199 ft CAT II ends (CYHZ 23; CYYT 10/28 are CAT IIIA); <100 ft CAT IIIA (CYYT, RVR 600, no ceiling limit). None qualifies → lowest-minima ends, flagged "below minima". Capability = `_cat` per end, else the configs' ILS CAT flags, else 1.
