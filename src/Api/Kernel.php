@@ -3698,7 +3698,8 @@ final class Kernel
                     'runways' => $rw,
                     'sep'     => ($body['setup']['sep'] ?? 'IFR') === 'RWY' ? 'RWY' : 'IFR',
                     'lahso'   => (bool) ($body['setup']['lahso'] ?? false),
-                    'prof'    => in_array($body['setup']['prof'] ?? 'M', ['H', 'M', 'O'], true) ? $body['setup']['prof'] : 'M',
+                    'prof'    => in_array($body['setup']['prof'] ?? null, ['H', 'S', 'M'], true) ? $body['setup']['prof'] : null,
+                    'prof_set' => (bool) ($body['setup']['prof_set'] ?? false) && in_array($body['setup']['prof'] ?? null, ['H', 'S', 'M'], true),
                     'manual'  => (bool) ($body['setup']['manual'] ?? false),
                     'by'      => ($body['setup']['by'] ?? 'auto') === 'ATC' ? 'ATC' : 'auto',
                     'chosen_at' => (($body['setup']['by'] ?? '') === 'ATC' && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/', (string) ($body['setup']['chosen_at'] ?? '')))

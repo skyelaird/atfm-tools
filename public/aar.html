@@ -779,7 +779,7 @@ const ATC_HOLD_H = 3;
 const atcChosen = {};                                 // icao -> ISO time of ATC's runway choice
 function atcHoldValid(iso) { const t = Date.parse(iso || ''); return !isNaN(t) && Date.now() - t < ATC_HOLD_H * 3600e3; }
 function markAtc(icao) { atcChosen[icao] = new Date().toISOString(); }
-const profMode  = uiStateInit.profMode  || {};    // icao -> 'H' | 'M' | 'O' (controller proficiency)
+const profMode  = {};    // icao -> 'H' | 'S' | 'M', only when ATC/FMP set it (kept on the server, not per browser)
 const lahsoMode = uiStateInit.lahsoMode || {};    // icao -> true when ATC runs LAHSO
 function lahsoWx(st) { return !!st && !st.wet && (st.rules === 'VFR' || st.rules === 'MVFR'); }
 function lahsoInEffect(icao) { return !!lahsoMode[icao] && lahsoWx(aptState[icao]); }
@@ -833,13 +833,16 @@ function mixText(c) {
 // time. Planning adds a delivery buffer to every interval between movements on a
 // runway: interval = target + buffer (v0.7.150; before, rate x CTP %, which also
 // stretched ROT, line-up and roll - parts the controller doesn't control).
-// Buffers are CTP's tiers converted at a 3 NM target (95 / 80 / 75 %) and are
-// what cyhz-rot-collector spacing_summary.py measures (median excess, NM).
+// Tiers are CTP's VATSIM Capability Ratio (Airport Capacity Assessment Process)
+// converted to a buffer at a 3 NM target; CTP's 70% tier (remote/developing
+// vACCs) doesn't apply here (Joel). Defaults: _proficiency in runway-configs.json
+// (CYYZ, CYVR 90%), else 80%. The buffer is what cyhz-rot-collector
+// spacing_summary.py measures (median excess, NM).
 const FINAL_KT_BUF = 140;
-const PROF = { H: { nm: 0.15, label: 'HIGH +0.15', tip: 'High proficiency: +0.15 NM delivery buffer (CTP 95%)' },
-               M: { nm: 0.75, label: 'MED +0.75',  tip: 'Medium proficiency: +0.75 NM delivery buffer (CTP about 80%)' },
-               O: { nm: 1.0,  label: 'OCC +1.0',   tip: 'Occasional controllers: +1.0 NM delivery buffer (CTP 75%)' } };
-function profLevel(icao) { return PROF[profMode[icao]] ? profMode[icao] : (configsByApt[icao]?._proficiency || 'M'); }
+const PROF = { H: { nm: 0.15, label: '95%', tip: 'VCR 95%: elite vACC, many controllers - +0.15 NM delivery buffer' },
+               S: { nm: 0.35, label: '90%', tip: 'VCR 90%: solid vACC that regularly works busy traffic - +0.35 NM delivery buffer' },
+               M: { nm: 0.75, label: '80%', tip: 'VCR 80%: rarely works busy traffic - +0.75 NM delivery buffer' } };
+function profLevel(icao) { return PROF[profMode[icao]] ? profMode[icao] : (PROF[configsByApt[icao]?._proficiency] ? configsByApt[icao]._proficiency : 'M'); }
 function profBufS(icao) { return PROF[profLevel(icao)].nm / FINAL_KT_BUF * 3600; }
 // Rate after the buffer: total `rate` over `n` runways, each interval + bufS.
 function withBuffer(rate, bufS, n = 1) {
@@ -847,7 +850,7 @@ function withBuffer(rate, bufS, n = 1) {
     n = Math.max(1, n);
     return n * 3600 / (3600 * n / rate + bufS);
 }
-function setProf(icao, lv) { if (!PROF[lv]) return; profMode[icao] = lv; saveUiState(); refreshCard(icao); }
+function setProf(icao, lv) { if (!PROF[lv]) return; profMode[icao] = lv; refreshCard(icao); }
 function profBtns(icao) {
     const cur = profLevel(icao);
     return Object.entries(PROF).map(([k, v]) =>
@@ -893,7 +896,7 @@ function showSepBtn(box, sep, adIdents, icao) {
 function saveUiState() {
     try {
         localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-            mitOpen, mitOverride, demandWindow, rwySepMode, lahsoMode, profMode
+            mitOpen, mitOverride, demandWindow, rwySepMode, lahsoMode
         }));
     } catch (e) { /* quota / private mode: silently drop */ }
 }
@@ -1149,7 +1152,7 @@ async function computeRates(icao) {
         if (calc0) details.push(mixText(calc0));
         if (declaredArr !== null && !measured) details.push(`declared ${declaredArr}/${declaredDep} = IFR`);
         if (windFactor < 1) details.push(`wind ×${windFactor.toFixed(2)}`);
-        details.push(`theory ${Math.round(arrBase * windFactor)}/${Math.round(depBase * windFactor)}, +${PROF[profLevel(icao)].nm} NM delivery buffer`);
+        details.push(`theory ${Math.round(arrBase * windFactor)}/${Math.round(depBase * windFactor)}, VCR ${PROF[profLevel(icao)].label} (+${PROF[profLevel(icao)].nm} NM delivery buffer)`);
         const calmSingle = Math.round(withBuffer(arrBase, bufS));
         const aarCell = document.getElementById(`aar-${icao}`);
         if (aarCell) {
@@ -1219,7 +1222,7 @@ async function computeRates(icao) {
     const nArr = Math.max(1, arrRwys.length), nDep = Math.max(1, depRwys.length);
     const opArr = Math.round(withBuffer(thArr, bufS, nArr)), calmCapped = Math.round(withBuffer(thCalm, bufS, nArr));
     totalDep = Math.round(withBuffer(thDep, bufS, nDep));
-    details.push(`theory ${thArr}/${thDep}, +${PROF[profLevel(icao)].nm} NM delivery buffer`);
+    details.push(`theory ${thArr}/${thDep}, VCR ${PROF[profLevel(icao)].label} (+${PROF[profLevel(icao)].nm} NM delivery buffer)`);
     const aarCell = document.getElementById(`aar-${icao}`);
     if (aarCell) {
         aarCell.textContent = `${opArr}/hr`;
@@ -1271,7 +1274,7 @@ function currentSetup(icao) {
     const st = aptState[icao]; if (!st) return null;
     const runways = {};
     for (const [id, r] of Object.entries(st.runways)) if (r.role !== 'off') runways[id] = r.role;
-    return { runways, sep: rwySepMode[icao] === 'RWY' ? 'RWY' : 'IFR', lahso: !!lahsoMode[icao], prof: profLevel(icao),
+    return { runways, sep: rwySepMode[icao] === 'RWY' ? 'RWY' : 'IFR', lahso: !!lahsoMode[icao], prof: profMode[icao] || null, prof_set: !!profMode[icao],
              by: atcChosen[icao] ? 'ATC' : 'auto', chosen_at: atcChosen[icao] || null,
              manual: /manual/i.test(st.configName || '') };
 }
@@ -1283,7 +1286,8 @@ function applySetup(icao, setup) {
     if (!st || !setup) return false;
     rwySepMode[icao] = setup.sep === 'RWY' ? 'RWY' : 'IFR';
     if (setup.lahso) lahsoMode[icao] = true; else delete lahsoMode[icao];
-    if (PROF[setup.prof]) profMode[icao] = setup.prof;
+    // Proficiency: only a level ATC/FMP set (prof_set) is adopted; else the airport default.
+    if (setup.prof_set && PROF[setup.prof]) profMode[icao] = setup.prof; else delete profMode[icao];
     if (setup.by !== 'ATC' || !atcHoldValid(setup.chosen_at) || !setup.runways) { delete atcChosen[icao]; return false; }
     const ids = Object.keys(setup.runways).filter(id => st.runways[id]);
     if (!ids.length) { delete atcChosen[icao]; return false; }

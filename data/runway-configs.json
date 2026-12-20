@@ -506,7 +506,8 @@
       "n_arr": 643,
       "n_dep": 873,
       "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
-    }
+    },
+    "_proficiency": "S"
   },
   "CYYC": {
     "calm_wind_config": "35",
@@ -1182,7 +1183,8 @@
       "n_arr": 1592,
       "n_dep": 2013,
       "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
-    }
+    },
+    "_proficiency": "S"
   },
   "CYYT": {
     "_cat": {
