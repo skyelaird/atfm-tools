@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.159 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.160 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -373,7 +373,9 @@ for West variation (eastern Canada) and negative for East variation
 the same table as the CZQM Runway Advisor. AVWX returns
 true wind; runway headings in DB are magnetic.
 
-**Wind limits**: MAX_TAILWIND 5kt, MAX_XW_DRY 30kt (MATS), MAX_XW_WET 15kt.
+**Wind limits**: MAX_TAILWIND 5kt, MAX_XW_DRY 30kt (MATS), MAX_XW_WET 15kt. Tailwind per MATS 2.13 TWR Assigning Runways (v0.7.160): wind < 5 kt = calm, any runway; ≥ 5 kt, a tailwind only on a **dry** runway, ≤ 5 kt incl. gusts — a wet runway (RSC) gets none (`twLimit`). Runway separation itself (Separation on Same Runway) has no dry condition; runway condition is only a consideration for a second arrival landing behind one still on the runway.
+
+**Separation default (v0.7.160, Joel)**: with no ATC click the weather decides — VMC → RWY SEP, IMC → IFR SEP (a dry VMC day planned on IFR SEP understated capacity). A click is held 3 h like runways (`sep_set` + `sep_at` in the setup); a clicked RWY SEP falls back to IFR SEP while IMC. Not kept per browser any more.
 
 **Wet or dry, per runway (v0.7.148, Joel)**: a current RSC (`public/rsc/<ICAO>.json`, NAV CANADA NOTAMs) decides whether that runway is wet for the MATS limits — RWYCC 6 in every third = dry, any third 5 or lower = wet (15 kt crosswind limit, no LAHSO). Without a current RSC the runway is taken as RWYCC 6, dry (Joel; the METAR no longer decides, v0.7.150). Each runway card shows its RSC (codes + contaminant, full text on hover); the airport tag reads WET/DRY (RSC), or DRY (no RSC). A runway with RWYCC 0 in any third is not a candidate (no runway operations under GRF). RSCs don't change rates (no evidence VATSIM ROT follows real-world contamination).
 

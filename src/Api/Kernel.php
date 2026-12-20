@@ -3697,6 +3697,9 @@ final class Kernel
                 $setup = [
                     'runways' => $rw,
                     'sep'     => ($body['setup']['sep'] ?? 'IFR') === 'RWY' ? 'RWY' : 'IFR',
+                    'sep_set' => (bool) ($body['setup']['sep_set'] ?? false),
+                    'sep_at'  => (($body['setup']['sep_set'] ?? false) && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/', (string) ($body['setup']['sep_at'] ?? '')))
+                        ? (string) $body['setup']['sep_at'] : null,
                     'lahso'   => (bool) ($body['setup']['lahso'] ?? false),
                     'prof'    => in_array($body['setup']['prof'] ?? null, ['H', 'S', 'M'], true) ? $body['setup']['prof'] : null,
                     'prof_set' => (bool) ($body['setup']['prof_set'] ?? false) && in_array($body['setup']['prof'] ?? null, ['H', 'S', 'M'], true),

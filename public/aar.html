@@ -288,8 +288,12 @@ function rscShort(r) {
     const d = r.desc.replace(/ PCT /g, '% ').replace(/\bAND\b/g, '+');
     return `${r.codes.join('/')} ${d.length > 26 ? d.slice(0, 25) + '…' : d}`;
 }
-function rwyAvailable(hw, xwAbs, wet) {
-    if (hw < -MAX_TAILWIND) return false;
+// Tailwind limit (MATS 2.13 TWR, Assigning Runways): under 5 kt of wind any
+// runway (calm); 5 kt or more, a tailwind only on a DRY runway, up to 5 kt
+// including gusts. Wet = no tailwind (v0.7.160; before, 5 kt wet or dry).
+function twLimit(wet, windKt) { return windKt < 5 ? Infinity : (wet ? 0.5 : MAX_TAILWIND); }
+function rwyAvailable(hw, xwAbs, wet, windKt = 99) {
+    if (-hw > twLimit(wet, windKt)) return false;
     return xwAbs <= (wet ? MAX_XW_WET : MAX_XW_DRY);
 }
 
@@ -370,7 +374,7 @@ function suggestConfig(icao) {
     // 3. Least worst on wind.
     const worst = (cfg) => { const r = st.runways[cfg.primary_arr];
         const xwLimit = r.wet ? MAX_XW_WET : MAX_XW_DRY;
-        return (r.rwycc0 ? 1000 : 0) + Math.max(0, -r.hw - MAX_TAILWIND) * 2 + Math.max(0, r.xwAbs - xwLimit); };
+        return (r.rwycc0 ? 1000 : 0) + Math.max(0, -r.hw - Math.min(r.twLimit ?? MAX_TAILWIND, 99)) * 2 + Math.max(0, r.xwAbs - xwLimit); };
     let lw = null, lwScore = 1e9;
     for (const cfg of qual) {
         const sc = worst(cfg) + (cfg.exceptional ? 0.5 : 0) - (cfg.declared_arr_rate || 0) * 0.001;
@@ -453,7 +457,7 @@ function autoPropose(icao) {
     const scoreRwy = (r) => {
         const xwLimit = r.wet ? MAX_XW_WET : MAX_XW_DRY;
         if (r.rwycc0) return 1000;
-        const tailwindExcess = Math.max(0, -r.hw - MAX_TAILWIND); // kt over 5kt tailwind
+        const tailwindExcess = Math.max(0, -r.hw - Math.min(r.twLimit ?? MAX_TAILWIND, 99)); // kt over the tailwind limit
         const xwExcess = Math.max(0, r.xwAbs - xwLimit);          // kt over crosswind limit
         return tailwindExcess * 2 + xwExcess; // tailwind weighted 2x (worse for stopping)
     };
@@ -767,7 +771,8 @@ const CYCLE_DEFAULTS = {
     rwy_sep_nm: 1,      // RWY SEP (VMC): departure rolling before the next arrival is 1 NM final (Joel; was roll + margin = 46 s, ~1.8 NM)
     ifr_nm: 2,          // IFR: departure rolling before the arrival is this close
 };
-const rwySepMode = uiStateInit.rwySepMode || {};  // icao -> 'IFR' (default) | 'RWY' (set by ATC, VMC only)
+const rwySepMode = {};  // icao -> 'IFR' | 'RWY', only when ATC clicked (sepAt); else the weather decides (v0.7.160)
+const sepAt = {};      // icao -> ISO time of ATC's separation click, held ATC_HOLD_H
 // LAHSO, like RWY SEP, is ATC's choice. The weather only says whether LAHSO
 // conditions exist (VMC and dry - the LAHSO WX tag); the LAHSO button is what
 // lets Auto config pick a LAHSO configuration and lets its declared rates apply.
@@ -929,23 +934,25 @@ function profBtns(icao) {
         `<button class="btn${k === cur ? ' on' : ''}" title="${v.tip} - added to every interval between movements" onclick="setProf('${icao}','${k}')">${v.label}</button>`).join('');
 }
 function effectiveSepRule(icao) {
-    // Mode is ATC's choice, not the weather's:
-    //   IFR SEP (default): IFR departure before arrival on the same runway, arrival
-    //                      2 NM from the threshold (MATS 2.13 TWR).
-    //   RWY SEP          : tower runway separation, one aircraft on the runway.
-    //                      ATC may set it when the field is VMC; if the field goes
-    //                      IMC while it is set, IFR SEP applies until VMC returns.
+    //   IFR SEP: IFR departure before arrival, arrival 2 NM from the threshold
+    //            (MATS 2.13 TWR).
+    //   RWY SEP: tower runway separation, needs VMC.
+    // ATC's click decides, held ATC_HOLD_H. With no click the weather does
+    // (v0.7.160, Joel): VMC -> RWY SEP, IMC -> IFR SEP - a dry VMC day planned
+    // on IFR separation understated capacity. A clicked RWY SEP falls back to
+    // IFR SEP while the field is IMC.
     const st = aptState[icao];
     const vmc = !!st && (st.rules === 'VFR' || st.rules === 'MVFR');
-    const mode = (rwySepMode[icao] === 'RWY' || rwySepMode[icao] === 'OVR') ? 'RWY' : 'IFR';
-    if (mode === 'RWY' && vmc) return { rule: 'TWR', mode, vmc, forced: false };
-    return { rule: 'IFR', mode, vmc, forced: mode === 'RWY' };
+    const chosen = !!rwySepMode[icao] && atcHoldValid(sepAt[icao]);
+    const mode = chosen ? (rwySepMode[icao] === 'RWY' ? 'RWY' : 'IFR') : (vmc ? 'RWY' : 'IFR');
+    if (mode === 'RWY' && vmc) return { rule: 'TWR', mode, vmc, forced: false, auto: !chosen };
+    return { rule: 'IFR', mode, vmc, forced: mode === 'RWY', auto: !chosen };
 }
 function setSep(icao, m) {
     const st = aptState[icao];
     const vmc = !!st && (st.rules === 'VFR' || st.rules === 'MVFR');
     if (m === 'RWY' && !vmc) return;        // RWY SEP needs VMC
-    rwySepMode[icao] = m;
+    rwySepMode[icao] = m; sepAt[icao] = new Date().toISOString();
     saveUiState();
     refreshCard(icao);
 }
@@ -968,7 +975,7 @@ function showSepBtn(box, sep, adIdents, icao) {
 function saveUiState() {
     try {
         localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-            mitOpen, mitOverride, demandWindow, rwySepMode, lahsoMode
+            mitOpen, mitOverride, demandWindow, lahsoMode
         }));
     } catch (e) { /* quota / private mode: silently drop */ }
 }
@@ -1251,7 +1258,7 @@ async function computeRates(icao) {
         const dep1 = Math.round(withBuffer(depBase, bufS));
         details.length = 0;
         details.push(`${rwyId}: A/D alternating`);
-        details.push(`${sep.rule === 'IFR' ? 'IFR SEP (2 NM)' : 'RWY SEP'}${sep.forced ? ' — RWY SEP set but field IMC' : ''}`);
+        details.push(`${sep.rule === 'IFR' ? 'IFR SEP (2 NM)' : 'RWY SEP (1 NM)'}${sep.forced ? ' — RWY SEP set but field IMC' : sep.auto ? (sep.vmc ? ' — auto, VMC' : ' — auto, IMC') : ''}`);
         details.push(`cycle ${Math.round(tRule)}s (ROT ${p.arr_rot_s}s ${measured ? 'measured' : 'VATSIM default'}${hw > 0 ? `, ${hw} kt headwind` : ''}) → ${Math.round(arrBase)}/hr`);
         if (calc0) details.push(mixText(calc0));
         if (declaredArr !== null) details.push(`declared ${declaredArr}/${declaredDep} (reference)`);
@@ -1387,7 +1394,8 @@ function currentSetup(icao) {
     const st = aptState[icao]; if (!st) return null;
     const runways = {};
     for (const [id, r] of Object.entries(st.runways)) if (r.role !== 'off') runways[id] = r.role;
-    return { runways, sep: rwySepMode[icao] === 'RWY' ? 'RWY' : 'IFR', lahso: !!lahsoMode[icao], prof: profMode[icao] || null, prof_set: !!profMode[icao],
+    const sepOn = !!rwySepMode[icao] && atcHoldValid(sepAt[icao]);
+    return { runways, sep: effectiveSepRule(icao).mode, sep_set: sepOn, sep_at: sepOn ? sepAt[icao] : null, lahso: !!lahsoMode[icao], prof: profMode[icao] || null, prof_set: !!profMode[icao],
              by: atcChosen[icao] ? 'ATC' : 'auto', chosen_at: atcChosen[icao] || null,
              manual: /manual/i.test(st.configName || '') };
 }
@@ -1397,7 +1405,9 @@ function currentSetup(icao) {
 function applySetup(icao, setup) {
     const st = aptState[icao];
     if (!st || !setup) return false;
-    rwySepMode[icao] = setup.sep === 'RWY' ? 'RWY' : 'IFR';
+    // Separation: only ATC's click within the hold (sep_set + sep_at); else the weather.
+    if (setup.sep_set && atcHoldValid(setup.sep_at)) { rwySepMode[icao] = setup.sep === 'RWY' ? 'RWY' : 'IFR'; sepAt[icao] = setup.sep_at; }
+    else { delete rwySepMode[icao]; delete sepAt[icao]; }
     if (setup.lahso) lahsoMode[icao] = true; else delete lahsoMode[icao];
     // Proficiency: only a level ATC/FMP set (prof_set) is adopted; else the airport default.
     if (setup.prof_set && PROF[setup.prof]) profMode[icao] = setup.prof; else delete profMode[icao];
@@ -1461,10 +1471,11 @@ async function loadAll() {
             const rr = rsc[t.ident] || null, wet = rr ? rr.wet : false;     // no RSC: assume RWYCC 6 (Joel)
             // RWYCC 0 in any third: no runway operations (GRF) - not a candidate.
             const rwycc0 = !!rr && Math.min(...rr.codes) === 0;
-            const xwLimit = wet ? MAX_XW_WET : MAX_XW_DRY, avail = !rwycc0 && rwyAvailable(wc.headwind, xwAbs, wet);
+            const twl = twLimit(wet, effectiveWind);
+            const xwLimit = wet ? MAX_XW_WET : MAX_XW_DRY, avail = !rwycc0 && rwyAvailable(wc.headwind, xwAbs, wet, effectiveWind);
             let unavailReason = '';
-            if (!avail) { const rs = []; if (rwycc0) rs.push('RWYCC 0 (RSC)'); if (wc.headwind < -MAX_TAILWIND) rs.push(`TW ${Math.abs(wc.headwind)}kt (max ${MAX_TAILWIND})`); if (xwAbs > xwLimit) rs.push(`XW ${xwAbs}kt (max ${xwLimit}${wet?' wet':''})`); unavailReason = rs.join(', '); }
-            rwys[t.ident] = { hdg: t.hdg, hw: wc.headwind, xw: wc.crosswind, xwAbs, avail, unavailReason, role: 'off', wet, rsc: rr, rwycc0 };
+            if (!avail) { const rs = []; if (rwycc0) rs.push('RWYCC 0 (RSC)'); if (-wc.headwind > twl) rs.push(wet ? `TW ${Math.abs(wc.headwind)}kt (wet: none)` : `TW ${Math.abs(wc.headwind)}kt (max ${MAX_TAILWIND})`); if (xwAbs > xwLimit) rs.push(`XW ${xwAbs}kt (max ${xwLimit}${wet?' wet':''})`); unavailReason = rs.join(', '); }
+            rwys[t.ident] = { hdg: t.hdg, hw: wc.headwind, xw: wc.crosswind, xwAbs, avail, unavailReason, role: 'off', wet, rsc: rr, rwycc0, twLimit: twl };
         }
         const rvrFt = metarRvr(m.raw);
         const visSm = (m.visibility && m.visibility.value != null) ? parseFloat(m.visibility.value) : null;
