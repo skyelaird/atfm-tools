@@ -1,0 +1,724 @@
+{
+ "scenarios": [
+  {
+   "id": "CZ-YZ-W3I",
+   "active": false,
+   "description": "CYYZ West triple (23 A/D, 24L arr, 24R dep) - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     59,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     35,
+     "DEP",
+     "24R"
+    ],
+    [
+     "CYYZ",
+     24,
+     "DEP",
+     "23"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-W3V",
+   "active": false,
+   "description": "CYYZ West triple (23 A/D, 24L arr, 24R dep) - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     63,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     35,
+     "DEP",
+     "24R"
+    ],
+    [
+     "CYYZ",
+     28,
+     "DEP",
+     "23"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-W2I",
+   "active": false,
+   "description": "CYYZ West dual (23 + 24R both A/D) - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     48,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     24,
+     "DEP",
+     "23"
+    ],
+    [
+     "CYYZ",
+     24,
+     "DEP",
+     "24R"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-W2V",
+   "active": false,
+   "description": "CYYZ West dual (23 + 24R both A/D) - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     55,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     28,
+     "DEP",
+     "23"
+    ],
+    [
+     "CYYZ",
+     27,
+     "DEP",
+     "24R"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-W1I",
+   "active": false,
+   "description": "CYYZ West single 23 A/D - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     24,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     24,
+     "DEP",
+     "23"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-W1V",
+   "active": false,
+   "description": "CYYZ West single 23 A/D - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     28,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     28,
+     "DEP",
+     "23"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-E3I",
+   "active": false,
+   "description": "CYYZ East triple (05 A/D, 06R arr, 06L dep) - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     58,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     35,
+     "DEP",
+     "06L"
+    ],
+    [
+     "CYYZ",
+     23,
+     "DEP",
+     "05"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-E3V",
+   "active": false,
+   "description": "CYYZ East triple (05 A/D, 06R arr, 06L dep) - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     62,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     35,
+     "DEP",
+     "06L"
+    ],
+    [
+     "CYYZ",
+     27,
+     "DEP",
+     "05"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-E2I",
+   "active": false,
+   "description": "CYYZ East dual (05 + 06L both A/D) - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     47,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     24,
+     "DEP",
+     "05"
+    ],
+    [
+     "CYYZ",
+     23,
+     "DEP",
+     "06L"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-E2V",
+   "active": false,
+   "description": "CYYZ East dual (05 + 06L both A/D) - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     54,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     27,
+     "DEP",
+     "05"
+    ],
+    [
+     "CYYZ",
+     27,
+     "DEP",
+     "06L"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-E1I",
+   "active": false,
+   "description": "CYYZ East single 05 A/D - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     24,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     24,
+     "DEP",
+     "05"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-E1V",
+   "active": false,
+   "description": "CYYZ East single 05 A/D - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     27,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     27,
+     "DEP",
+     "05"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-15",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-15",
+   "active": false,
+   "description": "CYYZ South: 15R arr, 15L dep | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     35,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     43,
+     "DEP",
+     "15L"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-33"
+   ]
+  },
+  {
+   "id": "CZ-YZ-33",
+   "active": false,
+   "description": "CYYZ North: 33L arr, 33R dep | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYYZ",
+     35,
+     "ARR",
+     ""
+    ],
+    [
+     "CYYZ",
+     43,
+     "DEP",
+     "33R"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-YZ-W3I",
+    "CZ-YZ-W3V",
+    "CZ-YZ-W2I",
+    "CZ-YZ-W2V",
+    "CZ-YZ-W1I",
+    "CZ-YZ-W1V",
+    "CZ-YZ-E3I",
+    "CZ-YZ-E3V",
+    "CZ-YZ-E2I",
+    "CZ-YZ-E2V",
+    "CZ-YZ-E1I",
+    "CZ-YZ-E1V",
+    "CZ-YZ-15"
+   ]
+  },
+  {
+   "id": "CZ-VR-08",
+   "active": false,
+   "description": "CYVR East parallel: 08L arr (2.5 NM), 08R dep | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     36,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     42,
+     "DEP",
+     "08R"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-26",
+    "CZ-VR-08RI",
+    "CZ-VR-08RV",
+    "CZ-VR-26LI",
+    "CZ-VR-26LV"
+   ]
+  },
+  {
+   "id": "CZ-VR-26",
+   "active": false,
+   "description": "CYVR West parallel: 26R arr (2.5 NM), 26L dep (calm wind) | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     36,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     42,
+     "DEP",
+     "26L"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-08",
+    "CZ-VR-08RI",
+    "CZ-VR-08RV",
+    "CZ-VR-26LI",
+    "CZ-VR-26LV"
+   ]
+  },
+  {
+   "id": "CZ-VR-08RI",
+   "active": false,
+   "description": "CYVR East single 08R A/D (north closed) - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     23,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     23,
+     "DEP",
+     "08R"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-08",
+    "CZ-VR-26",
+    "CZ-VR-08RV",
+    "CZ-VR-26LI",
+    "CZ-VR-26LV"
+   ]
+  },
+  {
+   "id": "CZ-VR-08RV",
+   "active": false,
+   "description": "CYVR East single 08R A/D (north closed) - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     27,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     27,
+     "DEP",
+     "08R"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-08",
+    "CZ-VR-26",
+    "CZ-VR-08RI",
+    "CZ-VR-26LI",
+    "CZ-VR-26LV"
+   ]
+  },
+  {
+   "id": "CZ-VR-26LI",
+   "active": false,
+   "description": "CYVR West single 26L A/D (north closed) - IFR SEP | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     23,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     23,
+     "DEP",
+     "26L"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-08",
+    "CZ-VR-26",
+    "CZ-VR-08RI",
+    "CZ-VR-08RV",
+    "CZ-VR-26LV"
+   ]
+  },
+  {
+   "id": "CZ-VR-26LV",
+   "active": false,
+   "description": "CYVR West single 26L A/D (north closed) - RWY SEP (VMC) | atfm AAR model 2026-12-20, calm wind, VCR 90%",
+   "useBookedPositions": false,
+   "bookingEndBufferMinutes": 0,
+   "airports": [
+    [
+     "CYVR",
+     27,
+     "ARR",
+     ""
+    ],
+    [
+     "CYVR",
+     27,
+     "DEP",
+     "26L"
+    ]
+   ],
+   "doNotActivateIfScenarios": [
+    "CZ-VR-08",
+    "CZ-VR-26",
+    "CZ-VR-08RI",
+    "CZ-VR-08RV",
+    "CZ-VR-26LI"
+   ]
+  }
+ ]
+}
