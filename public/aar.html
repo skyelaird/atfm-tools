@@ -760,10 +760,11 @@ const mitCache    = {};                             // icao -> last fetched /met
 const CYCLE_DEFAULTS = {
     arr_rot_s: 70,      // touchdown to clear; VATSIM median of the measured ends (CYHZ 23/14, CYYZ 23/24L/24R, CYVR 08L/08R/26R: 65-90 s), v0.7.153 - was 58, a real-world figure
     arr_rot_hse_s: 48,  // same, with a high-speed exit
-    lineup_s: 20,       // enter, line up, takeoff clearance after the arrival vacates
+    lineup_s: 20,       // runway vacated -> departure's brake release. D1 lines up behind A1 during the rollout, so this is take-off clearance, response and spool-up; VATSIM best quarter ~18 s (CYYZ/CYVR towers, collector 2026-12-20)
     to_roll_s: 36,      // brake release to airborne, narrowbody
     final_kt: 140,      // final approach ground speed
-    twr_margin_s: 10,   // buffer between airborne and the arrival at the threshold
+    twr_margin_s: 10,   // (IFR only) floor: departure airborne before the arrival crosses the threshold
+    rwy_sep_nm: 1,      // RWY SEP (VMC): departure rolling before the next arrival is 1 NM final (Joel; was roll + margin = 46 s, ~1.8 NM)
     ifr_nm: 2,          // IFR: departure rolling before the arrival is this close
 };
 const rwySepMode = uiStateInit.rwySepMode || {};  // icao -> 'IFR' (default) | 'RWY' (set by ATC, VMC only)
@@ -815,7 +816,7 @@ function cycleParams(icao, rwy) {
 function cycleSeconds(p, rule, hw = 0) {
     const gs = Math.max(p.final_kt - Math.max(0, hw), 70);
     const ifrProtect = Math.max(p.ifr_nm / gs * 3600, p.to_roll_s + p.twr_margin_s);
-    const twrProtect = p.to_roll_s + p.twr_margin_s;
+    const twrProtect = p.rwy_sep_nm / gs * 3600;
     return p.arr_rot_s + p.lineup_s + (rule === 'IFR' ? ifrProtect : twrProtect);
 }
 // Rate from the fleet-mix pairs when every gap is at least minGap seconds.
