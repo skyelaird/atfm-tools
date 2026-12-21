@@ -98,8 +98,8 @@
             padding: 0.5rem; cursor: pointer; user-select: none; transition: all 0.15s;
         }
         .rwy-card:hover { border-color: var(--text-dim); }
-        .rwy-card.unavail { opacity: 0.3; cursor: not-allowed; border-style: dashed; }
         .rwy-card.overlimit { border-style: dashed; border-color: var(--warn-dim); }
+        .rwy-card.overlimit:hover { border-color: var(--warn); }
         .rwy-card .rwy-id { font-family: var(--mono); font-size: 1.1rem; font-weight: 700; color: var(--text-bright); }
         .rwy-card .rwy-role-badge {
             display: inline-block; font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.4rem;
@@ -564,13 +564,14 @@ function renderCard(icao) {
     function rwyCardHtml(ident) {
         if (!ident) return '<div class="rwy-card" style="visibility:hidden"></div>';
         const r = st.runways[ident]; if (!r) return '';
-        const unavail = !r.avail ? (Object.values(st.runways).some(x => x.avail) ? 'unavail' : 'overlimit') : '';
+        // v0.7.170 (Joel): out-of-limits runways stay selectable — dashed amber
+        // box, never locked (e.g. the least-worst runway not cleared of snow).
+        const unavail = !r.avail ? 'overlimit' : '';
         const hwArrow = r.hw >= 0 ? '↓' : '↑';
         const hwAbs = Math.abs(r.hw);
         const anyInLimits = Object.values(st.runways).some(x => x.avail);
         const tooltip = r.avail ? `${ident} ${r.hdg}° | Click to toggle`
-                      : anyInLimits ? `UNAVAILABLE: ${r.unavailReason}`
-                      : `OVER LIMITS: ${r.unavailReason} — no runway meets the limits; ATC may select. Click to toggle`;
+                      : `OVER LIMITS: ${r.unavailReason}${anyInLimits ? '' : ' — no runway meets the limits'}; ATC may select. Click to toggle`;
         return `<div class="rwy-card ${unavail}" title="${tooltip}" onclick="toggleRwy('${icao}','${ident}')">
             <span class="rwy-id">${ident}</span>${roleBadge(r.role)}${catTag(icao, ident)}
             <div class="wind-comps">
@@ -650,11 +651,9 @@ function reciprocalIdent(id) {
 
 function toggleRwy(icao, ident) {
     const st = aptState[icao]; if (!st || !st.runways[ident]) return;
-    // A runway outside the wind limits can't be picked — unless no runway at
-    // the airport meets them (e.g. CYYT in a strong crosswind). Then ATC
-    // chooses, and the card says the selection is over limits (v0.7.84).
-    const noneInLimits = !Object.values(st.runways).some(x => x.avail);
-    if (!st.runways[ident].avail && !noneInLimits) return;
+    // Any runway can be picked (v0.7.170, Joel): one outside the limits is
+    // boxed in dashed amber and flagged "ATC to review", never locked out.
+    // ATC knows things the model doesn't (snow not cleared, works, a pilot).
     const r = st.runways[ident];
     r.role = ROLE_CYCLE[(ROLE_CYCLE.indexOf(r.role) + 1) % ROLE_CYCLE.length];
     markAtc(icao);

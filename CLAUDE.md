@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.169 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.170 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -398,7 +398,10 @@ from the wind on every load and METAR refresh; Auto config hands the runways
 back to the wind. Separation, LAHSO and proficiency are always kept. Before
 0.7.141 every page load re-saved whatever auto had picked as if ATC had, so
 CZQM advisor airports sat on 10–14 kt tailwinds. An ATC choice that falls
-outside wind limits stays and is flagged "ATC to review". Labels are flat tags,
+outside wind limits stays and is flagged "ATC to review". **Any runway can be clicked
+(v0.7.170, Joel)**: an out-of-limits runway gets the dashed amber box and the
+"ATC to review" flag, never a lock-out — the least-worst-wind runway may be
+the one not cleared of snow (CYHZ, 2026-12-20). RWYCC 0 runways included. Labels are flat tags,
 controls are raised buttons.
 
 **Operating modes (v0.7.132)**: each airport's configurations in
