@@ -16,7 +16,7 @@ use DateTimeZone;
  * due in the next hour - capacity is not modulated with demand (Joel, 2026-12-18):
  *   _mix in data/runway-configs.json   the airport's fingerprint, set where the
  *          mix matters (heavy share well above a domestic field's: CYYZ, CYVR,
- *          CYUL, CYYC). bin/refresh-mix-param.py writes it from history.
+ *          CYUL, CYYC, CYHZ). bin/refresh-mix-param.py writes it from history.
  *   GENERIC  a fixed domestic mix for every other airport
  *   hist   arrivals landed / departures airborne over the last N days (default 30),
  *          only on request (?source=hist) - to refresh or compare a fingerprint
