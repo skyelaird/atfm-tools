@@ -191,14 +191,26 @@
       "23": 2
     },
     "_cycle": {
-      "_note": "arr_rot_s measured on VATSIM (cyhz-rot-collector, 2025-12-31..2026-01-06, median threshold-to-clear; 23 n=43, 14 n=10). measured=true: the single-runway rate comes from the cycle, not the declared figure. 05/32 have too few samples and keep the declared rate.",
+      "_note": "arr_rot_s = median threshold-to-clear on VATSIM, cyhz-rot-collector (CYHZ since 2025-12-31; CYYZ/CYVR since 2026-12-17; CYUL/CYYC since 2026-12-20), updated 2026-12-23 from every runway end with n>=10 (Joel: measure what's used). Ends without a value use the 70 s VATSIM default.",
       "23": {
         "arr_rot_s": 75,
-        "measured": true
+        "measured": true,
+        "n": 56
       },
       "14": {
         "arr_rot_s": 90,
-        "measured": true
+        "measured": true,
+        "n": 10
+      },
+      "05": {
+        "arr_rot_s": 92,
+        "measured": true,
+        "n": 21
+      },
+      "32": {
+        "arr_rot_s": 73,
+        "measured": true,
+        "n": 12
       }
     },
     "_xing": {
@@ -627,7 +639,30 @@
     },
     "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle.",
     "_calm_max_kt": 5,
-    "_arr_min_nm": 2.5
+    "_arr_min_nm": 2.5,
+    "_cycle": {
+      "08L": {
+        "arr_rot_s": 68,
+        "measured": true,
+        "n": 66
+      },
+      "_note": "arr_rot_s = median threshold-to-clear on VATSIM, cyhz-rot-collector (CYHZ since 2025-12-31; CYYZ/CYVR since 2026-12-17; CYUL/CYYC since 2026-12-20), updated 2026-12-23 from every runway end with n>=10 (Joel: measure what's used). Ends without a value use the 70 s VATSIM default.",
+      "08R": {
+        "arr_rot_s": 72,
+        "measured": true,
+        "n": 38
+      },
+      "26L": {
+        "arr_rot_s": 69,
+        "measured": true,
+        "n": 18
+      },
+      "26R": {
+        "arr_rot_s": 66,
+        "measured": true,
+        "n": 41
+      }
+    }
   },
   "CYYC": {
     "calm_wind_config": "35",
@@ -756,7 +791,20 @@
         "29": 2734
       }
     },
-    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle."
+    "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle.",
+    "_cycle": {
+      "35L": {
+        "arr_rot_s": 84,
+        "measured": true,
+        "n": 26
+      },
+      "_note": "arr_rot_s = median threshold-to-clear on VATSIM, cyhz-rot-collector (CYHZ since 2025-12-31; CYYZ/CYVR since 2026-12-17; CYUL/CYYC since 2026-12-20), updated 2026-12-23 from every runway end with n>=10 (Joel: measure what's used). Ends without a value use the 70 s VATSIM default.",
+      "35R": {
+        "arr_rot_s": 70,
+        "measured": true,
+        "n": 25
+      }
+    }
   },
   "CYUL": {
     "calm_wind_config": "24",
@@ -923,7 +971,20 @@
       "n_dep": 1029,
       "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
     },
-    "_modes_source": "v0.7.168 (Joel OK 2026-12-20): runways were swapped (24L arr / 24R dep, 06R arr / 06L dep); now per the real-world YUL priority. Dual-arrival modes exceptional (ATC's choice, never suggested)."
+    "_modes_source": "v0.7.168 (Joel OK 2026-12-20): runways were swapped (24L arr / 24R dep, 06R arr / 06L dep); now per the real-world YUL priority. Dual-arrival modes exceptional (ATC's choice, never suggested).",
+    "_cycle": {
+      "06L": {
+        "arr_rot_s": 68,
+        "measured": true,
+        "n": 22
+      },
+      "_note": "arr_rot_s = median threshold-to-clear on VATSIM, cyhz-rot-collector (CYHZ since 2025-12-31; CYYZ/CYVR since 2026-12-17; CYUL/CYYC since 2026-12-20), updated 2026-12-23 from every runway end with n>=10 (Joel: measure what's used). Ends without a value use the 70 s VATSIM default.",
+      "24R": {
+        "arr_rot_s": 78,
+        "measured": true,
+        "n": 18
+      }
+    }
   },
   "CYWG": {
     "calm_wind_config": "36",
@@ -1387,14 +1448,31 @@
     "preferred": "24L",
     "_modes_source": "Modes: real-world GTAA/NAV CANADA practice and VATSIM observation; no Toronto vACC SOP yet (2026-12-18).",
     "_cycle": {
-      "_note": "arr_rot_s measured on VATSIM (cyhz-rot-collector, 2026-12-17/18, median threshold-to-clear, n=36 each). 24L n=15: not yet.",
+      "_note": "arr_rot_s = median threshold-to-clear on VATSIM, cyhz-rot-collector (CYHZ since 2025-12-31; CYYZ/CYVR since 2026-12-17; CYUL/CYYC since 2026-12-20), updated 2026-12-23 from every runway end with n>=10 (Joel: measure what's used). Ends without a value use the 70 s VATSIM default.",
       "23": {
         "arr_rot_s": 65,
-        "measured": true
+        "measured": true,
+        "n": 102
       },
       "24R": {
         "arr_rot_s": 72,
-        "measured": true
+        "measured": true,
+        "n": 69
+      },
+      "05": {
+        "arr_rot_s": 70,
+        "measured": true,
+        "n": 22
+      },
+      "06R": {
+        "arr_rot_s": 61,
+        "measured": true,
+        "n": 10
+      },
+      "24L": {
+        "arr_rot_s": 66,
+        "measured": true,
+        "n": 106
       }
     },
     "_close_pairs": [

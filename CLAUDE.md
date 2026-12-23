@@ -7,7 +7,7 @@
 
 ## Where we are (update this at the end of every session)
 
-**Live version:** 0.7.171 · prod auto-deploys from `main` within ~60 s ·
+**Live version:** 0.7.172 · prod auto-deploys from `main` within ~60 s ·
 verify at `/api/v1/status`. Last re-baselined **2026-09-02** after a
 summer with no attention.
 
@@ -434,7 +434,11 @@ West single 23, East mirrors, 15/33. Rates sanity-checked against FAA AC 150/506
 (ROT + 20 s line-up + 2 NM at 140 kt, or + roll + margin under RWY SEP) instead
 of the declared figure. CYHZ 23 = 75 s, 14 = 90 s (cyhz-rot-collector, VATSIM,
 see docs/sessions/2026-12-17_rot-geometry.md) → 23 ≈ 25/hr each way IFR, 26 RWY SEP.
-Other runways keep their declared rate until measured.
+**v0.7.171 (2026-12-23, Joel: "measure what's used")**: every runway end with n ≥ 10
+in the collector now carries its measured median (`_cycle.<rwy>.n` = sample size): CYHZ 05 92 /
+14 90 / 23 75 / 32 73, CYYZ 23 65 / 24L 66 / 24R 72 / 05 70 / 06R 61, CYVR 08L 68 / 08R 72 /
+26L 69 / 26R 66, CYUL 06L 68 / 24R 78, CYYC 35L 84 / 35R 70. Other ends use the 70 s default.
+Re-run at the end of collection (17 Jan 2027).
 
 **Airport-specific notes**:
 - CYHZ: 14 has ILS (preferred arrival in IMC), 05/23 longer for heavy deps
