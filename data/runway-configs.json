@@ -234,22 +234,22 @@
     "_xing_note": "Distance (m) from each runway end's threshold, along that end, to the intersection with the crossing runway (both ends listed). atfm runway_thresholds, 2026-12-20. MATS 2.13 TWR Separation on Intersecting Runways: see aar.html xingCycle.",
     "_mix": {
       "arr": {
-        "M|C": 0.698,
+        "M|C": 0.748,
         "H|D": 0.17,
-        "M|B": 0.08,
         "L|A": 0.042,
+        "M|B": 0.03,
         "J|D": 0.007
       },
       "dep": {
-        "M|C": 0.673,
+        "M|C": 0.713,
         "H|D": 0.19,
-        "M|B": 0.077,
         "L|A": 0.053,
+        "M|B": 0.037,
         "J|D": 0.005
       },
       "n_arr": 825,
       "n_dep": 957,
-      "_from": "atfm-tools history, 90 d to 2026-12-22; key = wake|approach category"
+      "_from": "atfm-tools history, 90 d to 2026-12-22; key = wake|approach category; A220 share moved from B to C 2026-12-24"
     }
   },
   "CYOW": {
@@ -601,22 +601,22 @@
     "_modes_source": "Modes per CZVR vACC YVR TWR SOP (rev 2.2, 2024-12-30) and YVR TCU SOP: preferred arrival 08L/26R, departure 08R/26L; calm wind (5 kt or less) 26R arrivals / 26L departures (TWR 6.1); 13/31 only if the crosswind on the main runways exceeds 20 kt; dedicated arrival runway 2.5 NM minimum on final, mixed-ops runway 5 MIT and 160 kt to 4 DME so one departure goes between every arrival (TCU 5.1, TWR 4). Departures on 08R/26L are independent of 08L/26R arrivals when a radar controller is online (TWR 6.6) - assumed for planning; otherwise IFR/IFR operations are dependent (TWR 6.3).",
     "_mix": {
       "arr": {
-        "M|C": 0.546,
+        "M|C": 0.601,
         "H|D": 0.309,
-        "M|B": 0.087,
         "L|A": 0.045,
+        "M|B": 0.032,
         "J|D": 0.011
       },
       "dep": {
-        "M|C": 0.502,
+        "M|C": 0.56,
         "H|D": 0.339,
-        "M|B": 0.079,
         "L|A": 0.04,
-        "J|D": 0.038
+        "J|D": 0.038,
+        "M|B": 0.021
       },
       "n_arr": 643,
       "n_dep": 873,
-      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
+      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category; A220 share moved from B to C 2026-12-24"
     },
     "_proficiency": "S",
     "_xing": {
@@ -758,20 +758,20 @@
     ],
     "_mix": {
       "arr": {
-        "M|C": 0.764,
+        "M|C": 0.781,
         "H|D": 0.169,
-        "M|B": 0.043,
+        "M|B": 0.026,
         "L|A": 0.021
       },
       "dep": {
-        "M|C": 0.744,
+        "M|C": 0.767,
         "H|D": 0.155,
-        "M|B": 0.057,
-        "L|A": 0.037
+        "L|A": 0.037,
+        "M|B": 0.034
       },
       "n_arr": 373,
       "n_dep": 438,
-      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
+      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category; A220 share moved from B to C 2026-12-24"
     },
     "_xing": {
       "11": {
@@ -954,22 +954,22 @@
     ],
     "_mix": {
       "arr": {
-        "M|C": 0.619,
+        "M|C": 0.663,
         "H|D": 0.276,
-        "M|B": 0.062,
         "L|A": 0.025,
+        "M|B": 0.018,
         "J|D": 0.016
       },
       "dep": {
-        "M|C": 0.655,
+        "M|C": 0.705,
         "H|D": 0.236,
-        "M|B": 0.07,
         "L|A": 0.022,
+        "M|B": 0.02,
         "J|D": 0.014
       },
       "n_arr": 680,
       "n_dep": 1029,
-      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
+      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category; A220 share moved from B to C 2026-12-24"
     },
     "_modes_source": "v0.7.168 (Joel OK 2026-12-20): runways were swapped (24L arr / 24R dep, 06R arr / 06L dep); now per the real-world YUL priority. Dual-arrival modes exceptional (ATC's choice, never suggested).",
     "_cycle": {
@@ -1488,22 +1488,22 @@
     "_close_pairs_note": "306 m (1,004 ft) apart: under the ICAO SOIR 760 m, one runway for wake; the dependency ends at the threshold, so the departure runway gets one departure per arrival gap on its partner.",
     "_mix": {
       "arr": {
-        "M|C": 0.614,
+        "M|C": 0.664,
         "H|D": 0.291,
-        "M|B": 0.061,
         "J|D": 0.017,
-        "L|A": 0.016
+        "L|A": 0.016,
+        "M|B": 0.011
       },
       "dep": {
-        "M|C": 0.588,
+        "M|C": 0.64,
         "H|D": 0.314,
-        "M|B": 0.062,
         "J|D": 0.02,
-        "L|A": 0.014
+        "L|A": 0.014,
+        "M|B": 0.01
       },
       "n_arr": 1592,
       "n_dep": 2013,
-      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category"
+      "_from": "atfm-tools history, 30 d to 2026-12-18; key = wake|approach category; A220 share moved from B to C 2026-12-24"
     },
     "_proficiency": "S",
     "_xing": {
