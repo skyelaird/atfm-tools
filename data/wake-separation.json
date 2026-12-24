@@ -23,8 +23,6 @@
         "AT76",
         "AT72",
         "DHC6",
-        "BCS1",
-        "BCS3",
         "AN24"
       ]
     },
@@ -43,7 +41,9 @@
         "CRJ9",
         "E190",
         "E75L",
-        "B752"
+        "B752",
+        "BCS1",
+        "BCS3"
       ]
     },
     "D": {
@@ -71,7 +71,7 @@
       "vat_kt": 170,
       "wake": "H",
       "examples": [],
-      "_note": "Vat 166 kt and up: military only. B744/B748/A388 are Cat D (Vat 141-165), AN24 Cat B - moved 2026-12-18."
+      "_note": "Vat 166 kt and up: military only. B744/B748/A388 are Cat D (Vat 141-165), AN24 Cat B - moved 2026-12-18. A220 (BCS1/BCS3) is Cat C (TCCA OE report BD500, 13.2a) - moved 2026-12-24."
     }
   },
   "wake_categories": {
