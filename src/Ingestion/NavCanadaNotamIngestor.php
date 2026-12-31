@@ -11,7 +11,7 @@ use GuzzleHttp\Client;
 /**
  * NAV CANADA NOTAM feed (CFPS) -> static files for TopSky and vATIS.
  *
- * One request per FIR (site=CZQM etc.) per run, every 30 min. CFPS returns every
+ * One request per FIR (site=CZQM etc.) per run, every 10 min. CFPS returns every
  * NOTAM located in the FIR, aerodromes included, so the same pull serves:
  *
  *   public/topsky/aup.txt          TopSky AUP text file. Area activation

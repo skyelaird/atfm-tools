@@ -37,14 +37,17 @@
         .actions button { background: var(--accent-dim); color: var(--text-bright); border: 1px solid var(--accent); border-radius: 4px; padding: 0.45rem 1rem; cursor: pointer; font-size: 0.9rem; }
         .copied { color: var(--ok); font-size: 0.85rem; }
         .warn { color: var(--warn); }
+        .alert { color: var(--warn); border: 1px solid var(--warn); border-radius: 4px; padding: 0.5rem 0.7rem; margin: 0.5rem 0; }
+        .alert[hidden] { display: none; }
     </style>
 </head>
 <body>
 <header>
     <h1>RSC for vATIS</h1>
-    <span class="dim">Runway Surface Condition from NAV CANADA NOTAMs (CFPS), refreshed every 30 min. Pick the runways in use, copy, paste into the vATIS NOTAMs field. Runway lines are cut to what pilots set braking for: condition codes, contaminant (once when all thirds agree) and validity. CRFI and remarks are offered unticked.</span>
+    <span class="dim">Runway Surface Condition from NAV CANADA NOTAMs (CFPS), refreshed every 10 min. Pick the runways in use, copy, paste into the vATIS NOTAMs field. Runway lines are cut to what pilots set braking for: condition codes, contaminant (once when all thirds agree) and validity. CRFI and remarks are offered unticked.</span>
 </header>
 <main>
+    <div class="alert" id="stale" role="alert" hidden></div>
     <div class="airports" id="primary"></div>
     <details><summary>All aerodromes with a current RSC</summary><div class="airports" id="others"></div></details>
     <div id="detail"></div>
@@ -55,6 +58,47 @@
 const PRIMARY = ['CYHZ', 'CYZX', 'CYQM', 'CYFC', 'CYYT', 'CYQX', 'CYYR'];
 const $ = (id) => document.getElementById(id);
 let index = {};
+
+// The NOTAM job runs every 10 min, so data this old means several missed runs.
+const MAX_AGE_MIN = 45;
+let generated = NaN;    // when the RSC files were built, ms
+let status = null;      // topsky/status.json: per-FIR fetch result
+let expires = NaN;      // C) of the RSC on screen, ms
+
+// NOTAM time "2612302153" (YYMMDDHHMM, UTC) -> ms
+function notamTime(t) {
+    const m = /^(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/.exec(t || '');
+    return m ? Date.UTC(2000 + +m[1], m[2] - 1, +m[3], +m[4], +m[5]) : NaN;
+}
+
+function setAlert(el, lines) {
+    if (!el) return;
+    el.textContent = lines.join(' ');
+    el.hidden = !lines.length;
+}
+
+// Re-run every minute: the page is often left open for a whole session.
+function checkAge() {
+    const now = Date.now();
+    const min = (ms) => Math.floor(ms / 60000);
+    const msgs = [];
+    const age = min(now - generated);
+    if (age > MAX_AGE_MIN) {
+        msgs.push('Old data: built ' + age + ' min ago. Reload the page; if this stays, the NOTAM refresh has stopped. Check CFPS before using it.');
+    } else if (status) {
+        // A failed fetch rebuilds from the last good copy, so the build looks
+        // new while that FIR's NOTAMs are old.
+        const since = now - Date.parse(status.generated);
+        for (const [fir, s] of Object.entries(status.sites || {})) {
+            if (s.source === 'live') continue;
+            if (s.source === 'none') { msgs.push(fir + ' NOTAMs could not be fetched: its aerodromes are missing here.'); continue; }
+            const a = min(s.cache_age_s * 1000 + since);
+            if (a > MAX_AGE_MIN) msgs.push(fir + ' NOTAMs were last fetched ' + a + ' min ago. Check CFPS before using them.');
+        }
+    }
+    setAlert($('stale'), msgs);
+    setAlert($('expired'), now >= expires ? ['This RSC NOTAM has expired. Do not use it; check CFPS for a new one.'] : []);
+}
 
 async function getJson(url) {
     const r = await fetch(url, { cache: 'no-store' });
@@ -76,10 +120,14 @@ async function load() {
     try {
         const d = await getJson('rsc/index.json');
         index = d.airports || {};
+        generated = Date.parse(d.generated);
         $('gen').textContent = 'Generated ' + d.generated + ' from NAV CANADA CFPS. Unofficial; for VATSIM use only.';
     } catch (e) {
         $('gen').innerHTML = '<span class="warn">Could not load rsc/index.json (' + e.message + ').</span>';
     }
+    try { status = await getJson('topsky/status.json'); } catch (e) { status = null; }
+    checkAge();
+    setInterval(checkAge, 60000);
     PRIMARY.forEach(i => $('primary').appendChild(button(i, !!index[i])));
     Object.keys(index).filter(i => !PRIMARY.includes(i)).sort().forEach(i => $('others').appendChild(button(i, true)));
     const want = (location.hash || '').slice(1).toUpperCase();
@@ -93,6 +141,7 @@ async function show(icao) {
     document.querySelectorAll('.airports button').forEach(b => b.classList.toggle('on', b.dataset.icao === icao));
     history.replaceState(null, '', '#' + icao);
     const box = $('detail');
+    expires = NaN;
     if (!index[icao]) { box.innerHTML = '<div class="card dim">' + icao + ': no current RSC NOTAM.</div>'; return; }
     let r;
     try { r = await getJson('rsc/' + icao + '.json'); }
@@ -105,7 +154,7 @@ async function show(icao) {
     ];
     box.innerHTML = '';
     const card = document.createElement('div'); card.className = 'card';
-    card.innerHTML = '<div class="dim mono">' + icao + ' &middot; ' + r.notam + ' &middot; B) ' + r.issued + ' C) ' + r.valid_to + '</div>';
+    card.innerHTML = '<div class="dim mono">' + icao + ' &middot; ' + r.notam + ' &middot; B) ' + r.issued + ' C) ' + r.valid_to + '</div><div class="alert" id="expired" role="alert" hidden></div>';
     items.forEach((it, k) => {
         const row = document.createElement('label'); row.className = 'row';
         row.innerHTML = '<input type="checkbox" ' + (it.on ? 'checked' : '') + ' data-k="' + k + '"><span class="tag">' + it.tag + '</span><span class="txt"></span>';
@@ -126,6 +175,8 @@ async function show(icao) {
         $('msg').textContent = '';
     }
     build();
+    expires = notamTime(r.valid_to);
+    checkAge();
     $('copy').onclick = async () => {
         try { await navigator.clipboard.writeText(ta.value); }
         catch (e) { ta.select(); document.execCommand('copy'); }
