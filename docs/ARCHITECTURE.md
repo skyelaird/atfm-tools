@@ -716,7 +716,7 @@ any CTOT.
 ### 6.8 NAV CANADA NOTAMs (CFPS) — `bin/ingest-navcanada-notams.php`
 
 One request per FIR (`NAVCAN_NOTAM_SITES`, default `CZQM,CZQX,CZUL`) every
-30 min to NAV CANADA's CFPS:
+10 min to NAV CANADA's CFPS:
 
 ```
 GET https://plan.navcanada.ca/weather/api/alpha/?alpha=notam&site=CZQM   (public, no auth)
@@ -732,9 +732,9 @@ republication of NAV CANADA text.
 | File | Consumer | Content |
 |---|---|---|
 | `public/topsky/aup.txt` | TopSky `HTTP_AUP_URL` + `ACTIVE:AUP:<id>` | Area activation periods worked out from B) C) D) |
-| `public/rsc.html` | controllers | Pick runways in use, copy a clean one-line RSC for the vATIS NOTAMs field |
+| `public/rsc.html` | controllers | Pick runways in use, copy a clean one-line RSC for the vATIS NOTAMs field. Warns when the build or an FIR's last good fetch is over 45 min old, or the RSC NOTAM has expired |
 | `public/rsc/<ICAO>.txt` / `.json`, `index.json` | vATIS / anyone | Latest RSC per aerodrome, English part |
-| `public/topsky/status.json` | humans | Fetch status, areas, deactivations, D) fallbacks |
+| `public/topsky/status.json` | humans, `rsc.html` | Fetch status, areas, deactivations, D) fallbacks |
 
 Why: TopSky reading CFPS directly matches the area name but sets no times,
 because it receives the JSON `\n` escapes instead of line breaks (seen
@@ -1336,7 +1336,7 @@ SSH key auth via `~/.ssh/atfm_whc` (set up in v0.2 setup). No password prompts.
 */2 * * * *   cd ~/atfm-tools && php bin/ingest-viff-tobt.php >> logs/viff-tobt.log 2>&1
 
 # NAV CANADA NOTAMs -> TopSky AUP / NOTAM feed + RSC files (one CFPS call per FIR)
-7,37 * * * *  cd ~/atfm-tools && php bin/ingest-navcanada-notams.php >> logs/navcan-notams.log 2>&1
+7-57/10 * * * *  cd ~/atfm-tools && php bin/ingest-navcanada-notams.php >> logs/navcan-notams.log 2>&1
 
 # Computation — runs after each ingest cycle
 */2 * * * *   cd ~/atfm-tools && php bin/compute-ctots.php >> logs/ctots.log 2>&1
